@@ -2816,6 +2816,24 @@ const productPickerPageNumbers = Array.from(
       </div>
 
 
+      <BazarBondhu3DCategoryShowcase
+        products={products}
+        categoryGroups={CATEGORY_GROUPS}
+        getProductCategory={getProductCategory}
+        getCategoryVisual={getCategoryVisual}
+        onChooseCategory={(categoryId) => {
+          setSelectedCategory(categoryId);
+          setCurrentPage(1);
+        }}
+        onChooseProduct={(product, categoryId) => {
+          setSelectedCategory(categoryId);
+          setCurrentPage(1);
+          window.setTimeout(() => {
+            document.getElementById("products-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 80);
+        }}
+      />
+
       {!showFamilyShopping ? (
         <section className="bb-campaign-banner bb-campaign-slider-shell" aria-label="BazarBondhu-এর বিশেষ সুবিধা">
           <button
@@ -3529,23 +3547,7 @@ const productPickerPageNumbers = Array.from(
         </div>
       </section>
 
-      <BazarBondhu3DCategoryShowcase
-        products={products}
-        categoryGroups={CATEGORY_GROUPS}
-        getProductCategory={getProductCategory}
-        getCategoryVisual={getCategoryVisual}
-        onChooseCategory={(categoryId) => {
-          setSelectedCategory(categoryId);
-          setCurrentPage(1);
-        }}
-        onChooseProduct={(product, categoryId) => {
-          setSelectedCategory(categoryId);
-          setCurrentPage(1);
-          window.setTimeout(() => {
-            document.getElementById("products-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
-          }, 80);
-        }}
-      />
+
      <h2 id="products-section" style={{
   color: "#198754",
   fontSize: 22,
