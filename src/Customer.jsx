@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { supabase } from "./supabase";
 import Sidebar from "./Sidebar";
 import "./Customer.css";
 import FamilyAssistantDashboard from "./FamilyAssistant";
-import ProductShowroom from "./ProductShowroom";
+const ProductShowroom = lazy(() => import("./ProductShowroom"));
 
 const FAMILY_PACKAGES = [
   { id: "family-monthly", label: "মাসিক পরিবার", detail: "মাসের বাজার একসাথে" },
@@ -2798,14 +2798,16 @@ const productPickerPageNumbers = Array.from(
 
   if (activeMenu === "home" && !showFamilyShopping && !showProductPicker && !showSearchBar) {
     return withSidebar(
-      <ProductShowroom
-        products={products}
-        onOpenProduct={(product) => {
-          setSelectedCategory(getProductCategory(product.name));
-          setSearch(product.name);
-          setActiveMenu("categories");
-        }}
-      />
+      <Suspense fallback={<div className="bb-3d-showroom bb-3d-loading" role="status" aria-label="3D পণ্য প্রস্তুত হচ্ছে"><span /></div>}>
+        <ProductShowroom
+          products={products}
+          onOpenProduct={(product) => {
+            setSelectedCategory(getProductCategory(product.name));
+            setSearch(product.name);
+            setActiveMenu("categories");
+          }}
+        />
+      </Suspense>
     );
   }
 
