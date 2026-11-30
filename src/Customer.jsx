@@ -2796,7 +2796,7 @@ const productPickerPageNumbers = Array.from(
     );
   }
 
-  if (activeMenu === "home" && !showFamilyShopping && !showProductPicker) {
+  if (activeMenu === "home" && !showFamilyShopping && !showProductPicker && !showSearchBar) {
     return withSidebar(
       <ProductShowroom
         products={products}
