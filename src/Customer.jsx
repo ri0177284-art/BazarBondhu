@@ -3,6 +3,7 @@ import { supabase } from "./supabase";
 import Sidebar from "./Sidebar";
 import "./Customer.css";
 import FamilyAssistantDashboard from "./FamilyAssistant";
+import ProductShelfShowroom from "./ProductShelfShowroom";
 
 const FAMILY_PACKAGES = [
   { id: "family-monthly", label: "মাসিক পরিবার", detail: "মাসের বাজার একসাথে" },
@@ -2814,6 +2815,19 @@ const productPickerPageNumbers = Array.from(
         )}
       </div>
 
+
+      {!showFamilyShopping && (
+        <ProductShelfShowroom
+          products={products}
+          onSelectProduct={(product) => {
+            setSearch(product.name || "");
+            setSelectedCategory("সব");
+            window.setTimeout(() => {
+              document.getElementById("products-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }, 80);
+          }}
+        />
+      )}
 
       {!showFamilyShopping ? (
         <section className="bb-campaign-banner bb-campaign-slider-shell" aria-label="BazarBondhu-এর বিশেষ সুবিধা">
