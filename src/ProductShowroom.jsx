@@ -191,11 +191,8 @@ export default function ProductShowroom({ products = [], onOpenProduct }) {
     [products],
   );
   const [index, setIndex] = useState(0);
-  const currentProduct = visibleProducts.length ? visibleProducts[index % visibleProducts.length] : null;
-
-  useEffect(() => {
-    setIndex(0);
-  }, [visibleProducts.length]);
+  const currentIndex = visibleProducts.length ? index % visibleProducts.length : 0;
+  const currentProduct = visibleProducts[currentIndex] || null;
 
   useEffect(() => {
     const host = canvasHost.current;
@@ -392,7 +389,7 @@ export default function ProductShowroom({ products = [], onOpenProduct }) {
           {Array.from({ length: Math.min(visibleProducts.length, 7) }, (_, dotIndex) => {
             const start = Math.max(0, Math.min(visibleProducts.length - 7, index - 3));
             const actualIndex = start + dotIndex;
-            return <span key={actualIndex} className={actualIndex === index ? "is-active" : ""} />;
+            return <span key={actualIndex} className={actualIndex === currentIndex ? "is-active" : ""} />;
           })}
         </div>
       </div>
