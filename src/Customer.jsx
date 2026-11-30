@@ -3,6 +3,7 @@ import { supabase } from "./supabase";
 import Sidebar from "./Sidebar";
 import "./Customer.css";
 import FamilyAssistantDashboard from "./FamilyAssistant";
+import ProductShowroom from "./ProductShowroom";
 
 const FAMILY_PACKAGES = [
   { id: "family-monthly", label: "মাসিক পরিবার", detail: "মাসের বাজার একসাথে" },
@@ -2792,6 +2793,19 @@ const productPickerPageNumbers = Array.from(
       <main className="bb-fa-page">
         <FamilyAssistantDashboard user={user} products={products} onCheckout={checkoutFromFamilyAssistant} />
       </main>
+    );
+  }
+
+  if (activeMenu === "home" && !showFamilyShopping && !showProductPicker) {
+    return withSidebar(
+      <ProductShowroom
+        products={products}
+        onOpenProduct={(product) => {
+          setSelectedCategory(getProductCategory(product.name));
+          setSearch(product.name);
+          setActiveMenu("categories");
+        }}
+      />
     );
   }
 
