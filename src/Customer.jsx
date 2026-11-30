@@ -3,6 +3,7 @@ import { supabase } from "./supabase";
 import Sidebar from "./Sidebar";
 import "./Customer.css";
 import FamilyAssistantDashboard from "./FamilyAssistant";
+import BazarBondhu3DCategoryShowcase from "./BazarBondhu3DCategoryShowcase";
 
 const FAMILY_PACKAGES = [
   { id: "family-monthly", label: "মাসিক পরিবার", detail: "মাসের বাজার একসাথে" },
@@ -3528,60 +3529,23 @@ const productPickerPageNumbers = Array.from(
         </div>
       </section>
 
-      <section className="bb-category-section" aria-labelledby="bb-category-title">
-        <div className="bb-category-heading">
-          <div>
-            <span className="bb-category-eyebrow">SHOP BY CATEGORY</span>
-            <h2 id="bb-category-title">ক্যাটাগরি অনুযায়ী বাজার করুন</h2>
-            <p>আপনার প্রয়োজনীয় পণ্যটি সহজেই খুঁজে নিন</p>
-          </div>
-          <span className="bb-category-heading-icon" aria-hidden="true">🧺</span>
-        </div>
-
-        <div className="bb-category-grid">
-          <button
-            type="button"
-            className={`bb-category-card bb-category-all ${selectedCategory === "সব" ? "is-active" : ""}`}
-            onClick={() => setSelectedCategory("সব")}
-            aria-pressed={selectedCategory === "সব"}
-          >
-            <span className="bb-category-icon" aria-hidden="true">🛍️</span>
-            <span className="bb-category-card-copy">
-              <strong>সব পণ্য</strong>
-              <small>{products.length.toLocaleString("bn-BD")} টি পণ্য</small>
-            </span>
-            <span className="bb-category-arrow" aria-hidden="true">↗</span>
-          </button>
-
-          {CATEGORY_GROUPS
-            .map((category) => ({
-              ...category,
-              productCount: products.filter((product) => getProductCategory(product.name) === category.id).length,
-            }))
-            .filter((category) => category.productCount > 0)
-            .map((category) => {
-              const categoryVisual = getCategoryVisual(category.name);
-              const isSelected = selectedCategory === category.id;
-
-              return (
-                <button
-                  type="button"
-                  key={category.id}
-                  className={`bb-category-card ${categoryVisual.tone} ${isSelected ? "is-active" : ""}`}
-                  onClick={() => setSelectedCategory(category.id)}
-                  aria-pressed={isSelected}
-                >
-                  <span className="bb-category-icon" aria-hidden="true">{categoryVisual.icon}</span>
-                  <span className="bb-category-card-copy">
-                    <strong>{category.name}</strong>
-                    <small>{category.productCount.toLocaleString("bn-BD")} টি পণ্য</small>
-                  </span>
-                  <span className="bb-category-arrow" aria-hidden="true">↗</span>
-                </button>
-              );
-            })}
-        </div>
-      </section>
+      <BazarBondhu3DCategoryShowcase
+        products={products}
+        categoryGroups={CATEGORY_GROUPS}
+        getProductCategory={getProductCategory}
+        getCategoryVisual={getCategoryVisual}
+        onChooseCategory={(categoryId) => {
+          setSelectedCategory(categoryId);
+          setCurrentPage(1);
+        }}
+        onChooseProduct={(product, categoryId) => {
+          setSelectedCategory(categoryId);
+          setCurrentPage(1);
+          window.setTimeout(() => {
+            document.getElementById("products-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 80);
+        }}
+      />
      <h2 id="products-section" style={{
   color: "#198754",
   fontSize: 22,
