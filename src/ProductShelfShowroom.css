@@ -199,3 +199,6 @@
   .bb-shelf-product, .bb-shelf-controls button { transition: none; }
   .bb-shelf-track { scroll-behavior: auto; }
 }
+
+/* The new shelf replaces the old promotional carousel on the customer home page. */
+.bb-campaign-slider-shell { display: none !important; }
