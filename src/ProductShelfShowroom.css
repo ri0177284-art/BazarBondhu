@@ -1,0 +1,201 @@
+.bb-shelf-showroom {
+  position: relative;
+  width: 100%;
+  margin: 4px 0 22px;
+  padding: clamp(14px, 2.2vw, 24px);
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid #e5eee7;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.98), transparent 58%),
+    linear-gradient(145deg, #f8fcf8 0%, #edf6ef 54%, #f8fbf8 100%);
+  box-shadow: 0 14px 34px rgba(29, 76, 45, .07);
+}
+.bb-shelf-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 13px;
+}
+.bb-shelf-eyebrow {
+  display: block;
+  margin-bottom: 5px;
+  color: #6b9277;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1.7px;
+}
+.bb-shelf-heading h2 {
+  margin: 0;
+  color: #173d27;
+  font-size: clamp(19px, 2.2vw, 27px);
+  font-weight: 850;
+  letter-spacing: -.45px;
+}
+.bb-shelf-controls { display: flex; gap: 7px; flex: none; }
+.bb-shelf-controls button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #d6e7d9;
+  border-radius: 50%;
+  background: rgba(255,255,255,.92);
+  color: #17643a;
+  font: inherit;
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 3px 9px rgba(25,75,43,.07);
+  transition: transform .18s ease, background .18s ease;
+}
+.bb-shelf-controls button:hover { transform: translateY(-2px); background: #fff; }
+.bb-shelf-scene {
+  position: relative;
+  padding: 15px 8px 0;
+  perspective: 1100px;
+  isolation: isolate;
+}
+.bb-shelf-backdrop {
+  position: absolute;
+  inset: 0 0 13px;
+  border-radius: 16px 16px 8px 8px;
+  background:
+    radial-gradient(ellipse at 50% 12%, rgba(255,255,255,.98), rgba(255,255,255,.55) 55%, transparent 82%),
+    linear-gradient(180deg, rgba(255,255,255,.54), rgba(224,239,226,.34));
+  pointer-events: none;
+}
+.bb-shelf-track {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-columns: clamp(132px, 16.2%, 190px);
+  gap: 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 5px 7px 20px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: #b9d6bf transparent;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+.bb-shelf-track::-webkit-scrollbar { height: 5px; }
+.bb-shelf-track::-webkit-scrollbar-thumb { border-radius: 99px; background: #b9d6bf; }
+.bb-shelf-product {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 184px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  padding: 12px 10px 11px;
+  overflow: visible;
+  border: 1px solid rgba(220,235,223,.9);
+  border-radius: 15px;
+  background: linear-gradient(155deg, rgba(255,255,255,.98), rgba(246,251,247,.96));
+  color: #183d27;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  scroll-snap-align: start;
+  box-shadow: 0 8px 16px rgba(32,77,46,.07), inset 0 1px 0 #fff;
+  transform: translateZ(0);
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.bb-shelf-product:hover, .bb-shelf-product:focus-visible {
+  z-index: 2;
+  border-color: #a8d0b1;
+  box-shadow: 0 14px 25px rgba(32,77,46,.13), inset 0 1px 0 #fff;
+  transform: translateY(-5px) rotateX(1deg);
+  outline: none;
+}
+.bb-shelf-product-art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 112px;
+  margin: auto 0 3px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: radial-gradient(ellipse at 50% 55%, #fff 0%, #f8fbf8 68%, #edf5ef 100%);
+}
+.bb-shelf-product-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 5px;
+  box-sizing: border-box;
+  filter: drop-shadow(0 8px 7px rgba(28,61,36,.12));
+}
+.bb-shelf-fallback { font-size: 54px; filter: drop-shadow(0 8px 6px rgba(28,61,36,.12)); }
+.bb-shelf-product-name {
+  display: -webkit-box;
+  width: 100%;
+  min-height: 34px;
+  overflow: hidden;
+  color: #234b31;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.bb-shelf-product-price { color: #087f45; font-size: 12px; font-weight: 900; }
+.bb-shelf-front-lip {
+  position: relative;
+  z-index: 3;
+  height: 13px;
+  margin: -13px -2px 0;
+  border: 1px solid #d9e8dc;
+  border-radius: 3px 3px 8px 8px;
+  background: linear-gradient(180deg, #f7fbf7 0%, #dcebdd 100%);
+  box-shadow: 0 8px 12px rgba(34,75,46,.1), inset 0 2px 2px rgba(255,255,255,.9);
+  transform: perspective(180px) rotateX(-5deg);
+  pointer-events: none;
+}
+.bb-shelf-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: #75917b;
+  font-size: 10px;
+  font-weight: 700;
+}
+.bb-shelf-hint span { font-size: 15px; color: #3c8a55; }
+@media (min-width: 1100px) {
+  .bb-shelf-track { grid-auto-columns: calc((100% - 70px) / 6); }
+}
+@media (max-width: 800px) {
+  .bb-shelf-showroom { border-radius: 18px; }
+  .bb-shelf-track { grid-auto-columns: clamp(126px, 25%, 168px); gap: 11px; }
+}
+@media (max-width: 540px) {
+  .bb-shelf-showroom { margin: 0 0 16px; padding: 13px 10px 12px; border-radius: 15px; }
+  .bb-shelf-heading { margin-bottom: 8px; }
+  .bb-shelf-eyebrow { font-size: 8px; letter-spacing: 1.3px; }
+  .bb-shelf-heading h2 { font-size: 18px; }
+  .bb-shelf-controls { gap: 5px; }
+  .bb-shelf-controls button { width: 30px; height: 30px; font-size: 22px; }
+  .bb-shelf-scene { padding: 9px 3px 0; }
+  .bb-shelf-track { grid-auto-columns: 42%; gap: 9px; padding: 4px 4px 17px; }
+  .bb-shelf-product { min-height: 158px; padding: 8px 7px 9px; border-radius: 12px; }
+  .bb-shelf-product-art { height: 94px; }
+  .bb-shelf-product-name { min-height: 30px; font-size: 11px; }
+  .bb-shelf-product-price { font-size: 11px; }
+  .bb-shelf-hint { margin-top: 7px; font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bb-shelf-product, .bb-shelf-controls button { transition: none; }
+  .bb-shelf-track { scroll-behavior: auto; }
+}
