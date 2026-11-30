@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import "./ProductShowroom.css";
 
 const cleanName = (value = "") => String(value).toLowerCase().replace(/[\u200B-\u200F\uFEFF]/g, "");
 
@@ -381,11 +382,12 @@ export default function ProductShowroom({ products = [], onOpenProduct }) {
         >
           {currentProduct.image_url && <img className="bb-3d-fallback-image" src={currentProduct.image_url} alt="" />}
         </div>
-        <button type="button" className="bb-3d-arrow bb-3d-arrow-prev" onClick={() => goTo(-1)} aria-label="আগের পণ্য">‹</button>
-        <button type="button" className="bb-3d-arrow bb-3d-arrow-next" onClick={() => goTo(1)} aria-label="পরের পণ্য">›</button>
-        <div className="bb-3d-product-count" aria-live="polite">
-          {index + 1} / {visibleProducts.length}
-        </div>
+        {visibleProducts.length > 1 && (
+          <>
+            <button type="button" className="bb-3d-arrow bb-3d-arrow-prev" onClick={() => goTo(-1)} aria-label="আগের পণ্য">‹</button>
+            <button type="button" className="bb-3d-arrow bb-3d-arrow-next" onClick={() => goTo(1)} aria-label="পরের পণ্য">›</button>
+          </>
+        )}
         <div className="bb-3d-dots" aria-hidden="true">
           {Array.from({ length: Math.min(visibleProducts.length, 7) }, (_, dotIndex) => {
             const start = Math.max(0, Math.min(visibleProducts.length - 7, index - 3));
