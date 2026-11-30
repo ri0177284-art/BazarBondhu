@@ -132,3 +132,16 @@
 @media (prefers-reduced-motion: reduce) {
   .bb-3d-arrow, .bb-3d-dots span { transition: none; }
 }
+
+.bb-3d-loading span {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(35,134,74,.16);
+  border-top-color: #23864a;
+  border-radius: 50%;
+  animation: bb-3d-loading-spin .8s linear infinite;
+}
+@keyframes bb-3d-loading-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .bb-3d-loading span { animation: none; }
+}
