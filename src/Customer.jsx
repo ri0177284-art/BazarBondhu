@@ -7,7 +7,6 @@ import FamilyAssistantDashboard from "./FamilyAssistant";
 const FAMILY_PACKAGES = [
   { id: "family-monthly", label: "মাসিক পরিবার", detail: "মাসের বাজার একসাথে" },
   { id: "weekly-family", label: "সাপ্তাহিক বাজার", detail: "সপ্তাহ ধরে পরিকল্পনা" },
-  { id: "budget-smart", label: "বাজেট স্মার্ট", detail: "খরচে থাকুন নিয়ন্ত্রণে" },
 ];
 
 const FAMILY_PACKAGE_MINIMUMS = {
