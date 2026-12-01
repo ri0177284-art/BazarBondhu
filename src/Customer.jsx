@@ -2806,7 +2806,7 @@ const productPickerPageNumbers = Array.from(
   }
 
   return withSidebar(
-    <div className="bb-storefront-content">
+    <div className={`bb-storefront-content${showFamilyShopping ? " bb-my-market-page" : ""}`}>
       <div ref={searchBarRef} className={"bb-store-search" + (!showSearchBar ? " bb-store-search-hidden-mobile" : "")}>
         <span className="bb-store-search-icon" aria-hidden="true">🔍</span>
         <input ref={searchInputRef}
@@ -3095,7 +3095,7 @@ const productPickerPageNumbers = Array.from(
               onClick={() => setShowFamilyShopping((visible) => !visible)}
             >
               <span aria-hidden="true">🛒</span>
-              {showFamilyShopping ? "বাজার বন্ধ করুন" : "আমার বাজার"}
+              {showFamilyShopping ? "← হোমে ফিরুন" : "আমার বাজার"}
             </button>
           )}
         </div>
