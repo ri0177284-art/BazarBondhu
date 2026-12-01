@@ -2393,3 +2393,17 @@
   .bb-product-modal-backdrop { align-items: flex-end; padding: 0; }
   .bb-product-modal { width: 100%; max-height: 88dvh; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; }
 }
+
+
+.bb-product-inline-options { display: grid; gap: 10px; margin-top: 10px; padding: 10px; border: 1px solid #e1eee4; border-radius: 12px; background: #f8fcf8; animation: bb-inline-options-in .16s ease-out; }
+@keyframes bb-inline-options-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.bb-product-inline-options .bb-product-modal-field { gap: 5px; font-size: 10px; }
+.bb-product-inline-options .bb-product-modal-field select { min-height: 36px; padding: 0 9px; border-radius: 8px; font-size: 11px; }
+.bb-product-inline-options .bb-product-modal-quantity { min-height: 38px; border-radius: 9px; }
+.bb-product-inline-options .bb-product-modal-quantity button { width: 30px; height: 30px; border-radius: 8px; font-size: 19px; }
+.bb-product-inline-options .bb-product-modal-quantity strong { font-size: 13px; }
+.bb-product-inline-total { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid #e6efe8; color: #66766b; font-size: 11px; }
+.bb-product-inline-total strong { color: #087f45; font-size: 14px; }
+.bb-product-inline-total button { border: 0; border-radius: 8px; padding: 8px 10px; background: #087f45; color: #fff; font-size: 10px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.bb-product-inline-total button:disabled { opacity: .45; cursor: not-allowed; }
+.bb-product-options-trigger strong { font-size: 10px; }
