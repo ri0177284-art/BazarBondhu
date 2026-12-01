@@ -572,6 +572,25 @@ const [showMonthlyInsight, setShowMonthlyInsight] = useState(false);
     return () => window.clearInterval(slideTimer);
   }, [showFamilyShopping]);
 
+  // My Market is a true full-screen app view: lock the page behind it and
+  // allow the hardware Escape key to return to the storefront.
+  useEffect(() => {
+    if (!showFamilyShopping || editingFamilyPreferences) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    const previousOverscroll = document.body.style.overscrollBehavior;
+    document.body.style.overflow = "hidden";
+    document.body.style.overscrollBehavior = "none";
+    const handleEscape = (event) => {
+      if (event.key === "Escape") setShowFamilyShopping(false);
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.body.style.overscrollBehavior = previousOverscroll;
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [showFamilyShopping, editingFamilyPreferences]);
+
   useEffect(() => {
     if (!showMonthlyInsight) return;
     document.getElementById("bb-monthly-insight")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -3095,7 +3114,7 @@ const productPickerPageNumbers = Array.from(
               onClick={() => setShowFamilyShopping((visible) => !visible)}
             >
               <span aria-hidden="true">🛒</span>
-              {showFamilyShopping ? "← হোমে ফিরুন" : "আমার বাজার"}
+              {showFamilyShopping ? "← ফিরে যান" : "আমার বাজার"}
             </button>
           )}
         </div>
