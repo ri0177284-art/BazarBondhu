@@ -2012,3 +2012,5 @@
 .bb-lamp-pull:focus-visible { outline: 3px solid #fff0bd; outline-offset: 5px; }
 .bb-lamp-hint { position: relative; z-index: 4; display: block; width: 100%; margin: -3px 0 12px; padding: 9px 12px; box-sizing: border-box; color: #f4d28e; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.5; text-shadow: 0 1px 8px rgba(255,190,70,.22); }
 @media (max-width: 760px) { .bb-lamp-hint { margin: 0 0 8px; font-size: 13px; } .bb-lamp-pull { width: 62px; height: 62px; min-width: 62px; min-height: 62px; } }
+
+.bb-lamp-pull:active { transform: translate(-50%, 7px) scale(.9); filter: brightness(1.15); }
