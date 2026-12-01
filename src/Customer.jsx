@@ -482,6 +482,7 @@ function Customer() {
   const [user, setUser] = useState(null);
   const [showRegister, setShowRegister] = useState(false);
   const [lampLit, setLampLit] = useState(false);
+  const [lampPulling, setLampPulling] = useState(false);
   const [showRoseWelcome, setShowRoseWelcome] = useState(false);
   const [rosePetalCount, setRosePetalCount] = useState(0);
   const [roseNeedsEmailVerification, setRoseNeedsEmailVerification] = useState(false);
@@ -1715,7 +1716,7 @@ const withSidebar = (content) => (
               <span className="bb-lamp-brand-mark" aria-hidden="true">🛒</span>
               <span><strong>Bazar<span>Bondhu</span></strong><small>আপনার প্রতিদিনের বাজারের বিশ্বস্ত সঙ্গী</small></span>
             </div>
-            <div className="bb-lamp-art">
+            <div className={`bb-lamp-art ${lampPulling ? "is-pulling" : ""}`}>
               <svg className="bb-lamp-svg" viewBox="0 0 440 520" role="img" aria-label="একটি টেবিল ল্যাম্প">
                 <defs>
                   <linearGradient id="bbLampMetal" x1="0" x2="1" y1="0" y2="1">
@@ -1742,8 +1743,11 @@ const withSidebar = (content) => (
               <button
                 className="bb-lamp-pull"
                 type="button"
-                onClick={() => setLampLit((lit) => !lit)}
-                aria-label={lampLit ? "ল্যাম্পের আলো বন্ধ করুন" : "ল্যাম্পের দড়ি টেনে আলো জ্বালান"}
+                onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); setLampPulling(true); }}
+                onPointerUp={() => { setLampPulling(false); setLampLit(true); }}
+                onPointerCancel={() => setLampPulling(false)}
+                onClick={() => setLampLit(true)}
+                aria-label="ল্যাম্পের দড়ি টেনে আলো জ্বালান"
                 aria-pressed={lampLit}
               >
                 <span />
