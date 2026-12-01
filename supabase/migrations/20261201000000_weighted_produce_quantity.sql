@@ -32,9 +32,15 @@ BEGIN
   LOOP
     v_definition := pg_get_functiondef(r.oid);
     v_original := v_definition;
-    v_definition := replace(v_definition, 'quantity integer', 'quantity numeric');
-    v_definition := replace(v_definition, v_anchor, v_replacement);
-    IF v_definition = v_original OR position('quantity numeric' in v_definition) = 0 THEN
+    IF position('quantity numeric' in v_definition) = 0 THEN
+      v_definition := replace(v_definition, 'quantity integer', 'quantity numeric');
+    END IF;
+    IF position('আদার সর্বনিম্ন পরিমাণ' in v_definition) = 0 THEN
+      v_definition := replace(v_definition, v_anchor, v_replacement);
+    END IF;
+    IF position('quantity numeric' in v_definition) = 0
+       OR position('আদার সর্বনিম্ন পরিমাণ' in v_definition) = 0
+       OR position('আলু ও কাঁচা মরিচের সর্বনিম্ন' in v_definition) = 0 THEN
       RAISE EXCEPTION 'Could not safely update create_order_with_payment_atomic overload %', r.oid;
     END IF;
     EXECUTE v_definition;
