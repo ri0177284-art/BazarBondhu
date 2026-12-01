@@ -1548,6 +1548,7 @@ const menuItems = [
   { id: "cart", label: "Cart", icon: "🛒" },
   { id: "orders", label: "My Orders", icon: "📋" },
   { id: "family-assistant", label: "Family Shared Shopping", icon: "👨‍👩‍👧‍👦" },
+  { id: "smart-family-market", label: "স্মার্ট ফ্যামিলি বাজার", icon: "🧺" },
   { id: "rewards", label: "Rewards", icon: "🎁" },
   { id: "profile", label: "Profile", icon: "👤" }
 ];
@@ -1583,10 +1584,18 @@ function handleMenuClick(menuId) {
     setShowCheckout(false);
   }
 
-  if (menuId === "categories" || menuId === "family-assistant") {
+  if (menuId === "categories" || menuId === "family-assistant" || menuId === "smart-family-market") {
     setShowMyOrders(false);
     setShowProfile(false);
     setShowCheckout(false);
+  }
+
+  if (menuId === "smart-family-market") {
+    setShowFamilyShopping(true);
+    setEditingFamilyPreferences(false);
+    window.setTimeout(() => {
+      document.getElementById("bb-family-package")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 180);
   }
 
   // Home / Categories / Cart live on the same page: scroll to the right place
@@ -1664,6 +1673,8 @@ const activeNow = showRewards
   ? "cart"
   : activeMenu === "family-assistant"
   ? "family-assistant"
+  : activeMenu === "smart-family-market"
+  ? "smart-family-market"
   : activeMenu === "categories" || activeMenu === "cart"
   ? activeMenu
   : "home";
