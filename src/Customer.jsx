@@ -539,6 +539,9 @@ const [smartBudgetDays, setSmartBudgetDays] = useState(7);
 const [showMonthlyInsight, setShowMonthlyInsight] = useState(false);
   const [campaignSlide, setCampaignSlide] = useState(0);
   const campaignTouchStartX = useRef(null);
+  const [sciFiCategory, setSciFiCategory] = useState(null);
+  const [sciFiToolsOpen, setSciFiToolsOpen] = useState(false);
+  const [sciFiSearchOpen, setSciFiSearchOpen] = useState(false);
 
   useEffect(() => {
     if (!showRoseWelcome || rosePetalCount < 10) return undefined;
@@ -2786,7 +2789,134 @@ const productPickerPageNumbers = Array.from(
   (_, index) => Math.max(1, Math.min(totalProductPickerPages - 4, safeProductPickerPage - 2)) + index
 );
 
+  const sciFiHomeActive = activeMenu === "home" && !showProfile && !showMyOrders && !showCheckout && !showRewards && !showFamilyShopping && !showRoseWelcome && !showRegister;
+  const sciFiCategories = CATEGORY_GROUPS
+    .filter((category) => category.id !== "other")
+    .map((category) => ({
+      ...category,
+      productCount: products.filter((product) => getProductCategory(product.name) === category.id).length,
+    }))
+    .filter((category) => category.productCount > 0);
+  const sciFiVisibleProducts = products.filter((product) =>
+    getProductCategory(product.name) === sciFiCategory &&
+    (!search.trim() || normalizeBengaliSearchText(product.name).includes(normalizeBengaliSearchText(search)))
+  );
+
+  function addSciFiProductToCart(product) {
+    const currentStock = Number(product.stock) || 0;
+    if (currentStock < 1) {
+      alert("দুঃখিত! এই পণ্যটি এখন স্টকে নেই।");
+      return;
+    }
+    setCart((previous) => {
+      const existing = previous.find((item) => item.id === product.id);
+      if (existing) {
+        if ((Number(existing.quantity) || 1) >= currentStock) {
+          alert("দুঃখিত! এই পরিমাণ স্টকে নেই।");
+          return previous;
+        }
+        return previous.map((item) => item.id === product.id
+          ? { ...item, quantity: (item.quantity || 1) + 1 }
+          : item);
+      }
+      return [...previous, { ...product, quantity: 1 }];
+    });
+  }
+
   // Dedicated Family Assistant page (separate from My Market).
+  if (sciFiHomeActive) {
+    return withSidebar(
+      <main className="bb-sci-fi-home">
+        <div className="bb-sci-fi-stars" aria-hidden="true" />
+        <header className="bb-sci-fi-header">
+          <span className="bb-sci-fi-brand"><i /> BAZARBONDHU <small>2040 / MARKET</small></span>
+          <span className="bb-sci-fi-status"><i /> SYSTEM ONLINE</span>
+        </header>
+
+        {!sciFiCategory ? (
+          <section className="bb-sci-fi-orbit-screen" aria-label="বাজারের ক্যাটাগরি">
+            <div className="bb-sci-fi-orbit-ring bb-ring-one" />
+            <div className="bb-sci-fi-orbit-ring bb-ring-two" />
+            <div className="bb-sci-fi-core">
+              <span className="bb-sci-fi-core-pulse" />
+              <strong>BB</strong>
+              <small>TOUCH TO EXPLORE</small>
+            </div>
+            {sciFiCategories.map((category, index) => {
+              const angle = (360 / sciFiCategories.length) * index - 90;
+              const visual = getCategoryVisual(category.name);
+              return (
+                <button
+                  type="button"
+                  key={category.id}
+                  className={`bb-sci-fi-orbit-category ${visual.tone}`}
+                  style={{ "--orbit-angle": `${angle}deg` }}
+                  onClick={() => { setSciFiCategory(category.id); setSearch(""); setSciFiSearchOpen(false); }}
+                  aria-label={`${category.name}, ${category.productCount} টি পণ্য`}
+                >
+                  <span>{visual.icon}</span>
+                  <strong>{category.name}</strong>
+                  <small>{category.productCount.toLocaleString("bn-BD")} পণ্য</small>
+                </button>
+              );
+            })}
+            <p className="bb-sci-fi-hint">একটি ক্যাটাগরি স্পর্শ করে বাজার শুরু করুন</p>
+          </section>
+        ) : (
+          <section className="bb-sci-fi-products-screen">
+            <button type="button" className="bb-sci-fi-back" onClick={() => { setSciFiCategory(null); setSearch(""); setSciFiSearchOpen(false); }}>
+              <span>←</span> সব ক্যাটাগরি
+            </button>
+            <div className="bb-sci-fi-category-heading">
+              <span>{getCategoryVisual(CATEGORY_GROUPS.find((item) => item.id === sciFiCategory)?.name || "").icon}</span>
+              <div><small>SELECTED SECTOR</small><h1>{CATEGORY_GROUPS.find((item) => item.id === sciFiCategory)?.name}</h1><p>{sciFiVisibleProducts.length} টি পণ্য পাওয়া গেছে</p></div>
+            </div>
+            {sciFiSearchOpen && (
+              <div className="bb-sci-fi-search">
+                <span>⌕</span>
+                <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="এই ক্যাটাগরিতে পণ্য খুঁজুন..." autoFocus />
+                <button type="button" onClick={() => setSearch("")}>×</button>
+              </div>
+            )}
+            <div className="bb-sci-fi-product-grid">
+              {sciFiVisibleProducts.map((product) => (
+                <article className="bb-sci-fi-product" key={product.id}>
+                  <div className="bb-sci-fi-product-image">
+                    {product.image_url ? <img src={product.image_url} alt={product.name} /> : <span>🛍️</span>}
+                  </div>
+                  <div className="bb-sci-fi-product-info">
+                    <strong>{product.name}</strong>
+                    {(product.brand || product.color_variant || product.variant) && <small>{[product.brand, product.color_variant, product.variant].filter(Boolean).join(" · ")}</small>}
+                    <b>৳{Number(product.price || 0).toLocaleString("bn-BD")} <small> / {getProductUnit(product)}</small></b>
+                    <button type="button" disabled={!(Number(product.stock) > 0)} onClick={() => addSciFiProductToCart(product)}>
+                      {Number(product.stock) > 0 ? "＋ কার্টে যোগ করুন" : "স্টক নেই"}
+                    </button>
+                  </div>
+                </article>
+              ))}
+              {sciFiVisibleProducts.length === 0 && <p className="bb-sci-fi-empty">এই ক্যাটাগরিতে মিলে এমন পণ্য পাওয়া যায়নি।</p>}
+            </div>
+          </section>
+        )}
+
+        <nav className={`bb-sci-fi-dock ${sciFiToolsOpen ? "is-open" : ""}`} aria-label="দ্রুত অপশন">
+          {sciFiToolsOpen && (
+            <div className="bb-sci-fi-dock-actions">
+              <button type="button" onClick={() => setSciFiSearchOpen((open) => !open)}><span>⌕</span> সার্চ</button>
+              <button type="button" onClick={() => handleMenuClick("profile")}><span>◉</span> প্রোফাইল</button>
+              <button type="button" onClick={() => handleMenuClick("orders")}><span>▤</span> অর্ডার</button>
+              <button type="button" onClick={() => handleMenuClick("cart")}><span>🛒</span> কার্ট {cartCount > 0 ? `(${cartCount})` : ""}</button>
+            </div>
+          )}
+          <button type="button" className="bb-sci-fi-dock-toggle" onClick={() => setSciFiToolsOpen((open) => !open)} aria-expanded={sciFiToolsOpen} aria-label="দ্রুত অপশন খুলুন">
+            {sciFiToolsOpen ? "×" : "＋"}
+          </button>
+        </nav>
+        <div className="bb-sci-fi-footer">YOUR MARKET. YOUR UNIVERSE. <span>●</span></div>
+      </main>
+    );
+  }
+
   if (activeMenu === "family-assistant") {
     return withSidebar(
       <main className="bb-fa-page">
