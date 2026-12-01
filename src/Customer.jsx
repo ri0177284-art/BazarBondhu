@@ -500,6 +500,7 @@ const [transactionId, setTransactionId] = useState("");
 const [placingOrder, setPlacingOrder] = useState(false);
 const [myOrders, setMyOrders] = useState([]);
 const [showMyOrders, setShowMyOrders] = useState(false);
+const [expandedOrderId, setExpandedOrderId] = useState(null);
 const [cancelOrderId, setCancelOrderId] = useState(null);
 const [cancelReason, setCancelReason] = useState("");
 const [cancellingOrder, setCancellingOrder] = useState(false);
@@ -1952,160 +1953,107 @@ const withSidebar = (content) => (
 </button>
 
         {myOrders.length === 0 ? (
-          <p>এখনো কোনো অর্ডার পাওয়া যায়নি।</p>
+          <div style={{ padding: 28, textAlign: "center", color: "#718076", background: "#f7faf8", borderRadius: 14 }}>
+            <div style={{ fontSize: 34, marginBottom: 8 }}>🧺</div>
+            <strong>এখনো কোনো অর্ডার পাওয়া যায়নি।</strong>
+          </div>
         ) : (
-          myOrders.map(order => (
-            <div key={order.id} style={{
-  background: "#ffffff",
-  border: "1px solid #e2eee5",
-  padding: 16,
-  marginTop: 16,
-  borderRadius: 14,
-  boxShadow: "0 4px 14px rgba(25,135,84,0.08)"
-}}>
-              <p style={{
-  color: "#198754",
-  fontSize: 14,
-  fontWeight: "bold",
-  background: "#e8f5ed",
-  padding: "9px 12px",
-  borderRadius: 8,
-  wordBreak: "break-all"
-}}>
-  🧾 অর্ডার ID: {order.id}
-</p>
-              <p style={{
-  color: "#666",
-  fontSize: 14,
-  margin: "12px 0"
-}}>
-  📅 অর্ডারের তারিখ: {new Date(order.created_at).toLocaleString("bn-BD")}
-</p>
-              <p style={{
-  display: "inline-block",
-  background: "#e8f5ed",
-  color: "#198754",
-  padding: "8px 13px",
-  borderRadius: 20,
-  fontSize: 14,
-  fontWeight: "bold",
-  margin: "8px 0"
-}}>
-  📦 অর্ডার স্ট্যাটাস: {order.order_status}
-</p>
-              {order.custom_items_status === "pending" && (
-                <div style={{ marginTop: 12, padding: 13, borderRadius: 10, background: "#fff8e8", border: "1px solid #ead9ad", color: "#76551a", fontSize: 13, lineHeight: 1.6 }}>
-                  ⏳ আপনার নিজের লেখা পণ্যের দাম ও প্রাপ্যতা Admin যাচাই করছেন। এখনই কোনো টাকা পাঠাবেন না। মূল্য প্রস্তুত হলে এখানে দেখবেন।
-                </div>
-              )}
-              {order.custom_items_status === "quoted" && (
-                <div style={{ marginTop: 12, padding: 14, borderRadius: 12, background: "#e8f5ed", border: "1px solid #cce8d5" }}>
-                  <strong style={{ color: "#14532D" }}>✓ আপনার অর্ডারের চূড়ান্ত মূল্য প্রস্তুত</strong>
-                  <p style={{ margin: "7px 0", color: "#31543d", fontSize: 13 }}>মোট বিল: <strong>৳{Number(order.total).toLocaleString("bn-BD")}</strong>। পণ্য ও মূল্য যাচাই করে সম্মতি দিলে অর্ডার কনফার্ম হবে।</p>
-                  <label style={{ display: "block", marginTop: 10, color: "#31543d", fontSize: 13, fontWeight: 700 }}>পেমেন্ট পদ্ধতি
-                    <select value={customQuotePaymentMethod} onChange={(event) => setCustomQuotePaymentMethod(event.target.value)} style={{ display: "block", width: "100%", padding: 10, marginTop: 5, border: "1px solid #cbd8cf", borderRadius: 8, background: "#fff" }}>
-                      <option value="cod">Cash on Delivery</option><option value="bkash">bKash</option><option value="nagad">Nagad</option>
-                    </select>
-                  </label>
-                  {customQuotePaymentMethod !== "cod" && <>
-                    <p style={{ fontSize: 12, color: "#52665a", margin: "8px 0" }}>নম্বর 01772845524-এ ৳{Number(order.total).toLocaleString("bn-BD")} Send Money করে TrxID লিখুন।</p>
-                    <input value={customQuoteTransactionId} onChange={(event) => setCustomQuoteTransactionId(event.target.value)} placeholder="Transaction ID (TrxID)" style={{ width: "100%", boxSizing: "border-box", padding: 10, border: "1px solid #cbd8cf", borderRadius: 8 }} />
-                  </>}
-                  <button type="button" onClick={() => void approveCustomQuote(order.id)} style={{ width: "100%", marginTop: 11, padding: 12, border: 0, borderRadius: 9, background: "#087F45", color: "#fff", fontWeight: 700 }}>চূড়ান্ত মূল্য মেনে অর্ডার কনফার্ম করুন</button>
-                </div>
-              )}
-              {order.cancel_reason && (
-  <p style={{
-    background: "#fff1f1",
-    color: "#dc3545",
-    padding: 12,
-    borderRadius: 10,
-    fontSize: 14,
-    border: "1px solid #f5cccc",
-    marginTop: 10
-  }}>
-    ❌ বাতিলের কারণ: {order.cancel_reason}
-  </p>
-)}
-              {order.order_status === "pending" && (
-                <button
-  onClick={() => cancelOrder(order.id)}
-  style={{
-    width: "100%",
-    background: "#fff1f1",
-    color: "#dc3545",
-    padding: "12px",
-    border: "1px solid #f1caca",
-    borderRadius: 10,
-    fontSize: 15,
-    fontWeight: "bold",
-    cursor: "pointer",
-    marginTop: 12
-  }}
->
-  ✕ অর্ডার বাতিল করুন
-</button>
-              )}
-              <div style={{
-  background: order.payment_status === "paid" ? "#e8f5ed" : order.payment_status === "rejected" ? "#fff1f1" : "#fff8e8",
-  color: order.payment_status === "paid" ? "#087f45" : order.payment_status === "rejected" ? "#b42318" : "#805b16",
-  padding: "12px 13px",
-  borderRadius: 10,
-  fontSize: 14,
-  marginTop: 12,
-  border: `1px solid ${order.payment_status === "paid" ? "#cce8d5" : order.payment_status === "rejected" ? "#f2cccc" : "#f0dfb7"}`
-}}>
-  💳 পেমেন্ট স্ট্যাটাস: <strong>{order.payment_status === "paid" ? "পরিশোধিত ✓" : order.payment_status === "rejected" ? "পেমেন্ট গ্রহণ করা হয়নি" : order.payment_status === "refunded" ? "টাকা ফেরত দেওয়া হয়েছে" : "যাচাই অপেক্ষমাণ"}</strong>
-  {order.custom_items_status === "pending" && <p style={{ margin: "6px 0 0", fontSize: 12 }}>চূড়ান্ত মূল্য নিশ্চিত হওয়ার আগে পেমেন্ট করতে হবে না।</p>}
-  {order.custom_items_status !== "pending" && order.payment_method === "cod" && order.payment_status === "pending" && <p style={{ margin: "6px 0 0", fontSize: 12 }}>পণ্য হাতে পেয়ে ডেলিভারির সময় নগদ টাকা দিন।</p>}
-  {["bkash", "nagad"].includes(order.payment_method) && order.payment_status === "pending" && <p style={{ margin: "6px 0 0", fontSize: 12 }}>আপনার পেমেন্টের তথ্য Admin যাচাই করছেন। যাচাই শেষ হলে এখানে আপডেট দেখবেন।</p>}
-  {order.payment_status === "rejected" && <p style={{ margin: "6px 0 0", fontSize: 12 }}>পেমেন্ট বা Transaction ID মেলেনি। অনুগ্রহ করে BazarBondhu কর্তৃপক্ষের সঙ্গে যোগাযোগ করুন।</p>}
-</div>
-
-              <h4 style={{
-  color: "#198754",
-  fontSize: 17,
-  fontWeight: "bold",
-  marginTop: 18,
-  marginBottom: 10,
-  borderBottom: "1px solid #e2eee5",
-  paddingBottom: 10
-}}>
-  🛒 অর্ডারের পণ্য
-</h4>
-              {order.order_items?.map(item => (
-                <p key={item.id} style={{
-  background: "#f4f8f4",
-  color: "#333",
-  padding: "12px",
-  borderRadius: 9,
-  fontSize: 14,
-  margin: "8px 0",
-  border: "1px solid #e8f0e9"
-}}>
-  🛍️ {item.product_name}
-  <br />
-  পরিমাণ: {item.quantity} {item.products?.unit || "টি"} × {item.product_id == null && order.custom_items_status === "pending" ? "দাম নির্ধারণ বাকি" : "৳" + item.unit_price}
-</p>
-              ))}
-
-              <h3 style={{
-  background: "#e8f5ed",
-  color: "#087f45",
-  padding: "15px",
-  borderRadius: 12,
-  fontSize: 21,
-  fontWeight: "bold",
-  textAlign: "right",
-  marginTop: 18,
-  border: "1px solid #cce8d5"
-}}>
-  💰 মোট বিল: {order.custom_items_status === "pending" ? "Admin-এর মূল্য নিশ্চিতের অপেক্ষায়" : "৳" + order.total}
-</h3>
-            </div>
-          ))
+          <div style={{ display: "grid", gap: 12 }}>
+            {myOrders.map((order) => {
+              const isExpanded = expandedOrderId === order.id;
+              const statusLabels = {
+                pending: "অপেক্ষমাণ",
+                confirmed: "নিশ্চিত",
+                processing: "প্রস্তুত হচ্ছে",
+                delivered: "ডেলিভারি সম্পন্ন",
+                cancelled: "বাতিল",
+              };
+              const statusColors = {
+                pending: { bg: "#fff8e8", color: "#805b16", border: "#f0dfb7" },
+                confirmed: { bg: "#eaf3ff", color: "#245c9b", border: "#c9ddf5" },
+                processing: { bg: "#f1edff", color: "#6546a5", border: "#ddd2f5" },
+                delivered: { bg: "#e8f5ed", color: "#087f45", border: "#cce8d5" },
+                cancelled: { bg: "#fff1f1", color: "#b42318", border: "#f2cccc" },
+              };
+              const statusStyle = statusColors[order.order_status] || statusColors.pending;
+              const orderCode = String(order.id || "").slice(-8).toUpperCase();
+              return (
+                <article key={order.id} style={{ background: "#fff", border: "1px solid #e2eee5", borderRadius: 15, overflow: "hidden", boxShadow: "0 3px 12px rgba(25,135,84,0.06)" }}>
+                  <button
+                    type="button"
+                    aria-expanded={isExpanded}
+                    onClick={() => setExpandedOrderId(isExpanded ? null : order.id)}
+                    style={{ display: "block", width: "100%", padding: "15px 16px", border: 0, background: "transparent", textAlign: "left", cursor: "pointer", color: "#263d30" }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 12 }}>
+                      <span style={{ color: "#087f45", fontWeight: 800, fontSize: 14 }}>🧾 অর্ডার #{orderCode}</span>
+                      <span style={{ flexShrink: 0, background: statusStyle.bg, color: statusStyle.color, border: "1px solid " + statusStyle.border, padding: "6px 10px", borderRadius: 20, fontSize: 12, fontWeight: 800 }}>{statusLabels[order.order_status] || order.order_status || "অপেক্ষমাণ"}</span>
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+                      <div>
+                        <small style={{ display: "block", color: "#718076", fontSize: 11, marginBottom: 4 }}>মোট বিল</small>
+                        <strong style={{ color: "#087f45", fontSize: 22 }}>{order.custom_items_status === "pending" ? "মূল্য অপেক্ষমাণ" : "৳" + Number(order.total || 0).toLocaleString("bn-BD")}</strong>
+                      </div>
+                      <span style={{ color: "#087f45", fontSize: 13, fontWeight: 800, whiteSpace: "nowrap" }}>{isExpanded ? "বিস্তারিত বন্ধ ↑" : "বিস্তারিত দেখুন ↓"}</span>
+                    </div>
+                  </button>
+                  {isExpanded && (
+                    <div style={{ padding: "0 15px 16px", borderTop: "1px solid #edf2ee" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "12px 0", color: "#718076", fontSize: 12 }}>
+                        <span>সম্পূর্ণ অর্ডার ID</span>
+                        <strong style={{ color: "#405348", textAlign: "right", wordBreak: "break-all" }}>{order.id}</strong>
+                      </div>
+                      <p style={{ margin: "0 0 12px", color: "#718076", fontSize: 12 }}>📅 অর্ডারের তারিখ: {new Date(order.created_at).toLocaleString("bn-BD")}</p>
+                      {order.custom_items_status === "pending" && (
+                        <div style={{ marginBottom: 12, padding: 12, borderRadius: 10, background: "#fff8e8", border: "1px solid #ead9ad", color: "#76551a", fontSize: 13, lineHeight: 1.6 }}>
+                          ⏳ আপনার নিজের লেখা পণ্যের দাম ও প্রাপ্যতা Admin যাচাই করছেন। এখনই কোনো টাকা পাঠাবেন না। মূল্য প্রস্তুত হলে এখানে দেখবেন।
+                        </div>
+                      )}
+                      {order.custom_items_status === "quoted" && (
+                        <div style={{ marginBottom: 12, padding: 13, borderRadius: 11, background: "#e8f5ed", border: "1px solid #cce8d5" }}>
+                          <strong style={{ color: "#14532D" }}>✓ আপনার অর্ডারের চূড়ান্ত মূল্য প্রস্তুত</strong>
+                          <p style={{ margin: "7px 0", color: "#31543d", fontSize: 13 }}>মোট বিল: <strong>৳{Number(order.total).toLocaleString("bn-BD")}</strong>। পণ্য ও মূল্য যাচাই করে সম্মতি দিলে অর্ডার কনফার্ম হবে।</p>
+                          <label style={{ display: "block", marginTop: 10, color: "#31543d", fontSize: 13, fontWeight: 700 }}>পেমেন্ট পদ্ধতি
+                            <select value={customQuotePaymentMethod} onChange={(event) => setCustomQuotePaymentMethod(event.target.value)} style={{ display: "block", width: "100%", padding: 10, marginTop: 5, border: "1px solid #cbd8cf", borderRadius: 8, background: "#fff" }}>
+                              <option value="cod">Cash on Delivery</option><option value="bkash">bKash</option><option value="nagad">Nagad</option>
+                            </select>
+                          </label>
+                          {customQuotePaymentMethod !== "cod" && <>
+                            <p style={{ fontSize: 12, color: "#52665a", margin: "8px 0" }}>নম্বর 01772845524-এ ৳{Number(order.total).toLocaleString("bn-BD")} Send Money করে TrxID লিখুন।</p>
+                            <input value={customQuoteTransactionId} onChange={(event) => setCustomQuoteTransactionId(event.target.value)} placeholder="Transaction ID (TrxID)" style={{ width: "100%", boxSizing: "border-box", padding: 10, border: "1px solid #cbd8cf", borderRadius: 8 }} />
+                          </>}
+                          <button type="button" onClick={() => void approveCustomQuote(order.id)} style={{ width: "100%", marginTop: 11, padding: 12, border: 0, borderRadius: 9, background: "#087F45", color: "#fff", fontWeight: 700 }}>চূড়ান্ত মূল্য মেনে অর্ডার কনফার্ম করুন</button>
+                        </div>
+                      )}
+                      {order.cancel_reason && <p style={{ background: "#fff1f1", color: "#dc3545", padding: 11, borderRadius: 9, fontSize: 13, border: "1px solid #f5cccc", margin: "0 0 12px" }}>❌ বাতিলের কারণ: {order.cancel_reason}</p>}
+                      <h4 style={{ color: "#198754", fontSize: 15, margin: "12px 0 8px", paddingBottom: 8, borderBottom: "1px solid #e2eee5" }}>🛒 অর্ডারের পণ্য</h4>
+                      {order.order_items?.map(item => (
+                        <div key={item.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, background: "#f7faf8", color: "#333", padding: "10px 11px", borderRadius: 9, fontSize: 13, margin: "7px 0", border: "1px solid #e8f0e9" }}>
+                          <span style={{ minWidth: 0, fontWeight: 650 }}>{item.product_name}<small style={{ display: "block", color: "#718076", fontWeight: 400, marginTop: 3 }}>পরিমাণ: {item.quantity} {item.products?.unit || "টি"} × {item.product_id == null && order.custom_items_status === "pending" ? "দাম নির্ধারণ বাকি" : "৳" + Number(item.unit_price || 0).toLocaleString("bn-BD")}</small></span>
+                          <strong style={{ color: "#087f45", whiteSpace: "nowrap" }}>{item.product_id == null && order.custom_items_status === "pending" ? "—" : "৳" + (Number(item.quantity || 0) * Number(item.unit_price || 0)).toLocaleString("bn-BD")}</strong>
+                        </div>
+                      ))}
+                      <div style={{ marginTop: 12, padding: 13, borderRadius: 11, background: "#e8f5ed", border: "1px solid #cce8d5" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", gap: 10, color: "#31543d", fontSize: 13 }}><span>পেমেন্ট স্ট্যাটাস</span><strong>{order.payment_status === "paid" ? "পরিশোধিত ✓" : order.payment_status === "rejected" ? "পেমেন্ট গ্রহণ করা হয়নি" : order.payment_status === "refunded" ? "টাকা ফেরত দেওয়া হয়েছে" : "যাচাই অপেক্ষমাণ"}</strong></div>
+                        <div style={{ display: "flex", justifyContent: "space-between", gap: 10, color: "#31543d", fontSize: 13, marginTop: 8 }}><span>পেমেন্ট পদ্ধতি</span><strong>{order.payment_method === "cod" ? "Cash on Delivery" : order.payment_method === "bkash" ? "bKash" : order.payment_method === "nagad" ? "Nagad" : order.payment_method || "—"}</strong></div>
+                        {order.payment_method === "cod" && order.payment_status === "pending" && order.custom_items_status !== "pending" && <p style={{ margin: "8px 0 0", color: "#52665a", fontSize: 12 }}>পণ্য হাতে পেয়ে ডেলিভারির সময় নগদ টাকা দিন।</p>}
+                        {["bkash", "nagad"].includes(order.payment_method) && order.payment_status === "pending" && <p style={{ margin: "8px 0 0", color: "#52665a", fontSize: 12 }}>আপনার পেমেন্টের তথ্য Admin যাচাই করছেন। যাচাই শেষ হলে এখানে আপডেট দেখবেন।</p>}
+                        {order.payment_status === "rejected" && <p style={{ margin: "8px 0 0", color: "#b42318", fontSize: 12 }}>পেমেন্ট বা Transaction ID মেলেনি। অনুগ্রহ করে BazarBondhu কর্তৃপক্ষের সঙ্গে যোগাযোগ করুন।</p>}
+                      </div>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginTop: 12, padding: "13px 2px 0", borderTop: "1px solid #e2eee5" }}>
+                        <strong style={{ color: "#31543d", fontSize: 14 }}>সর্বমোট বিল</strong>
+                        <strong style={{ color: "#087f45", fontSize: 21 }}>{order.custom_items_status === "pending" ? "মূল্য নিশ্চিতের অপেক্ষায়" : "৳" + Number(order.total || 0).toLocaleString("bn-BD")}</strong>
+                      </div>
+                      {order.order_status === "pending" && (
+                        <button type="button" onClick={() => cancelOrder(order.id)} style={{ width: "100%", background: "#fff1f1", color: "#dc3545", padding: 12, border: "1px solid #f1caca", borderRadius: 10, fontSize: 14, fontWeight: 800, cursor: "pointer", marginTop: 13 }}>✕ অর্ডার বাতিল করুন</button>
+                      )}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
         )}
-
         {cancelOrderId && (
           <div
             role="dialog"
