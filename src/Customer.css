@@ -2114,3 +2114,5 @@
   .bb-smart-family-actions { grid-template-columns: 1fr; }
   .bb-smart-family-actions button { min-height: 40px; }
 }
+
+.bb-shopping-group-title { grid-column: 1 / -1; margin: 8px 0 1px; padding: 0 2px 5px; border-bottom: 1px solid #e5eee7; color: #2c6740; font-size: 12px; font-weight: 850; }
