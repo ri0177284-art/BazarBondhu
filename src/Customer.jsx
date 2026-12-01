@@ -2798,6 +2798,105 @@ const productPickerPageNumbers = Array.from(
   return withSidebar(
     <div className="bb-storefront-content">
 
+      <section className="bb-real-market" aria-labelledby="bb-real-market-title">
+        <div className="bb-real-market-sky" aria-hidden="true">
+          <span className="bb-market-cloud bb-market-cloud-one" />
+          <span className="bb-market-cloud bb-market-cloud-two" />
+          <span className="bb-market-tree bb-market-tree-left">🌳</span>
+          <span className="bb-market-tree bb-market-tree-right">🌳</span>
+        </div>
+        <div className="bb-real-market-header">
+          <div>
+            <span className="bb-market-kicker">আপনার প্রতিদিনের বাজারের বিশ্বস্ত সঙ্গী</span>
+            <h1 id="bb-real-market-title">চলুন, আজকের বাজার ঘুরে দেখি!</h1>
+            <p>পছন্দের বাজারের অংশে ট্যাপ করুন, পণ্য বেছে নিন</p>
+          </div>
+          <div className="bb-market-brand-mark" aria-hidden="true">🧺</div>
+        </div>
+
+        <div className="bb-market-street">
+          <div className="bb-market-street-sign"><span>BAZARBONDHU</span><strong>আপনার ডিজিটাল বাজার</strong></div>
+          <div className="bb-market-stall-row bb-market-stall-row-primary">
+            {CATEGORY_GROUPS
+              .map((category) => ({
+                ...category,
+                productCount: products.filter((product) => product.is_active !== false && getProductCategory(product.name) === category.id).length,
+                sample: products.find((product) => product.is_active !== false && getProductCategory(product.name) === category.id && product.image_url),
+              }))
+              .filter((category) => category.productCount > 0)
+              .slice(0, 3)
+              .map((category, index) => {
+                const visual = getCategoryVisual(category.name);
+                return (
+                  <button type="button" key={category.id}
+                    className={`bb-market-stall bb-market-stall-${index + 1} ${selectedCategory === category.id ? "is-active" : ""}`}
+                    onClick={() => {
+                      setSelectedCategory(category.id);
+                      setCurrentPage(1);
+                      window.setTimeout(() => document.getElementById("products-section")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+                    }}
+                    aria-pressed={selectedCategory === category.id}>
+                    <span className="bb-market-stall-awning" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+                    <span className="bb-market-stall-image">
+                      {category.sample?.image_url
+                        ? <img src={category.sample.image_url} alt="" loading="lazy" />
+                        : <span aria-hidden="true">{visual.icon}</span>}
+                    </span>
+                    <strong>{category.name}</strong>
+                    <small>{category.productCount.toLocaleString("bn-BD")} টি পণ্য</small>
+                    <span className="bb-market-stall-enter">বাজারে ঢুকুন <b>›</b></span>
+                  </button>
+                );
+              })}
+          </div>
+          <div className="bb-market-stall-row bb-market-stall-row-secondary">
+            {CATEGORY_GROUPS
+              .map((category) => ({
+                ...category,
+                productCount: products.filter((product) => product.is_active !== false && getProductCategory(product.name) === category.id).length,
+                sample: products.find((product) => product.is_active !== false && getProductCategory(product.name) === category.id && product.image_url),
+              }))
+              .filter((category) => category.productCount > 0)
+              .slice(3, 9)
+              .map((category) => {
+                const visual = getCategoryVisual(category.name);
+                return (
+                  <button type="button" key={category.id}
+                    className={`bb-market-mini-stall ${selectedCategory === category.id ? "is-active" : ""}`}
+                    onClick={() => {
+                      setSelectedCategory(category.id);
+                      setCurrentPage(1);
+                      window.setTimeout(() => document.getElementById("products-section")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+                    }}
+                    aria-pressed={selectedCategory === category.id}>
+                    <span className="bb-market-mini-image">
+                      {category.sample?.image_url
+                        ? <img src={category.sample.image_url} alt="" loading="lazy" />
+                        : <span aria-hidden="true">{visual.icon}</span>}
+                    </span>
+                    <strong>{category.name}</strong>
+                    <small>{category.productCount.toLocaleString("bn-BD")} পণ্য</small>
+                  </button>
+                );
+              })}
+            <button type="button" className="bb-market-mini-stall bb-market-more-stall"
+              onClick={() => {
+                setSelectedCategory("সব");
+                setCurrentPage(1);
+                window.setTimeout(() => document.getElementById("products-section")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+              }}>
+              <span className="bb-market-mini-image"><span aria-hidden="true">🧺</span></span>
+              <strong>সব ক্যাটাগরি</strong>
+              <small>সব পণ্য দেখুন</small>
+            </button>
+          </div>
+          <div className="bb-market-ground" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span></div>
+        </div>
+        <div className="bb-real-market-footer">
+          <span><b>🛍️</b> নিজের মতো বাজার ঘুরে দেখুন</span>
+          <span>ক্যাটাগরি বেছে নিতে ট্যাপ করুন <b>↓</b></span>
+        </div>
+      </section>
       <div ref={searchBarRef} className={"bb-store-search" + (!showSearchBar ? " bb-store-search-hidden-mobile" : "")}>
         <span className="bb-store-search-icon" aria-hidden="true">🔍</span>
         <input ref={searchInputRef}
@@ -3528,58 +3627,103 @@ const productPickerPageNumbers = Array.from(
         </div>
       </section>
 
-      <section className="bb-category-section" aria-labelledby="bb-category-title">
-        <div className="bb-category-heading">
+      <section className="bb-real-market" aria-labelledby="bb-real-market-title">
+        <div className="bb-real-market-sky" aria-hidden="true">
+          <span className="bb-market-cloud bb-market-cloud-one" />
+          <span className="bb-market-cloud bb-market-cloud-two" />
+          <span className="bb-market-tree bb-market-tree-left">🌳</span>
+          <span className="bb-market-tree bb-market-tree-right">🌳</span>
+        </div>
+        <div className="bb-real-market-header">
           <div>
-            <span className="bb-category-eyebrow">SHOP BY CATEGORY</span>
-            <h2 id="bb-category-title">ক্যাটাগরি অনুযায়ী বাজার করুন</h2>
-            <p>আপনার প্রয়োজনীয় পণ্যটি সহজেই খুঁজে নিন</p>
+            <span className="bb-market-kicker">আপনার প্রতিদিনের বাজারের বিশ্বস্ত সঙ্গী</span>
+            <h1 id="bb-real-market-title">চলুন, আজকের বাজার ঘুরে দেখি!</h1>
+            <p>পছন্দের বাজারের অংশে ট্যাপ করুন, পণ্য বেছে নিন</p>
           </div>
-          <span className="bb-category-heading-icon" aria-hidden="true">🧺</span>
+          <div className="bb-market-brand-mark" aria-hidden="true">🧺</div>
         </div>
 
-        <div className="bb-category-grid">
-          <button
-            type="button"
-            className={`bb-category-card bb-category-all ${selectedCategory === "সব" ? "is-active" : ""}`}
-            onClick={() => setSelectedCategory("সব")}
-            aria-pressed={selectedCategory === "সব"}
-          >
-            <span className="bb-category-icon" aria-hidden="true">🛍️</span>
-            <span className="bb-category-card-copy">
-              <strong>সব পণ্য</strong>
-              <small>{products.length.toLocaleString("bn-BD")} টি পণ্য</small>
-            </span>
-            <span className="bb-category-arrow" aria-hidden="true">↗</span>
-          </button>
-
-          {CATEGORY_GROUPS
-            .map((category) => ({
-              ...category,
-              productCount: products.filter((product) => getProductCategory(product.name) === category.id).length,
-            }))
-            .filter((category) => category.productCount > 0)
-            .map((category) => {
-              const categoryVisual = getCategoryVisual(category.name);
-              const isSelected = selectedCategory === category.id;
-
-              return (
-                <button
-                  type="button"
-                  key={category.id}
-                  className={`bb-category-card ${categoryVisual.tone} ${isSelected ? "is-active" : ""}`}
-                  onClick={() => setSelectedCategory(category.id)}
-                  aria-pressed={isSelected}
-                >
-                  <span className="bb-category-icon" aria-hidden="true">{categoryVisual.icon}</span>
-                  <span className="bb-category-card-copy">
+        <div className="bb-market-street">
+          <div className="bb-market-street-sign"><span>BAZARBONDHU</span><strong>আপনার ডিজিটাল বাজার</strong></div>
+          <div className="bb-market-stall-row bb-market-stall-row-primary">
+            {CATEGORY_GROUPS
+              .map((category) => ({
+                ...category,
+                productCount: products.filter((product) => product.is_active !== false && getProductCategory(product.name) === category.id).length,
+                sample: products.find((product) => product.is_active !== false && getProductCategory(product.name) === category.id && product.image_url),
+              }))
+              .filter((category) => category.productCount > 0)
+              .slice(0, 3)
+              .map((category, index) => {
+                const visual = getCategoryVisual(category.name);
+                return (
+                  <button type="button" key={category.id}
+                    className={`bb-market-stall bb-market-stall-${index + 1} ${selectedCategory === category.id ? "is-active" : ""}`}
+                    onClick={() => {
+                      setSelectedCategory(category.id);
+                      setCurrentPage(1);
+                      window.setTimeout(() => document.getElementById("products-section")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+                    }}
+                    aria-pressed={selectedCategory === category.id}>
+                    <span className="bb-market-stall-awning" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+                    <span className="bb-market-stall-image">
+                      {category.sample?.image_url
+                        ? <img src={category.sample.image_url} alt="" loading="lazy" />
+                        : <span aria-hidden="true">{visual.icon}</span>}
+                    </span>
                     <strong>{category.name}</strong>
                     <small>{category.productCount.toLocaleString("bn-BD")} টি পণ্য</small>
-                  </span>
-                  <span className="bb-category-arrow" aria-hidden="true">↗</span>
-                </button>
-              );
-            })}
+                    <span className="bb-market-stall-enter">বাজারে ঢুকুন <b>›</b></span>
+                  </button>
+                );
+              })}
+          </div>
+          <div className="bb-market-stall-row bb-market-stall-row-secondary">
+            {CATEGORY_GROUPS
+              .map((category) => ({
+                ...category,
+                productCount: products.filter((product) => product.is_active !== false && getProductCategory(product.name) === category.id).length,
+                sample: products.find((product) => product.is_active !== false && getProductCategory(product.name) === category.id && product.image_url),
+              }))
+              .filter((category) => category.productCount > 0)
+              .slice(3, 9)
+              .map((category) => {
+                const visual = getCategoryVisual(category.name);
+                return (
+                  <button type="button" key={category.id}
+                    className={`bb-market-mini-stall ${selectedCategory === category.id ? "is-active" : ""}`}
+                    onClick={() => {
+                      setSelectedCategory(category.id);
+                      setCurrentPage(1);
+                      window.setTimeout(() => document.getElementById("products-section")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+                    }}
+                    aria-pressed={selectedCategory === category.id}>
+                    <span className="bb-market-mini-image">
+                      {category.sample?.image_url
+                        ? <img src={category.sample.image_url} alt="" loading="lazy" />
+                        : <span aria-hidden="true">{visual.icon}</span>}
+                    </span>
+                    <strong>{category.name}</strong>
+                    <small>{category.productCount.toLocaleString("bn-BD")} পণ্য</small>
+                  </button>
+                );
+              })}
+            <button type="button" className="bb-market-mini-stall bb-market-more-stall"
+              onClick={() => {
+                setSelectedCategory("সব");
+                setCurrentPage(1);
+                window.setTimeout(() => document.getElementById("products-section")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+              }}>
+              <span className="bb-market-mini-image"><span aria-hidden="true">🧺</span></span>
+              <strong>সব ক্যাটাগরি</strong>
+              <small>সব পণ্য দেখুন</small>
+            </button>
+          </div>
+          <div className="bb-market-ground" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span></div>
+        </div>
+        <div className="bb-real-market-footer">
+          <span><b>🛍️</b> নিজের মতো বাজার ঘুরে দেখুন</span>
+          <span>ক্যাটাগরি বেছে নিতে ট্যাপ করুন <b>↓</b></span>
         </div>
       </section>
      <h2 id="products-section" style={{
