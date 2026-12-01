@@ -220,7 +220,7 @@ function RoseWelcome({ tapCount, bloomComplete, onTouch, onBloomComplete }) {
       <div className="bb-rose-starfield" aria-hidden="true" />
       <div className="bb-rose-aura" aria-hidden="true" />
       <div className="bb-rose-scene">
-        <svg className="bb-lotus-flower" viewBox="0 0 420 560" role="img" aria-label="ধীরে ধীরে ফুটে ওঠা আলোকিত বেগুনি পদ্মফুল">
+        <svg className="bb-lotus-flower" viewBox="0 0 420 560" role="img" aria-label="ধীরে ধীরে ফুটে ওঠা আলোকিত বেগুনি পদ্মফুল" onAnimationEnd={(event) => { if (event.animationName === "bb-lotus-bloom-open") onBloomComplete(); }}>
           <defs>
             <linearGradient id="bbLotusPetal" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stopColor="#fff4ff" /><stop offset=".22" stopColor="#d9b5ff" />
@@ -269,9 +269,6 @@ function RoseWelcome({ tapCount, bloomComplete, onTouch, onBloomComplete }) {
           <span className="bb-rose-touch-hint">স্পর্শ করুন</span>
         </button>
       )}
-      <span className="bb-rose-bloom-sentinel" onAnimationEnd={(event) => {
-        if (event.animationName === "bb-lotus-bloom-open") onBloomComplete();
-      }} />
     </main>
   );
 }
