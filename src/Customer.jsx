@@ -3715,7 +3715,7 @@ gap: 12
           }}>
             <div className="bb-product-name-row">
               <div className="bb-product-title-group">
-                <button type="button" className="bb-product-name-trigger" onClick={() => openProductOptions(productName, product.id)}>{product.name}</button>
+                <button type="button" className="bb-product-name-trigger" onClick={() => setShowProductOptions(true)}>{product.name}</button>
                 {(product.brand || product.color_variant || product.variant) && <small className="bb-store-product-variant">{[product.brand, product.color_variant, product.variant].filter(Boolean).join(" · ")}</small>}
               </div>
               <button
