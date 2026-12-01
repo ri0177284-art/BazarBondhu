@@ -2344,3 +2344,12 @@
     display: none;
   }
 }
+
+/* Gram/kg quantity controls for ginger, potato and green chilli */
+.bb-weight-quantity-row { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:5px; border:1px solid #d8eadc; border-radius:12px; background:#f7fcf8; }
+.bb-weight-quantity-row button { flex:0 0 36px; width:36px; height:36px; border:0; border-radius:10px; background:#e4f3e8; color:#087f45; font-size:22px; font-weight:800; cursor:pointer; }
+.bb-weight-quantity-row button:last-child { background:#087f45; color:#fff; }
+.bb-weight-quantity-row button:disabled { opacity:.38; cursor:not-allowed; }
+.bb-weight-quantity-row strong { flex:1; text-align:center; color:#14532d; font-size:14px; font-weight:800; white-space:nowrap; }
+.bb-weight-selector > small { color:#718076; font-size:10px; font-weight:600; }
+.bb-weight-selector .bb-weight-stock-note { color:#c0392b; }
