@@ -481,6 +481,8 @@ function Customer() {
 
   const [user, setUser] = useState(null);
   const [showRegister, setShowRegister] = useState(false);
+  const [lampLit, setLampLit] = useState(false);
+  const [lampPulling, setLampPulling] = useState(false);
   const [showRoseWelcome, setShowRoseWelcome] = useState(false);
   const [rosePetalCount, setRosePetalCount] = useState(0);
   const [roseNeedsEmailVerification, setRoseNeedsEmailVerification] = useState(false);
@@ -1706,125 +1708,109 @@ const withSidebar = (content) => (
   // Login / Registration Page
   if (!user) {
     return (
-      <div style={{
-        maxWidth: 400,
-        margin: "50px auto",
-        padding: 25,
-        background: "white",
-        borderRadius: 16,
-        fontFamily: "Arial"
-      }}>
-        <div style={{
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  background: "#f0faf4",
-  padding: "15px",
-  borderRadius: 15,
-  boxShadow: "0 2px 10px rgba(0,0,0,0.05)"
-}}>
-  <div>
-    <h1 style={{
-      color: "#198754",
-      margin: 0,
-      fontSize: 27,
-fontWeight: "bold"
-    }}>
-      🛒 BazarBondhu
-    </h1>
-    <small style={{ color: "#777" }}>
-      আপনার বিশ্বস্ত অনলাইন বাজার
-    </small>
-  </div>
+      <main className={`bb-lamp-login ${lampLit ? "is-lit" : ""}`}>
+        <div className="bb-lamp-login-atmosphere" aria-hidden="true" />
+        <div className="bb-lamp-login-layout">
+          <section className="bb-lamp-scene" aria-label="ল্যাম্পের আলো জ্বালান">
+            <div className="bb-lamp-brand">
+              <span className="bb-lamp-brand-mark" aria-hidden="true">🛒</span>
+              <span><strong>Bazar<span>Bondhu</span></strong><small>আপনার প্রতিদিনের বাজারের বিশ্বস্ত সঙ্গী</small></span>
+            </div>
+            <div className="bb-lamp-art">
+              <svg className="bb-lamp-svg" viewBox="0 0 440 520" role="img" aria-label="সোনালি ধাতব টেবিল ল্যাম্প">
+                <defs>
+                  <linearGradient id="bbLampBrass" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stopColor="#fff0bd"/><stop offset=".16" stopColor="#d9ad61"/><stop offset=".38" stopColor="#69451f"/><stop offset=".58" stopColor="#f3d18a"/><stop offset=".8" stopColor="#8b5c28"/><stop offset="1" stopColor="#f4d99d"/>
+                  </linearGradient>
+                  <linearGradient id="bbLampShade" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stopColor="#f8e4b7"/><stop offset=".2" stopColor="#bd914f"/><stop offset=".5" stopColor="#493019"/><stop offset=".78" stopColor="#17120c"/><stop offset="1" stopColor="#b98a46"/>
+                  </linearGradient>
+                  <linearGradient id="bbLampInner" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="#fff3cb"/><stop offset="1" stopColor="#a56a24"/>
+                  </linearGradient>
+                  <radialGradient id="bbLampGlow"><stop offset="0" stopColor="#ffe49a" stopOpacity=".8"/><stop offset=".45" stopColor="#ffc14d" stopOpacity=".28"/><stop offset="1" stopColor="#ffb52b" stopOpacity="0"/></radialGradient>
+                  <filter id="bbLampBlur"><feGaussianBlur stdDeviation="22"/></filter>
+                  <filter id="bbLampMetalShadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+                </defs>
+                <ellipse className="bb-lamp-light-pool" cx="225" cy="344" rx="205" ry="164" fill="url(#bbLampGlow)" filter="url(#bbLampBlur)"/>
+                <ellipse cx="220" cy="475" rx="151" ry="17" fill="#000" opacity=".55" filter="url(#bbLampMetalShadow)"/>
+                <path d="M107 446 Q220 426 333 446 L360 466 Q365 475 351 481 H89 Q75 475 80 466Z" fill="url(#bbLampBrass)" stroke="#f2d18b" strokeWidth="2"/>
+                <ellipse cx="220" cy="447" rx="113" ry="13" fill="#21180d" stroke="#e5bd75" strokeWidth="3"/>
+                <path d="M214 445 C212 383 221 315 221 254" fill="none" stroke="#20170d" strokeWidth="26" strokeLinecap="round"/>
+                <path d="M214 445 C212 383 221 315 221 254" fill="none" stroke="url(#bbLampBrass)" strokeWidth="19" strokeLinecap="round"/>
+                <path d="M221 260 C222 220 194 194 160 177" fill="none" stroke="#20170d" strokeWidth="25" strokeLinecap="round"/>
+                <path d="M221 260 C222 220 194 194 160 177" fill="none" stroke="url(#bbLampBrass)" strokeWidth="18" strokeLinecap="round"/>
+                <circle cx="160" cy="177" r="14" fill="url(#bbLampBrass)" stroke="#f5d99f" strokeWidth="2"/>
+                <path d="M88 78 Q220 15 352 78 L299 218 Q220 248 141 218Z" fill="url(#bbLampShade)" stroke="#d8b477" strokeWidth="4"/>
+                <path d="M98 83 Q220 34 342 83" fill="none" stroke="#fff0c8" strokeWidth="4" opacity=".48"/>
+                <path d="M141 218 Q220 247 299 218" fill="none" stroke="#f3d28f" strokeWidth="7"/>
+                <path d="M149 211 Q220 231 291 211 L280 224 Q220 246 160 224Z" fill="url(#bbLampInner)"/>
+                <ellipse className="bb-lamp-bulb" cx="220" cy="211" rx="25" ry="29" fill="#716044"/>
+                <path d="M220 241 V292" stroke="#d5ad69" strokeWidth="2.5" strokeDasharray="3 5"/>
+                <circle cx="220" cy="300" r="9" fill="url(#bbLampBrass)" stroke="#f2d18b" strokeWidth="2"/>
+                <path d="M220 309 V376" stroke="#d7b06e" strokeWidth="2"/>
+                <path d="M220 376 Q220 382 225 382" fill="none" stroke="#d7b06e" strokeWidth="2"/>
+              </svg>
+              <div className="bb-lamp-chain" aria-hidden="true" />
+              <button
+                className={`bb-lamp-pull ${lampPulling ? "is-pulling" : ""}`}
+                type="button"
+                onPointerDown={(event) => {
+                  event.preventDefault();
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                  event.currentTarget.dataset.pullStartY = String(event.clientY);
+                  setLampPulling(true);
+                }}
+                onPointerUp={(event) => {
+                  const startY = Number(event.currentTarget.dataset.pullStartY || event.clientY);
+                  const pullDistance = event.clientY - startY;
+                  setLampPulling(false);
+                  if (pullDistance >= 22) setLampLit((lit) => !lit);
+                  delete event.currentTarget.dataset.pullStartY;
+                }}
+                onPointerCancel={() => setLampPulling(false)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setLampLit((lit) => !lit);
+                  }
+                }}
+                aria-label={lampLit ? "দড়িটি নিচের দিকে টেনে আলো বন্ধ করুন" : "দড়িটি নিচের দিকে টেনে আলো জ্বালান"}
+                aria-pressed={lampLit}
+              >
+                <span />
+              </button>
+            </div>
+            <p className="bb-lamp-hint">{lampLit ? "আলো বন্ধ করতে দড়িটি আবার টানুন" : "নিচের সোনালি দড়িটি টেনে আলো জ্বালান"}</p>
+            <div className="bb-lamp-produce" aria-hidden="true"><span>🥬</span><span>🍅</span><span>🧅</span><span>🥕</span><span>🫑</span></div>
+          </section>
 
-  <div style={{
-    background: "#d1f2df",
-    padding: 10,
-    borderRadius: 12,
-    fontSize: 24
-  }}>
-    👤
-  </div>
-</div>
-
-        <h2 style={{
-  color: "#198754",
-  fontSize: 23,
-  fontWeight: "bold",
-  marginTop: 25,
-  marginBottom: 20
-}}>
-          {showRegister
-            ? "নতুন অ্যাকাউন্ট তৈরি করুন"
-            : "লগইন করুন"}
-        </h2>
-
-        <form onSubmit={handleAuth}>
-          {showRegister && (
-            <input
-              placeholder="আপনার নাম"
-              value={fullName}
-              onChange={e => setFullName(e.target.value)}
-              required
-              style={inputStyle}
-            />
-          )}
-
-          <input
-            type="email"
-            placeholder="ইমেইল ঠিকানা"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-            required
-            style={inputStyle}
-          />
-
-          {showRegister && (
-            <input
-              type="tel"
-              placeholder="মোবাইল নম্বর (01XXXXXXXXX)"
-              value={phone}
-              onChange={e => setPhone(e.target.value)}
-              required
-              style={inputStyle}
-            />
-          )}
-
-          <input
-            type="password"
-            placeholder="পাসওয়ার্ড"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            required
-            style={inputStyle}
-          />
-
-          <button
-            type="submit"
-            disabled={authLoading}
-            style={buttonStyle}
-          >
-            {authLoading
-              ? "অপেক্ষা করুন..."
-              : showRegister
-                ? "রেজিস্ট্রেশন করুন"
-                : "লগইন করুন"}
-          </button>
-        </form>
-
-        <button
-          onClick={() => setShowRegister(!showRegister)}
-          style={{
-            ...buttonStyle,
-            background: "#555",
-            marginTop: 10
-          }}
-        >
-          {showRegister
-            ? "আগে অ্যাকাউন্ট আছে? লগইন করুন"
-            : "নতুন অ্যাকাউন্ট খুলুন"}
-        </button>
-      </div>
+          <section className={`bb-lamp-auth-panel ${lampLit ? "is-visible" : ""}`} aria-hidden={!lampLit}>
+            <div className="bb-lamp-auth-inner">
+              <span className="bb-lamp-leaf" aria-hidden="true">✦</span>
+              <p className="bb-lamp-eyebrow">BAZARBONDHU</p>
+              <h1>{showRegister ? "নতুন অ্যাকাউন্ট তৈরি করুন" : "স্বাগতম!"}</h1>
+              <p className="bb-lamp-subtitle">{showRegister ? "আপনার বাজারের সঙ্গী হতে নিবন্ধন করুন" : "চলুন, একসাথে স্মার্ট বাজার করি 😊"}</p>
+              <form className="bb-lamp-form" onSubmit={handleAuth}>
+                {showRegister && (
+                  <label className="bb-lamp-field"><span>আপনার নাম</span><input placeholder="আপনার পূর্ণ নাম" value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" required /></label>
+                )}
+                <label className="bb-lamp-field"><span>ইমেইল ঠিকানা</span><input type="email" placeholder="আপনার ইমেইল" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required /></label>
+                {showRegister && (
+                  <label className="bb-lamp-field"><span>মোবাইল নম্বর</span><input type="tel" placeholder="01XXXXXXXXX" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" required /></label>
+                )}
+                <label className="bb-lamp-field"><span>পাসওয়ার্ড</span><input type="password" placeholder="আপনার পাসওয়ার্ড" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={showRegister ? "new-password" : "current-password"} required /></label>
+                <button className="bb-lamp-submit" type="submit" disabled={authLoading}>{authLoading ? "অপেক্ষা করুন..." : showRegister ? "রেজিস্ট্রেশন করুন" : "লগইন করুন"} <span aria-hidden="true">→</span></button>
+              </form>
+              <div className="bb-lamp-switch">
+                {showRegister ? "আগে থেকেই অ্যাকাউন্ট আছে?" : "অ্যাকাউন্ট নেই?"}
+                <button type="button" onClick={() => setShowRegister((value) => !value)}>{showRegister ? "লগইন করুন" : "এখনই রেজিস্টার করুন"}</button>
+              </div>
+              <div className="bb-lamp-trust"><span>✓ নিরাপদ লগইন</span><span>🚚 দ্রুত ডেলিভারি</span><span>♡ বিশ্বস্ত সেবা</span></div>
+            </div>
+          </section>
+        </div>
+      </main>
     );
   }
 
