@@ -2014,3 +2014,9 @@
 @media (max-width: 760px) { .bb-lamp-hint { margin: 0 0 8px; font-size: 13px; } .bb-lamp-pull { width: 62px; height: 62px; min-width: 62px; min-height: 62px; } }
 
 .bb-lamp-pull:active { transform: translate(-50%, 7px) scale(.9); filter: brightness(1.15); }
+
+
+/* Pull-to-toggle: a tap alone never changes the lamp state */
+.bb-lamp-pull { touch-action: none !important; user-select: none; -webkit-user-select: none; cursor: grab; }
+.bb-lamp-pull.is-pulling { transform: translate(-50%, 22px) scale(.96) !important; cursor: grabbing; }
+.bb-lamp-art:has(.bb-lamp-pull.is-pulling) .bb-lamp-chain { height: calc(17% + 22px); }
