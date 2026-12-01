@@ -39,7 +39,7 @@ export default function RealMarketHomepagePreview() {
   </section>
   <section className="rm-promos">
    <button className="rm-promo"><img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=500&q=85"/><span><b>আজ কী রান্না করবেন?</b><small>রেসিপি বেছে নিন, প্রয়োজনীয় পণ্য পান</small></span><em>›</em></button>
-   <button className="rm-promo"><img src="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=500&q=85"}/><span><b>পরিবারের মাসের বাজার</b><small>পরিবারের জন্য সম্পূর্ণ বাজার</small></span><em>›</em></button>
+   <button className="rm-promo"><img src="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=500&q=85"/><span><b>পরিবারের মাসের বাজার</b><small>পরিবারের জন্য সম্পূর্ণ বাজার</small></span><em>›</em></button>
    <button className="rm-promo"><img src="https://images.unsplash.com/photo-1585238342024-78d387f4a707?auto=format&fit=crop&w=500&q=85"/><span><b>স্মার্ট বাজার</b><small>বাজেট বলুন, আমরা সাজিয়ে দিচ্ছি</small></span><em>›</em></button>
   </section>
   <section className="rm-popular"><div className="rm-section-title"><h2>🔥 জনপ্রিয় ক্যাটাগরি</h2><button onClick={()=>setActive("ক্যাটাগরি")}>সব দেখুন →</button></div><div className="rm-popular-row">{popular.map(([name,image])=><button key={name} onClick={()=>setSelected(name)} className={selected===name?"is-active":""}><img src={image} alt={name}/><b>{name}</b></button>)}</div></section>
