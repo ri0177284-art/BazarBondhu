@@ -4,6 +4,7 @@ import "./App.css";
 
 const Customer = lazy(() => import("./Customer"));
 const DashboardChart = lazy(() => import("./DashboardChart"));
+import RealMarketHomepagePreview from "./RealMarketHomepagePreview";
 
 
 const navigation = [
@@ -32,6 +33,7 @@ function normalizeBengaliSearchText(value = "") {
 
 function App() {
   const currentPath = window.location.pathname.replace(/\/+$/, "").toLowerCase();
+  if (currentPath === "/design-preview") return <RealMarketHomepagePreview />;
   const isAdminRoute = currentPath === "/admin" || currentPath.startsWith("/admin/");
   const isCustomerRoute = !isAdminRoute;
   const [session, setSession] = useState(null);
