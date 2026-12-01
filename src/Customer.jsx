@@ -1731,7 +1731,7 @@ const withSidebar = (content) => (
           <section className="bb-lamp-scene" aria-label="ল্যাম্পের আলো জ্বালান">
             <div className="bb-lamp-brand">
               <span className="bb-lamp-brand-mark" aria-hidden="true">🛒</span>
-              <span><strong>Bazar<span>Bondhu</span></strong><small>আপনার প্রতিদিনের বাজারের বিশ্বস্ত সঙ্গী</small></span>
+              <span><strong>Bazar<span>Bondhu</span></strong></span>
             </div>
             <div className="bb-lamp-art">
               <svg className="bb-lamp-svg" viewBox="0 0 440 520" role="img" aria-label="সোনালি ধাতব টেবিল ল্যাম্প">
