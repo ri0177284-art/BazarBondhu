@@ -60,7 +60,6 @@ function getProductUnit(product = {}) {
   return String(product.unit || "").trim() || "টি";
 }
 
-const WEIGHTED_PRODUCE_NAMES = new Set(["আদা", "আলু", "কাঁচামরিচ"]);
 function getWeightConfig(product = {}) {
   const name = String(product.name || "").trim();
   const unit = String(product.unit || "").trim().toLowerCase();
@@ -323,175 +322,11 @@ function RoseWelcome({ tapCount, bloomComplete, onTouch, onBloomComplete }) {
   );
 }
 
-function BrandDropdown({ value, options = [], onChange, ariaLabel }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef(null);
-  const selectedOption = options.find((option) => String(option.value) === String(value));
-  const selectedLabel = selectedOption?.label || "নির্বাচন করুন";
-
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    const handleOutsideClick = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) setIsOpen(false);
-    };
-    const handleEscape = (event) => {
-      if (event.key === "Escape") setIsOpen(false);
-    };
-    document.addEventListener("pointerdown", handleOutsideClick);
-    document.addEventListener("keydown", handleEscape);
-    return () => {
-      document.removeEventListener("pointerdown", handleOutsideClick);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [isOpen]);
-
-  return (
-    <div className="bb-custom-dropdown" ref={dropdownRef}>
-      <button
-        type="button"
-        className={`bb-custom-dropdown-trigger ${isOpen ? "is-open" : ""}`}
-        aria-label={ariaLabel}
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-        onClick={() => setIsOpen((open) => !open)}
-      >
-        <span>{selectedLabel}</span>
-        <span className="bb-custom-dropdown-chevron" aria-hidden="true">⌄</span>
-      </button>
-      {isOpen && (
-        <div className="bb-custom-dropdown-menu" role="listbox" aria-label={ariaLabel}>
-          {options.map((option) => {
-            const isSelected = String(option.value) === String(value);
-            return (
-              <button
-                type="button"
-                role="option"
-                aria-selected={isSelected}
-                className={`bb-custom-dropdown-option ${isSelected ? "is-selected" : ""}`}
-                key={option.value}
-                onClick={() => {
-                  onChange(option.value);
-                  setIsOpen(false);
-                }}
-              >
-                <span>{option.label}</span>
-                {isSelected && <span className="bb-custom-dropdown-check" aria-hidden="true">✓</span>}
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function SoapBrandDropdown({ value, brandOptions, colorOptions, selectedColor, onBrandChange, onColorChange, ariaLabel }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [expandedBrand, setExpandedBrand] = useState("");
-  const dropdownRef = useRef(null);
-  const selectedLabel = value || "ব্র্যান্ড নির্বাচন করুন";
-
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    const handleOutsideClick = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setIsOpen(false);
-        setExpandedBrand("");
-      }
-    };
-    const handleEscape = (event) => {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-        setExpandedBrand("");
-      }
-    };
-    document.addEventListener("pointerdown", handleOutsideClick);
-    document.addEventListener("keydown", handleEscape);
-    return () => {
-      document.removeEventListener("pointerdown", handleOutsideClick);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [isOpen]);
-
-  return (
-    <div className="bb-custom-dropdown" ref={dropdownRef}>
-      <button
-        type="button"
-        className={`bb-custom-dropdown-trigger ${isOpen ? "is-open" : ""}`}
-        aria-label={ariaLabel}
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-        onClick={() => {
-          setIsOpen((open) => {
-            if (open) setExpandedBrand("");
-            return !open;
-          });
-        }}
-      >
-        <span>{selectedLabel}</span>
-        <span className="bb-custom-dropdown-chevron" aria-hidden="true">⌄</span>
-      </button>
-      {isOpen && (
-        <div className="bb-custom-dropdown-menu" role="listbox" aria-label={ariaLabel}>
-          {brandOptions.map((brandName) => {
-            const isSelected = brandName === value;
-            const isExpanded = expandedBrand === brandName;
-            return (
-              <div key={brandName}>
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  aria-expanded={isExpanded}
-                  className={`bb-custom-dropdown-option ${isSelected ? "is-selected" : ""}`}
-                  onClick={() => {
-                    if (!isSelected) {
-                      onBrandChange(brandName);
-                      setExpandedBrand("");
-                    } else {
-                      setExpandedBrand((current) => current === brandName ? "" : brandName);
-                    }
-                  }}
-                >
-                  <span>{brandName}</span>
-                  <span className="bb-custom-dropdown-check" aria-hidden="true">{isSelected ? (isExpanded ? "⌃" : "✓") : ""}</span>
-                </button>
-                {isSelected && isExpanded && (
-                  <div className="bb-custom-dropdown-menu" role="listbox" aria-label={brandName + " কালার বা ধরন"} style={{ position: "static", boxShadow: "none", border: "0", padding: "2px 8px 8px 14px", margin: 0 }}>
-                    {colorOptions.length > 0 ? colorOptions.map((colorName) => (
-                      <button
-                        type="button"
-                        key={colorName}
-                        role="option"
-                        aria-selected={colorName === selectedColor}
-                        className={`bb-custom-dropdown-option ${colorName === selectedColor ? "is-selected" : ""}`}
-                        onClick={() => {
-                          onColorChange(colorName);
-                          setIsOpen(false);
-                          setExpandedBrand("");
-                        }}
-                      >
-                        <span>{colorName}</span>
-                        {colorName === selectedColor && <span className="bb-custom-dropdown-check" aria-hidden="true">✓</span>}
-                      </button>
-                    )) : (
-                      <small style={{ display: "block", padding: "8px 10px", color: "#718076" }}>এই ব্র্যান্ডের ধরন এখনো যোগ করা হয়নি</small>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
-
 function Customer() {
   const [products, setProducts] = useState([]);
   const [productCardSelectionIds, setProductCardSelectionIds] = useState({});
   const [productQuantities, setProductQuantities] = useState({});
+  const [showProductOptions, setShowProductOptions] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("সব");
   const [search, setSearch] = useState("");
   const [showSearchBar, setShowSearchBar] = useState(false);
@@ -2678,6 +2513,24 @@ const pageNumbers = Array.from(
   { length: Math.min(5, totalProductPages) },
   (_, index) => Math.max(1, Math.min(totalProductPages - 4, currentPage - 2)) + index
 );
+function addProductCardToCart(product, quantity) {
+  if (!product) return;
+  const currentStock = Number(product.stock) || 0;
+  const addQuantity = Number(quantity) || getDefaultProductQuantity(product);
+  const existing = cart.find((item) => item.id === product.id);
+  if (currentStock < (getWeightConfig(product)?.min || 1) || (Number(existing?.quantity) || 0) + addQuantity > currentStock + 0.000001) {
+    alert("দুঃখিত! এই পরিমাণ স্টকে নেই।");
+    return;
+  }
+  setCart((items) => {
+    const found = items.find((item) => item.id === product.id);
+    if (found) return items.map((item) => item.id === product.id ? { ...item, quantity: (Number(item.quantity) || 0) + addQuantity } : item);
+    return [...items, { ...product, quantity: addQuantity }];
+  });
+  const addedName = product.name + (product.brand ? " · " + product.brand : "") + (product.variant ? " · " + product.variant : "");
+  alert(addedName + " · " + formatProductQuantity(product, addQuantity) + " কার্টে যোগ হয়েছে!");
+}
+
 function updateQuantity(productId, change) {
   setCart(prevCart =>
     prevCart.map(item => {
@@ -3809,6 +3662,14 @@ const productPickerPageNumbers = Array.from(
     </p>
   ) : (
     <>
+    <button
+      type="button"
+      className="bb-product-options-visibility-toggle"
+      aria-expanded={showProductOptions}
+      onClick={() => setShowProductOptions((visible) => !visible)}
+    >
+      {showProductOptions ? "− অপশনগুলো লুকান" : "+ অপশনগুলো দেখান"}
+    </button>
     <div style={{
       display: "grid",
 gridTemplateColumns: "repeat(auto-fit, minmax(145px, 1fr))",
@@ -3817,10 +3678,6 @@ gap: 12
       {paginatedProducts.map(({ name: productName, variants }) => {
         const selectedProductId = productCardSelectionIds[productName] || variants[0].id;
         const product = variants.find((item) => item.id === selectedProductId) || variants[0];
-        const brandOptions = Array.from(new Set(variants.map((item) => item.brand).filter(Boolean)));
-        const brandVariants = variants.filter((item) => (item.brand || "") === (product.brand || ""));
-        const brandColorOptions = Array.from(new Set(brandVariants.map((item) => item.color_variant).filter(Boolean)));
-        const brandColorVariants = brandVariants.filter((item) => (item.color_variant || "") === (product.color_variant || ""));
         return (
         <div
           key={productName}
@@ -3835,36 +3692,20 @@ gap: 12
             minWidth: 0
           }}
         >
-          <div style={{
-            width: "100%",
-            aspectRatio: "4 / 3",
-            background: "#edf5ef",
-            overflow: "hidden"
-          }}>
-            {product.image_url ? (
-              <img
-                src={product.image_url}
-                alt={product.name}
-                style={{
-                  width: "100%",
-height: "100%",
-objectFit: "contain",
-padding: 6,
-boxSizing: "border-box"
-                }}
-              />
-            ) : (
-              <div style={{
-                height: "100%",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 45
-              }}>
-                🛒
-              </div>
-            )}
-          </div>
+          <button
+            type="button"
+            className="bb-product-image-trigger"
+            onClick={() => setShowProductOptions(true)}
+            aria-label={product.name + " এর ব্র্যান্ড, সাইজ ও পরিমাণ নির্বাচন করুন"}
+          >
+            <span className="bb-product-image-frame">
+              {product.image_url ? (
+                <img src={product.image_url} alt={product.name} />
+              ) : (
+                <span className="bb-product-image-placeholder" aria-hidden="true">🛒</span>
+              )}
+            </span>
+          </button>
 
           <div style={{
             padding: 10,
@@ -3874,7 +3715,7 @@ boxSizing: "border-box"
           }}>
             <div className="bb-product-name-row">
               <div className="bb-product-title-group">
-                <h3 className="bb-product-name">{product.name}</h3>
+                <button type="button" className="bb-product-name-trigger" onClick={() => setShowProductOptions(true)}>{product.name}</button>
                 {(product.brand || product.color_variant || product.variant) && <small className="bb-store-product-variant">{[product.brand, product.color_variant, product.variant].filter(Boolean).join(" · ")}</small>}
               </div>
               <button
@@ -3883,33 +3724,7 @@ boxSizing: "border-box"
                 disabled={Number(product.stock) < (getWeightConfig(product)?.min || 1)}
                 aria-label={`কার্টে যোগ করুন: ${product.name}`}
                 title="কার্টে যোগ করুন"
-                onClick={() => {
-                  const currentStock = Number(product.stock) || 0;
-                  const existing = cart.find(item => item.id === product.id);
-                  const currentQuantity = existing?.quantity || 0;
-
-                  const addQuantity = Number(productQuantities[product.id] ?? getDefaultProductQuantity(product));
-                  if (currentQuantity + addQuantity > currentStock) {
-                    alert("দুঃখিত! এই পরিমাণ স্টকে নেই।");
-                    return;
-                  }
-
-                  setCart(prevCart => {
-                    const existingItem = prevCart.find(item => item.id === product.id);
-
-                    if (existingItem) {
-                      return prevCart.map(item =>
-                        item.id === product.id
-                          ? { ...item, quantity: (item.quantity || 1) + addQuantity }
-                          : item
-                      );
-                    }
-
-                    return [...prevCart, { ...product, quantity: addQuantity }];
-                  });
-
-                  alert(product.name + " · " + formatProductQuantity(product, addQuantity) + " কার্টে যোগ হয়েছে!");
-                }}
+                onClick={() => addProductCardToCart(product, Number(productQuantities[product.id] ?? getDefaultProductQuantity(product)))}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M3 3h2l2.2 11.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6" />
@@ -3938,87 +3753,42 @@ boxSizing: "border-box"
             </h2>
             <small style={{ color: "#718076", marginBottom: 9 }}>প্রতি {getProductUnit(product)}</small>
 
-            {productName === "গোসলের সাবান" ? (
-              <label className="bb-store-brand-selector">
-                <span>পছন্দের ব্র্যান্ড নির্বাচন করুন</span>
-                <SoapBrandDropdown
-                  value={product.brand || ""}
-                  brandOptions={brandOptions}
-                  colorOptions={brandColorOptions}
-                  selectedColor={product.color_variant || ""}
-                  ariaLabel={productName + " ব্র্যান্ড ও কালার নির্বাচন"}
-                  onBrandChange={(brandName) => {
-                    const nextBrandProduct = variants.find((item) => item.brand === brandName);
-                    if (nextBrandProduct) setProductCardSelectionIds((current) => ({ ...current, [productName]: nextBrandProduct.id }));
-                  }}
-                  onColorChange={(colorName) => {
-                    const nextColorProduct = brandVariants.find((item) => item.color_variant === colorName);
-                    if (nextColorProduct) setProductCardSelectionIds((current) => ({ ...current, [productName]: nextColorProduct.id }));
-                  }}
-                />
-                {brandColorVariants.length > 1 && (
-                  <div className="bb-store-brand-selector" style={{ marginTop: 9 }}>
-                    <span>সাইজ নির্বাচন করুন</span>
-                    <BrandDropdown
-                      value={product.id}
-                      ariaLabel={productName + " সাইজ নির্বাচন"}
-                      options={brandColorVariants.map((item) => ({ value: item.id, label: item.variant || item.unit || "সাধারণ" }))}
-                      onChange={(variantId) => setProductCardSelectionIds((current) => ({ ...current, [productName]: variantId }))}
-                    />
-                  </div>
-                )}
-              </label>
-            ) : (
-              <>
-                {(brandOptions.length > 0 || WEIGHTED_PRODUCE_NAMES.has(productName)) && (
-                  <label className="bb-store-brand-selector">
-                    <span>পছন্দের ব্র্যান্ড নির্বাচন করুন</span>
-                    <select
-                      value={product.brand || ""}
-                      aria-label={productName + " পছন্দের ব্র্যান্ড নির্বাচন"}
-                      disabled={brandOptions.length === 0}
-                      onChange={(event) => {
-                        const nextBrandProduct = variants.find((item) => item.brand === event.target.value);
-                        if (nextBrandProduct) setProductCardSelectionIds((current) => ({ ...current, [productName]: nextBrandProduct.id }));
-                      }}
-                    >
-                      <option value="">{brandOptions.length ? "ব্র্যান্ড নির্বাচন করুন" : "ব্র্যান্ড পরে যোগ করা হবে"}</option>
-                      {brandOptions.map((brandName) => <option key={brandName} value={brandName}>{brandName}</option>)}
+            {showProductOptions && (() => {
+              const brandOptions = Array.from(new Set(variants.map((item) => String(item.brand || "").trim()).filter(Boolean)));
+              const brandVariants = variants.filter((item) => (item.brand || "") === (product.brand || ""));
+              const quantity = Number(productQuantities[product.id] ?? getDefaultProductQuantity(product));
+              const weight = getWeightConfig(product);
+              const step = weight?.step || 1;
+              const minimum = weight?.min || 1;
+              const updateCardProduct = (nextProduct) => {
+                if (!nextProduct) return;
+                setProductCardSelectionIds((items) => ({ ...items, [productName]: nextProduct.id }));
+                setProductQuantities((items) => ({ ...items, [nextProduct.id]: items[nextProduct.id] ?? getDefaultProductQuantity(nextProduct) }));
+              };
+              return (
+                <div className="bb-product-card-options">
+                  <label className="bb-product-card-field">
+                    <span>ব্র্যান্ড</span>
+                    <select value={product.brand || ""} onChange={(event) => updateCardProduct(variants.find((item) => (item.brand || "") === event.target.value) || variants[0])}>
+                      <option value="">{brandOptions.length ? "ব্র্যান্ড বাছুন" : "ব্র্যান্ড নেই"}</option>
+                      {brandOptions.map((brand) => <option key={brand} value={brand}>{brand}</option>)}
                     </select>
                   </label>
-                )}
-                {(brandVariants.length > 1 || productName === "খাবার সোডা") && (
-                  <label className="bb-store-brand-selector">
-                    <span>সাইজ / ভ্যারিয়েন্ট নির্বাচন</span>
-                    <BrandDropdown
-                      value={product.id}
-                      ariaLabel={productName + " সাইজ নির্বাচন"}
-                      options={brandVariants.map((item) => ({ value: item.id, label: item.variant || item.unit || "সাধারণ" }))}
-                      onChange={(variantId) => setProductCardSelectionIds((current) => ({ ...current, [productName]: variantId }))}
-                    />
+                  <label className="bb-product-card-field">
+                    <span>সাইজ</span>
+                    <select value={product.id} onChange={(event) => updateCardProduct(brandVariants.find((item) => item.id === event.target.value) || variants.find((item) => item.id === event.target.value))}>
+                      {brandVariants.map((item) => <option key={item.id} value={item.id}>{[item.color_variant, item.variant, item.unit].filter(Boolean).join(" · ") || "সাধারণ"}</option>)}
+                    </select>
                   </label>
-                )}
-              </>
-            )}
-            {(() => {
-              const config = getWeightConfig(product);
-              const minimum = config?.min || 1;
-              const step = config?.step || 1;
-              const defaultQuantity = getDefaultProductQuantity(product);
-              const quantity = Number(productQuantities[product.id] ?? defaultQuantity);
-              const maxStock = Number(product.stock) || 0;
-              const canIncrease = quantity + step <= maxStock + 0.000001;
-              const unitLabel = getProductUnit(product);
-              return (
-                <div className="bb-store-brand-selector bb-weight-selector">
-                  <span>{config ? (unitLabel === "কেজি" ? "কতটুকু " + product.name + " নিবেন?" : "পরিমাণ নির্বাচন") : "কতটি " + unitLabel + " নিবেন?"}</span>
-                  <div className="bb-weight-quantity-row">
-                    <button type="button" aria-label={product.name + " কমান"} disabled={quantity <= minimum} onClick={() => setProductQuantities((current) => ({ ...current, [product.id]: Math.max(minimum, Math.round((quantity - step) * 1000) / 1000) }))}>−</button>
-                    <strong>{formatProductQuantity(product, quantity)}</strong>
-                    <button type="button" aria-label={product.name + " বাড়ান"} disabled={!canIncrease} onClick={() => setProductQuantities((current) => ({ ...current, [product.id]: Math.min(maxStock, Math.round((quantity + step) * 1000) / 1000) }))}>+</button>
+                  <div className="bb-product-card-field">
+                    <span>পরিমাণ</span>
+                    <div className="bb-product-card-quantity">
+                      <button type="button" aria-label="পরিমাণ কমান" disabled={quantity <= minimum} onClick={() => setProductQuantities((items) => ({ ...items, [product.id]: Math.max(minimum, Math.round((quantity - step) * 1000) / 1000) }))}>−</button>
+                      <strong>{formatProductQuantity(product, quantity)}</strong>
+                      <button type="button" aria-label="পরিমাণ বাড়ান" disabled={quantity + step > Number(product.stock || 0) + 0.000001} onClick={() => setProductQuantities((items) => ({ ...items, [product.id]: Math.min(Number(product.stock || 0), Math.round((quantity + step) * 1000) / 1000) }))}>+</button>
+                    </div>
                   </div>
-                  <small>আনুমানিক দাম: ৳{(Number(product.price || 0) * quantity).toLocaleString("en-IN", { maximumFractionDigits: 2 })} · প্রতি {unitLabel}</small>
-                  {maxStock < minimum && <small className="bb-weight-stock-note">এই পণ্যের পর্যাপ্ত স্টক নেই</small>}
+                  <button type="button" className="bb-product-card-add" disabled={Number(product.stock || 0) < minimum} onClick={() => addProductCardToCart(product, quantity)}>কার্টে যোগ করুন</button>
                 </div>
               );
             })()}
