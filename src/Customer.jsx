@@ -60,7 +60,6 @@ function getProductUnit(product = {}) {
   return String(product.unit || "").trim() || "টি";
 }
 
-const WEIGHTED_PRODUCE_NAMES = new Set(["আদা", "আলু", "কাঁচামরিচ"]);
 function getWeightConfig(product = {}) {
   const name = String(product.name || "").trim();
   const unit = String(product.unit || "").trim().toLowerCase();
@@ -320,171 +319,6 @@ function RoseWelcome({ tapCount, bloomComplete, onTouch, onBloomComplete }) {
         </button>
       )}
     </main>
-  );
-}
-
-function BrandDropdown({ value, options = [], onChange, ariaLabel }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef(null);
-  const selectedOption = options.find((option) => String(option.value) === String(value));
-  const selectedLabel = selectedOption?.label || "নির্বাচন করুন";
-
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    const handleOutsideClick = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) setIsOpen(false);
-    };
-    const handleEscape = (event) => {
-      if (event.key === "Escape") setIsOpen(false);
-    };
-    document.addEventListener("pointerdown", handleOutsideClick);
-    document.addEventListener("keydown", handleEscape);
-    return () => {
-      document.removeEventListener("pointerdown", handleOutsideClick);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [isOpen]);
-
-  return (
-    <div className="bb-custom-dropdown" ref={dropdownRef}>
-      <button
-        type="button"
-        className={`bb-custom-dropdown-trigger ${isOpen ? "is-open" : ""}`}
-        aria-label={ariaLabel}
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-        onClick={() => setIsOpen((open) => !open)}
-      >
-        <span>{selectedLabel}</span>
-        <span className="bb-custom-dropdown-chevron" aria-hidden="true">⌄</span>
-      </button>
-      {isOpen && (
-        <div className="bb-custom-dropdown-menu" role="listbox" aria-label={ariaLabel}>
-          {options.map((option) => {
-            const isSelected = String(option.value) === String(value);
-            return (
-              <button
-                type="button"
-                role="option"
-                aria-selected={isSelected}
-                className={`bb-custom-dropdown-option ${isSelected ? "is-selected" : ""}`}
-                key={option.value}
-                onClick={() => {
-                  onChange(option.value);
-                  setIsOpen(false);
-                }}
-              >
-                <span>{option.label}</span>
-                {isSelected && <span className="bb-custom-dropdown-check" aria-hidden="true">✓</span>}
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function SoapBrandDropdown({ value, brandOptions, colorOptions, selectedColor, onBrandChange, onColorChange, ariaLabel }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [expandedBrand, setExpandedBrand] = useState("");
-  const dropdownRef = useRef(null);
-  const selectedLabel = value || "ব্র্যান্ড নির্বাচন করুন";
-
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    const handleOutsideClick = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setIsOpen(false);
-        setExpandedBrand("");
-      }
-    };
-    const handleEscape = (event) => {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-        setExpandedBrand("");
-      }
-    };
-    document.addEventListener("pointerdown", handleOutsideClick);
-    document.addEventListener("keydown", handleEscape);
-    return () => {
-      document.removeEventListener("pointerdown", handleOutsideClick);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [isOpen]);
-
-  return (
-    <div className="bb-custom-dropdown" ref={dropdownRef}>
-      <button
-        type="button"
-        className={`bb-custom-dropdown-trigger ${isOpen ? "is-open" : ""}`}
-        aria-label={ariaLabel}
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-        onClick={() => {
-          setIsOpen((open) => {
-            if (open) setExpandedBrand("");
-            return !open;
-          });
-        }}
-      >
-        <span>{selectedLabel}</span>
-        <span className="bb-custom-dropdown-chevron" aria-hidden="true">⌄</span>
-      </button>
-      {isOpen && (
-        <div className="bb-custom-dropdown-menu" role="listbox" aria-label={ariaLabel}>
-          {brandOptions.map((brandName) => {
-            const isSelected = brandName === value;
-            const isExpanded = expandedBrand === brandName;
-            return (
-              <div key={brandName}>
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  aria-expanded={isExpanded}
-                  className={`bb-custom-dropdown-option ${isSelected ? "is-selected" : ""}`}
-                  onClick={() => {
-                    if (!isSelected) {
-                      onBrandChange(brandName);
-                      setExpandedBrand("");
-                    } else {
-                      setExpandedBrand((current) => current === brandName ? "" : brandName);
-                    }
-                  }}
-                >
-                  <span>{brandName}</span>
-                  <span className="bb-custom-dropdown-check" aria-hidden="true">{isSelected ? (isExpanded ? "⌃" : "✓") : ""}</span>
-                </button>
-                {isSelected && isExpanded && (
-                  <div className="bb-custom-dropdown-menu" role="listbox" aria-label={brandName + " কালার বা ধরন"} style={{ position: "static", boxShadow: "none", border: "0", padding: "2px 8px 8px 14px", margin: 0 }}>
-                    {colorOptions.length > 0 ? colorOptions.map((colorName) => (
-                      <button
-                        type="button"
-                        key={colorName}
-                        role="option"
-                        aria-selected={colorName === selectedColor}
-                        className={`bb-custom-dropdown-option ${colorName === selectedColor ? "is-selected" : ""}`}
-                        onClick={() => {
-                          onColorChange(colorName);
-                          setIsOpen(false);
-                          setExpandedBrand("");
-                        }}
-                      >
-                        <span>{colorName}</span>
-                        {colorName === selectedColor && <span className="bb-custom-dropdown-check" aria-hidden="true">✓</span>}
-                      </button>
-                    )) : (
-                      <small style={{ display: "block", padding: "8px 10px", color: "#718076" }}>এই ব্র্যান্ডের ধরন এখনো যোগ করা হয়নি</small>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -3864,10 +3698,6 @@ gap: 12
       {paginatedProducts.map(({ name: productName, variants }) => {
         const selectedProductId = productCardSelectionIds[productName] || variants[0].id;
         const product = variants.find((item) => item.id === selectedProductId) || variants[0];
-        const brandOptions = Array.from(new Set(variants.map((item) => item.brand).filter(Boolean)));
-        const brandVariants = variants.filter((item) => (item.brand || "") === (product.brand || ""));
-        const brandColorOptions = Array.from(new Set(brandVariants.map((item) => item.color_variant).filter(Boolean)));
-        const brandColorVariants = brandVariants.filter((item) => (item.color_variant || "") === (product.color_variant || ""));
         return (
         <div
           key={productName}
@@ -3989,11 +3819,11 @@ gap: 12
             <label className="bb-product-modal-field">
               <span>২. সাইজ / ভ্যারিয়েন্ট নির্বাচন করুন</span>
               <select value={activeProduct.id} onChange={(event) => changeModalProduct(activeBrandVariants.find((item) => item.id === event.target.value) || activeProductVariants.find((item) => item.id === event.target.value))}>
-                {activeBrandVariants.map((item) => <option key={item.id} value={item.id}>{item.variant || item.unit || "সাধারণ"}</option>)}
+                {activeBrandVariants.map((item) => <option key={item.id} value={item.id}>{[item.color_variant, item.variant, item.unit].filter(Boolean).join(" · ") || "সাধারণ"}</option>)}
               </select>
             </label>
             <div className="bb-product-modal-field">
-              <span>৩. পরিমাণ নির্বাচন করুন</span>
+              <span>৩. {getWeightConfig(activeProduct) ? "কত কেজি / গ্রাম নেবেন?" : /বোতল|bottle/i.test(getProductUnit(activeProduct)) ? "কতটি বোতল নেবেন?" : /প্যাকেট|packet|pack/i.test(getProductUnit(activeProduct)) ? "কতটি প্যাকেট নেবেন?" : "কতটি " + getProductUnit(activeProduct) + " নেবেন?"}</span>
               <div className="bb-product-modal-quantity">
                 <button type="button" aria-label="পরিমাণ কমান" disabled={activeProductQuantity <= (getWeightConfig(activeProduct)?.min || 1)} onClick={() => {
                   const config = getWeightConfig(activeProduct); const step = config?.step || 1; const minimum = config?.min || 1;
