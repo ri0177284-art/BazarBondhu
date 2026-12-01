@@ -540,6 +540,7 @@ const [showMonthlyInsight, setShowMonthlyInsight] = useState(false);
   const [campaignSlide, setCampaignSlide] = useState(0);
   const campaignTouchStartX = useRef(null);
   const [sciFiCategory, setSciFiCategory] = useState(null);
+  const [sciFiCategoriesOpen, setSciFiCategoriesOpen] = useState(false);
   const [sciFiToolsOpen, setSciFiToolsOpen] = useState(false);
   const [sciFiSearchOpen, setSciFiSearchOpen] = useState(false);
 
@@ -2837,12 +2838,12 @@ const productPickerPageNumbers = Array.from(
           <section className="bb-sci-fi-orbit-screen" aria-label="বাজারের ক্যাটাগরি">
             <div className="bb-sci-fi-orbit-ring bb-ring-one" />
             <div className="bb-sci-fi-orbit-ring bb-ring-two" />
-            <div className="bb-sci-fi-core">
+            <button type="button" className="bb-sci-fi-core" onClick={() => setSciFiCategoriesOpen(true)} aria-label="ক্যাটাগরি খুলুন">
               <span className="bb-sci-fi-core-pulse" />
               <strong>BB</strong>
-              <small>TOUCH TO EXPLORE</small>
-            </div>
-            {sciFiCategories.map((category, index) => {
+              <small>{sciFiCategoriesOpen ? "CHOOSE A SECTOR" : "TOUCH TO EXPLORE"}</small>
+            </button>
+            {sciFiCategoriesOpen && sciFiCategories.map((category, index) => {
               const angle = (360 / sciFiCategories.length) * index - 90;
               const visual = getCategoryVisual(category.name);
               return (
@@ -2864,7 +2865,7 @@ const productPickerPageNumbers = Array.from(
           </section>
         ) : (
           <section className="bb-sci-fi-products-screen">
-            <button type="button" className="bb-sci-fi-back" onClick={() => { setSciFiCategory(null); setSearch(""); setSciFiSearchOpen(false); }}>
+            <button type="button" className="bb-sci-fi-back" onClick={() => { setSciFiCategory(null); setSearch(""); setSciFiSearchOpen(false); setSciFiCategoriesOpen(true); }}>
               <span>←</span> সব ক্যাটাগরি
             </button>
             <div className="bb-sci-fi-category-heading">
