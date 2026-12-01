@@ -90,7 +90,7 @@
 .bb-family-summary > i { width: 1px; height: 29px; background: #e5eee7; }
 .bb-family-summary > p { margin: 0; color: #839088; font-size: 11px; line-height: 1.5; }
 .bb-family-actions { display: flex; justify-content: flex-end; margin: 8px 0 0 56px; }
-.bb-family-actions .bb-family-edit-button { min-height: 32px; padding: 0 11px; font-size: 10px; }
+.bb-family-actions .bb-family-edit-button { min-height: 38px; padding: 0 14px; font-size: 14px; }
 
 .bb-family-editor {
   margin: 17px 0 0 56px;
@@ -135,7 +135,7 @@
 .bb-add-product-toggle,
 .bb-fill-budget-button,
 .bb-save-list-button,
-.bb-cart-list-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 39px; padding: 0 13px; border: 1px solid transparent; border-radius: 11px; font: inherit; font-size: 11px; font-weight: 750; cursor: pointer; }
+.bb-cart-list-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 43px; padding: 0 15px; border: 1px solid transparent; border-radius: 11px; font: inherit; font-size: 15px; font-weight: 750; cursor: pointer; }
 .bb-add-product-toggle { flex: none; border-color: #d7edda; background: #edf8ef; color: #087f45; }
 .bb-add-product-toggle > span { font-size: 17px; line-height: 1; }
 .bb-add-product-toggle:hover { background: #e2f4e6; }
