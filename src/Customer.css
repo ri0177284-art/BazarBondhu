@@ -2076,3 +2076,214 @@
   .bb-smart-family-home-float { width:25px; height:25px; font-size:14px; }
   .bb-smart-family-home-art-label { font-size:6px; }
 }
+
+
+/* My Market: focused full-page shopping workspace */
+.bb-storefront-content.bb-my-market-page {
+  width:100%;
+  min-height:calc(100vh - 24px);
+  padding:clamp(12px,2vw,26px);
+  border-radius:22px;
+  background:linear-gradient(180deg,#f4f8f3 0%,#fff 260px);
+}
+.bb-storefront-content.bb-my-market-page > :not(.bb-family-card-featured) { display:none !important; }
+.bb-storefront-content.bb-my-market-page .bb-family-card-featured {
+  display:block;
+  width:min(100%,1120px);
+  margin:0 auto;
+  padding:clamp(14px,2.4vw,28px);
+  border:1px solid #e0ebe0;
+  border-radius:22px;
+  background:#fff;
+  box-shadow:0 12px 36px rgba(28,73,39,.07);
+}
+.bb-storefront-content.bb-my-market-page .bb-family-card-heading {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding-bottom:17px;
+  border-bottom:1px solid #edf2ed;
+}
+.bb-storefront-content.bb-my-market-page .bb-family-heading-copy { flex:1; min-width:0; }
+.bb-storefront-content.bb-my-market-page .bb-family-heading-copy h2 {
+  margin:0;
+  color:#183d28;
+  font-size:clamp(20px,3vw,28px);
+  letter-spacing:-.5px;
+}
+.bb-storefront-content.bb-my-market-page .bb-family-heading-copy span {
+  display:block;
+  margin-top:5px;
+  color:#78877c;
+  font-size:12px;
+}
+.bb-storefront-content.bb-my-market-page .bb-family-primary-badge { display:none; }
+.bb-storefront-content.bb-my-market-page .bb-my-market-button {
+  order:5;
+  flex:none;
+  min-height:40px;
+  padding:0 14px;
+  border:1px solid #d8e8d9;
+  border-radius:11px;
+  color:#17683b;
+  background:#f4faf3;
+  font:inherit;
+  font-size:12px;
+  font-weight:850;
+}
+.bb-storefront-content.bb-my-market-page .bb-family-summary {
+  display:flex;
+  align-items:center;
+  gap:22px;
+  margin:16px 0 4px;
+  padding:13px 16px;
+  border:1px solid #e5efe4;
+  border-radius:14px;
+  background:#f8fcf7;
+}
+.bb-storefront-content.bb-my-market-page .bb-family-summary > div { display:grid; gap:4px; }
+.bb-storefront-content.bb-my-market-page .bb-family-summary > div span { color:#7a8b7e; font-size:10px; }
+.bb-storefront-content.bb-my-market-page .bb-family-summary > div strong { color:#1c6339; font-size:17px; }
+.bb-storefront-content.bb-my-market-page .bb-family-summary > i { width:1px; height:34px; background:#dce8dc; }
+.bb-storefront-content.bb-my-market-page .bb-family-summary p { margin:0 0 0 auto; color:#728276; font-size:11px; }
+.bb-storefront-content.bb-my-market-page .bb-family-actions { margin:10px 0 0; }
+.bb-storefront-content.bb-my-market-page .bb-grocery-showcase { display:none !important; }
+.bb-storefront-content.bb-my-market-page .bb-shopping-planner {
+  margin-top:18px;
+  padding:clamp(13px,2vw,22px);
+  border:1px solid #e5ede4;
+  border-radius:18px;
+  background:#fff;
+  box-shadow:0 6px 22px rgba(28,73,39,.045);
+}
+.bb-storefront-content.bb-my-market-page .bb-planner-heading {
+  align-items:center;
+  gap:14px;
+  margin-bottom:14px;
+}
+.bb-storefront-content.bb-my-market-page .bb-shopping-planner-title {
+  margin:0;
+  color:#193d28;
+  font-size:clamp(18px,2.4vw,23px);
+}
+.bb-storefront-content.bb-my-market-page .bb-planner-heading p {
+  margin:5px 0 0;
+  color:#78877c;
+  font-size:12px;
+  line-height:1.6;
+}
+.bb-storefront-content.bb-my-market-page .bb-repeat-list-button {
+  width:100%;
+  margin:0 0 16px;
+  padding:11px 13px;
+  border:1px solid #e0ebe0;
+  border-radius:11px;
+  color:#28613c;
+  background:#f8fcf7;
+  font-size:12px;
+  font-weight:750;
+}
+.bb-storefront-content.bb-my-market-page .bb-budget-overview {
+  gap:10px;
+  margin-top:14px;
+}
+.bb-storefront-content.bb-my-market-page .bb-budget-overview > div {
+  min-width:0;
+  padding:13px;
+  border:1px solid #e8efe7;
+  border-radius:13px;
+  background:#fbfdfb;
+}
+.bb-storefront-content.bb-my-market-page .bb-budget-overview span { color:#77877b; font-size:10px; }
+.bb-storefront-content.bb-my-market-page .bb-budget-overview strong { color:#1b6339; font-size:clamp(16px,2vw,21px); }
+.bb-storefront-content.bb-my-market-page .bb-shopping-items { margin-top:15px; }
+@media(max-width:620px) {
+  .bb-storefront-content.bb-my-market-page { min-height:calc(100vh - 12px); padding:9px 8px 24px; border-radius:15px; }
+  .bb-storefront-content.bb-my-market-page .bb-family-card-featured { padding:13px 10px; border-radius:17px; }
+  .bb-storefront-content.bb-my-market-page .bb-family-card-heading { gap:8px; flex-wrap:wrap; }
+  .bb-storefront-content.bb-my-market-page .bb-family-icon { width:34px; height:34px; }
+  .bb-storefront-content.bb-my-market-page .bb-family-heading-copy { flex:1 1 calc(100% - 48px); }
+  .bb-storefront-content.bb-my-market-page .bb-family-heading-copy h2 { font-size:19px; }
+  .bb-storefront-content.bb-my-market-page .bb-family-heading-copy span { font-size:10px; }
+  .bb-storefront-content.bb-my-market-page .bb-my-market-button { width:100%; order:6; min-height:39px; margin-top:5px; }
+  .bb-storefront-content.bb-my-market-page .bb-family-summary { gap:12px; flex-wrap:wrap; padding:11px; }
+  .bb-storefront-content.bb-my-market-page .bb-family-summary > div { flex:1; min-width:95px; }
+  .bb-storefront-content.bb-my-market-page .bb-family-summary > div strong { font-size:15px; }
+  .bb-storefront-content.bb-my-market-page .bb-family-summary p { flex-basis:100%; margin:0; font-size:10px; }
+  .bb-storefront-content.bb-my-market-page .bb-shopping-planner { margin-top:12px; padding:12px 9px; border-radius:14px; }
+  .bb-storefront-content.bb-my-market-page .bb-planner-heading { align-items:stretch; flex-direction:column; }
+  .bb-storefront-content.bb-my-market-page .bb-shopping-planner-title { font-size:18px; }
+  .bb-storefront-content.bb-my-market-page .bb-planner-heading p { font-size:11px; }
+  .bb-storefront-content.bb-my-market-page .bb-budget-overview { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .bb-storefront-content.bb-my-market-page .bb-budget-overview .bb-budget-left { grid-column:1/-1; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .bb-storefront-content.bb-my-market-page * { scroll-behavior:auto !important; transition:none !important; }
+}
+
+
+/* True full-viewport My Market takeover: cover the entire app chrome. */
+.bb-storefront-content.bb-my-market-page {
+  position:fixed !important;
+  inset:0 !important;
+  z-index:2147483000 !important;
+  width:100vw !important;
+  max-width:none !important;
+  height:100vh !important;
+  height:100dvh !important;
+  min-height:100vh !important;
+  min-height:100dvh !important;
+  margin:0 !important;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  border-radius:0 !important;
+  background:linear-gradient(180deg,#f3f8f2 0%,#fff 280px) !important;
+}
+.bb-storefront-content.bb-my-market-page .bb-family-card-featured {
+  width:min(100%,1080px) !important;
+  min-height:calc(100dvh - 36px);
+  margin:0 auto !important;
+  border-radius:20px !important;
+}
+.bb-storefront-content.bb-my-market-page .bb-my-market-button {
+  min-width:112px;
+  min-height:42px;
+  order:6;
+  border:1px solid #dce9dc !important;
+  color:#1b6339 !important;
+  background:#f2faf2 !important;
+  font-size:12px;
+  font-weight:850;
+}
+.bb-storefront-content.bb-my-market-page .bb-family-card-heading {
+  position:sticky;
+  top:0;
+  z-index:5;
+  padding:8px 0 15px;
+  background:#fff;
+}
+@media(max-width:620px) {
+  .bb-storefront-content.bb-my-market-page {
+    padding: max(8px, env(safe-area-inset-top)) 8px max(12px, env(safe-area-inset-bottom)) !important;
+  }
+  .bb-storefront-content.bb-my-market-page .bb-family-card-featured {
+    width:100% !important;
+    min-height:calc(100dvh - 20px);
+    margin:0 !important;
+    padding:12px 10px 22px !important;
+    border-radius:15px !important;
+  }
+  .bb-storefront-content.bb-my-market-page .bb-family-card-heading {
+    position:sticky;
+    top:0;
+    margin:-2px 0 0;
+    padding:7px 0 12px;
+  }
+  .bb-storefront-content.bb-my-market-page .bb-my-market-button {
+    width:100%;
+    min-height:42px;
+  }
+}
