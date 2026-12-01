@@ -3,6 +3,7 @@ import { supabase } from "./supabase";
 import Sidebar from "./Sidebar";
 import "./Customer.css";
 import FamilyAssistantDashboard from "./FamilyAssistant";
+import SmartFamilyMarket from "./SmartFamilyMarket";
 
 const FAMILY_PACKAGES = [
   { id: "family-monthly", label: "মাসিক পরিবার", detail: "মাসের বাজার একসাথে" },
@@ -1591,11 +1592,10 @@ function handleMenuClick(menuId) {
   }
 
   if (menuId === "smart-family-market") {
-    setShowFamilyShopping(true);
+    setShowFamilyShopping(false);
     setEditingFamilyPreferences(false);
-    window.setTimeout(() => {
-      document.getElementById("bb-family-package")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 180);
+    setShowProductPicker(false);
+    setShowSearchBar(false);
   }
 
   // Home / Categories / Cart live on the same page: scroll to the right place
@@ -1648,7 +1648,7 @@ useEffect(() => {
 
 function handleSearchToggle() {
   // Search is part of the storefront, so first return from any other screen.
-  if (showRewards || showProfile || showMyOrders || showCheckout || activeMenu === "family-assistant") {
+  if (showRewards || showProfile || showMyOrders || showCheckout || activeMenu === "family-assistant" || activeMenu === "smart-family-market") {
     setShowRewards(false);
     setShowProfile(false);
     setShowMyOrders(false);
@@ -2788,6 +2788,13 @@ const productPickerPageNumbers = Array.from(
   { length: Math.min(5, totalProductPickerPages) },
   (_, index) => Math.max(1, Math.min(totalProductPickerPages - 4, safeProductPickerPage - 2)) + index
 );
+
+  // Dedicated Smart Family Market page, separate from Family Shared Shopping.
+  if (activeMenu === "smart-family-market") {
+    return withSidebar(
+      <SmartFamilyMarket products={products} onCheckout={checkoutFromFamilyAssistant} />
+    );
+  }
 
   // Dedicated Family Assistant page (separate from My Market).
   if (activeMenu === "family-assistant") {
