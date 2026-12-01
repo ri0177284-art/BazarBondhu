@@ -1574,6 +1574,18 @@ const menuItems = [
 ];
 // Bottom Navigation Actions
 function handleMenuClick(menuId) {
+  // Tapping either profile entry again closes the profile screen.
+  if (menuId === "profile" && showProfile) {
+    setShowProfile(false);
+    setShowMyOrders(false);
+    setShowCheckout(false);
+    setShowRewards(false);
+    setShowSearchBar(false);
+    setActiveMenu("home");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+
   setShowSearchBar(false);
   setActiveMenu(menuId);
   setShowRewards(menuId === "rewards");
