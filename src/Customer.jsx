@@ -1574,8 +1574,13 @@ const menuItems = [
 ];
 // Bottom Navigation Actions
 function handleMenuClick(menuId) {
-  // Tapping either profile entry again closes the profile screen.
-  if (menuId === "profile" && showProfile) {
+  // Tapping an already-open header/menu screen again returns to Home.
+  const isCurrentScreenOpen =
+    (menuId === "profile" && showProfile) ||
+    (menuId === "rewards" && showRewards) ||
+    (menuId === "orders" && showMyOrders);
+
+  if (isCurrentScreenOpen) {
     setShowProfile(false);
     setShowMyOrders(false);
     setShowCheckout(false);
