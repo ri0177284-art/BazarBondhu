@@ -537,7 +537,7 @@ const [showProductPicker, setShowProductPicker] = useState(false);
 const [savingShoppingList, setSavingShoppingList] = useState(false);
 const [loadingPreviousPackageList, setLoadingPreviousPackageList] = useState(false);
 const [shoppingListMessage, setShoppingListMessage] = useState("");
-const [smartBudgetDays, setSmartBudgetDays] = useState(7);
+const [smartBudgetDays, setSmartBudgetDays] = useState(30);
 const [showMonthlyInsight, setShowMonthlyInsight] = useState(false);
   const [campaignSlide, setCampaignSlide] = useState(0);
   const campaignTouchStartX = useRef(null);
@@ -1059,27 +1059,30 @@ const [showMonthlyInsight, setShowMonthlyInsight] = useState(false);
       : "নির্বাচিত পণ্যের স্টক অনুযায়ী তালিকাটি বাজেটের সবচেয়ে কাছাকাছি আছে।");
   }
 
-  function generateSmartBudgetSuggestion() {
-    const monthlyBudget = Number(familyPreferences.monthlyBudget) || 0;
-    const budget = familyPreferences.packageId === "budget-smart"
-      ? monthlyBudget * smartBudgetDays / 30
-      : monthlyBudget;
-    const members = Math.max(1, Number(familyPreferences.familyMembers) || 1);
+  function generateSmartBudgetSuggestion(preferences = familyPreferences) {
+    const monthlyBudget = Number(preferences.monthlyBudget) || 0;
+    const budget = monthlyBudget;
+    const members = Math.max(1, Number(preferences.familyMembers) || 1);
     const days = Math.max(7, Number(smartBudgetDays) || 7);
     if (budget <= 0) {
       setShoppingListMessage("আগে আপনার বাজারের বাজেট নির্ধারণ করে পছন্দ সেভ করুন।");
       return;
     }
 
+    // Food quantities scale with family size; household-care items scale by household size bands.
     const essentials = [
-      { pattern: /^(মিনিকেট চাল|নাজিরশাইল চাল|আতপ চাল|চাল)$/i, weeklyPerPerson: 1.2 },
-      { pattern: /^মসুর ডাল$/i, weeklyPerPerson: 0.16 },
-      { pattern: /^সয়াবিন তেল$/i, weeklyPerPerson: 0.18 },
-      { pattern: /^আলু$/i, weeklyPerPerson: 0.35 },
-      { pattern: /^পেঁয়াজ$/i, weeklyPerPerson: 0.2 },
-      { pattern: /^লবণ$/i, weeklyPerPerson: 0.04 },
-      { pattern: /^ডিম$/i, weeklyPerPerson: 2 },
-      { pattern: /^মৌসুমি সবজি$/i, weeklyPerPerson: 0.35 },
+      { pattern: /^(মিনিকেট চাল|নাজিরশাইল চাল|আতপ চাল|চাল)$/i, weeklyPerPerson: 1.2, group: "food" },
+      { pattern: /^মসুর ডাল$/i, weeklyPerPerson: 0.16, group: "food" },
+      { pattern: /^সয়াবিন তেল$/i, weeklyPerPerson: 0.18, group: "food" },
+      { pattern: /^আলু$/i, weeklyPerPerson: 0.35, group: "food" },
+      { pattern: /^পেঁয়াজ$/i, weeklyPerPerson: 0.2, group: "food" },
+      { pattern: /^লবণ$/i, weeklyPerPerson: 0.04, group: "food" },
+      { pattern: /^ডিম$/i, weeklyPerPerson: 2, group: "food" },
+      { pattern: /^মৌসুমি সবজি$/i, weeklyPerPerson: 0.35, group: "food" },
+      { pattern: /সাবান|শ্যাম্পু|টুথপেস্ট|টুথব্রাশ/i, monthlyPerHousehold: 2, group: "care" },
+      { pattern: /ডিটারজেন্ট|ওয়াশিং পাউডার|কাপড় কাচার পাউডার/i, monthlyPerHousehold: 1, group: "care" },
+      { pattern: /ডিশওয়াশ|বাসন মাজার|থালা.?বাসন/i, monthlyPerHousehold: 1, group: "care" },
+      { pattern: /টিস্যু|টয়লেট ক্লিনার|ফ্লোর ক্লিনার|হারপিক/i, monthlyPerHousehold: 1, group: "care" },
     ];
 
     const existing = new Map(shoppingList.map((item) => [item.productId, Math.max(0, Number(item.quantity) || 0)]));
@@ -1092,7 +1095,7 @@ const [showMonthlyInsight, setShowMonthlyInsight] = useState(false);
       return;
     }
 
-    const candidates = essentials.map(({ pattern, weeklyPerPerson }) => {
+    const candidates = essentials.map(({ pattern, weeklyPerPerson, monthlyPerHousehold }) => {
       const product = products.find((entry) =>
         entry.is_active !== false &&
         Number(entry.stock) > 0 &&
@@ -1101,9 +1104,12 @@ const [showMonthlyInsight, setShowMonthlyInsight] = useState(false);
       if (!product || existing.has(product.id)) return null;
       const unitPrice = Number(product.price) || 0;
       if (unitPrice <= 0) return null;
+      const suggestedQuantity = Number.isFinite(weeklyPerPerson)
+        ? Math.ceil(weeklyPerPerson * members * days / 7)
+        : Math.ceil(Number(monthlyPerHousehold || 1) * Math.max(1, Math.ceil(members / 4)) * days / 30);
       const suggested = Math.min(
         Math.floor(Number(product.stock) || 0),
-        Math.max(1, Math.ceil(weeklyPerPerson * members * days / 7))
+        Math.max(1, suggestedQuantity)
       );
       return suggested > 0 ? { product, suggested, unitPrice } : null;
     }).filter(Boolean);
@@ -1591,11 +1597,16 @@ function handleMenuClick(menuId) {
   }
 
   if (menuId === "smart-family-market") {
-    setShowFamilyShopping(true);
+    const shouldOpen = !(activeMenu === "smart-family-market" && showFamilyShopping);
+    setShowFamilyShopping(shouldOpen);
     setEditingFamilyPreferences(false);
-    window.setTimeout(() => {
-      document.getElementById("bb-family-package")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 180);
+    if (shouldOpen) {
+      setSmartBudgetDays(30);
+      window.setTimeout(() => {
+        document.getElementById("bb-family-package")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 180);
+    }
+    return;
   }
 
   // Home / Categories / Cart live on the same page: scroll to the right place
@@ -3234,34 +3245,56 @@ const productPickerPageNumbers = Array.from(
             {loadingPreviousPackageList ? "আগের তালিকা আনা হচ্ছে..." : "↻ আগের প্যাকেজ অর্ডারের তালিকা আনুন"}
           </button>
 
-          {familyPreferences.packageId === "budget-smart" && (
-            <div style={{ background: "#f0f8f2", border: "1px solid #d7eadb", borderRadius: 14, padding: 14, marginBottom: 16 }}>
-              <strong style={{ display: "block", color: "#245b37", marginBottom: 6 }}>✨ আপনার বাজেটে স্মার্ট বাজার সাজান</strong>
-              <p style={{ color: "#52665a", fontSize: 13, lineHeight: 1.6, margin: "0 0 12px" }}>
-                পরিবারের সদস্য, সময়, পণ্যের বর্তমান দাম ও স্টক বিবেচনা করে প্রয়োজনীয় পণ্যের একটি প্রাথমিক তালিকা তৈরি হবে। আপনার সেট করা মাসিক বাজেটকে ৩০ দিনের ভিত্তিতে নির্বাচিত সময় অনুযায়ী হিসাব করা হবে। আপনি পরে সব পণ্য ও পরিমাণ বদলাতে পারবেন।
-              </p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-                {[7, 15, 30].map((days) => (
-                  <button
-                    key={days}
-                    type="button"
-                    onClick={() => changeSmartBudgetDays(days)}
-                    aria-pressed={smartBudgetDays === days}
-                    style={{ border: smartBudgetDays === days ? "1px solid #287a45" : "1px solid #d5ded7", borderRadius: 20, padding: "7px 12px", background: smartBudgetDays === days ? "#287a45" : "#fff", color: smartBudgetDays === days ? "#fff" : "#365342", fontWeight: 600 }}
-                  >
-                    {days === 7 ? "৭ দিন" : days === 15 ? "১৫ দিন" : "৩০ দিন"}
+          <section className="bb-smart-family-panel" aria-labelledby="bb-smart-family-title">
+            <div className="bb-smart-family-panel-heading">
+              <span aria-hidden="true">✨</span>
+              <div>
+                <h3 id="bb-smart-family-title">স্মার্ট ফ্যামিলি বাজার সাজান</h3>
+                <p>পরিবারের সদস্য ও মাসিক বাজেট অনুযায়ী প্রাথমিক বাজারের তালিকা তৈরি হবে</p>
+              </div>
+            </div>
+            <div className="bb-smart-family-controls">
+              <fieldset className="bb-smart-family-members">
+                <legend>পরিবারে কতজন?</legend>
+                {[2, 4, 6].map((count) => (
+                  <button key={count} type="button"
+                    className={Number(familyPreferencesDraft.familyMembers) === count ? "is-selected" : ""}
+                    aria-pressed={Number(familyPreferencesDraft.familyMembers) === count}
+                    onClick={() => setFamilyPreferencesDraft((value) => ({ ...value, familyMembers: count }))}>
+                    {count} জন
                   </button>
                 ))}
-              </div>
-              <button
-                type="button"
-                onClick={generateSmartBudgetSuggestion}
-                style={{ width: "100%", border: 0, borderRadius: 10, padding: "11px 14px", background: "#287a45", color: "#fff", fontWeight: 700, cursor: "pointer" }}
-              >
-                ✨ আমার বাজেটে বাজার সাজিয়ে দিন
+              </fieldset>
+              <label className="bb-smart-family-budget">
+                <span>মাসিক বাজারের বাজেট</span>
+                <span><b>৳</b><input type="number" min="1" max="100000" step="500"
+                  value={familyPreferencesDraft.monthlyBudget}
+                  onChange={(event) => setFamilyPreferencesDraft((value) => ({ ...value, monthlyBudget: event.target.value }))}
+                  aria-label="মাসিক বাজারের বাজেট" /></span>
+              </label>
+            </div>
+            <div className="bb-smart-family-includes">
+              <span>🥬 খাদ্যপণ্য</span><span>🧴 ব্যক্তিগত পরিচর্যা</span><span>🧹 ঘর পরিষ্কার</span>
+            </div>
+            <div className="bb-smart-family-actions">
+              <button type="button" className="bb-smart-family-save"
+                disabled={savingFamilyPreferences}
+                onClick={saveFamilyPreferences}>
+                {savingFamilyPreferences ? "সেভ হচ্ছে…" : "পছন্দ সেভ করুন"}
+              </button>
+              <button type="button" className="bb-smart-family-generate"
+                onClick={() => {
+                  const preferences = normalizeFamilyPreferences(familyPreferencesDraft);
+                  setFamilyPreferences(preferences);
+                  setFamilyPreferencesDraft(preferences);
+                  setSmartBudgetDays(30);
+                  generateSmartBudgetSuggestion(preferences);
+                }}>
+                ✨ আমার মাসিক বাজার সাজিয়ে দিন
               </button>
             </div>
-          )}
+            <p className="bb-smart-family-note">তালিকাটি প্রস্তাবনা হিসেবে তৈরি হবে। আপনি নিজে পণ্য যোগ, বাদ ও পরিমাণ পরিবর্তন করে তারপর অর্ডার করতে পারবেন।</p>
+          </section>
 
           <div className="bb-budget-overview">
             <div><span>তালিকার মোট</span><strong>৳{shoppingListTotal.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</strong></div>
