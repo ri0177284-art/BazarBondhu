@@ -482,7 +482,6 @@ function Customer() {
   const [user, setUser] = useState(null);
   const [showRegister, setShowRegister] = useState(false);
   const [lampLit, setLampLit] = useState(false);
-  const [lampPulling, setLampPulling] = useState(false);
   const [showRoseWelcome, setShowRoseWelcome] = useState(false);
   const [rosePetalCount, setRosePetalCount] = useState(0);
   const [roseNeedsEmailVerification, setRoseNeedsEmailVerification] = useState(false);
@@ -1716,7 +1715,7 @@ const withSidebar = (content) => (
               <span className="bb-lamp-brand-mark" aria-hidden="true">🛒</span>
               <span><strong>Bazar<span>Bondhu</span></strong><small>আপনার প্রতিদিনের বাজারের বিশ্বস্ত সঙ্গী</small></span>
             </div>
-            <div className={`bb-lamp-art ${lampPulling ? "is-pulling" : ""}`}>
+            <div className="bb-lamp-art">
               <svg className="bb-lamp-svg" viewBox="0 0 440 520" role="img" aria-label="সোনালি ধাতব টেবিল ল্যাম্প">
                 <defs>
                   <linearGradient id="bbLampBrass" x1="0" y1="0" x2="1" y2="1">
@@ -1755,17 +1754,14 @@ const withSidebar = (content) => (
               <button
                 className="bb-lamp-pull"
                 type="button"
-                onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); setLampPulling(true); }}
-                onPointerUp={() => setLampPulling(false)}
-                onPointerCancel={() => setLampPulling(false)}
-                onClick={() => setLampLit(true)}
-                aria-label="ল্যাম্পের দড়ি টেনে আলো জ্বালান"
+                onClick={() => setLampLit((lit) => !lit)}
+                aria-label={lampLit ? "দড়ি টেনে আলো বন্ধ করুন" : "দড়ি টেনে আলো জ্বালান"}
                 aria-pressed={lampLit}
               >
                 <span />
               </button>
-              <p className="bb-lamp-hint">{lampLit ? "আলো বন্ধ করতে দড়িটি টানুন" : "দড়িটি টেনে আলো জ্বালান"}</p>
             </div>
+            <p className="bb-lamp-hint">{lampLit ? "আলো বন্ধ করতে দড়িটি আবার টানুন" : "নিচের সোনালি দড়িটি টেনে আলো জ্বালান"}</p>
             <div className="bb-lamp-produce" aria-hidden="true"><span>🥬</span><span>🍅</span><span>🧅</span><span>🥕</span><span>🫑</span></div>
           </section>
 
