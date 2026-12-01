@@ -482,6 +482,7 @@ function Customer() {
   const [user, setUser] = useState(null);
   const [showRegister, setShowRegister] = useState(false);
   const [lampLit, setLampLit] = useState(false);
+  const [lampPulling, setLampPulling] = useState(false);
   const [showRoseWelcome, setShowRoseWelcome] = useState(false);
   const [rosePetalCount, setRosePetalCount] = useState(0);
   const [roseNeedsEmailVerification, setRoseNeedsEmailVerification] = useState(false);
@@ -1752,10 +1753,29 @@ const withSidebar = (content) => (
               </svg>
               <div className="bb-lamp-chain" aria-hidden="true" />
               <button
-                className="bb-lamp-pull"
+                className={`bb-lamp-pull ${lampPulling ? "is-pulling" : ""}`}
                 type="button"
-                onClick={() => setLampLit((lit) => !lit)}
-                aria-label={lampLit ? "দড়ি টেনে আলো বন্ধ করুন" : "দড়ি টেনে আলো জ্বালান"}
+                onPointerDown={(event) => {
+                  event.preventDefault();
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                  event.currentTarget.dataset.pullStartY = String(event.clientY);
+                  setLampPulling(true);
+                }}
+                onPointerUp={(event) => {
+                  const startY = Number(event.currentTarget.dataset.pullStartY || event.clientY);
+                  const pullDistance = event.clientY - startY;
+                  setLampPulling(false);
+                  if (pullDistance >= 22) setLampLit((lit) => !lit);
+                  delete event.currentTarget.dataset.pullStartY;
+                }}
+                onPointerCancel={() => setLampPulling(false)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setLampLit((lit) => !lit);
+                  }
+                }}
+                aria-label={lampLit ? "দড়িটি নিচের দিকে টেনে আলো বন্ধ করুন" : "দড়িটি নিচের দিকে টেনে আলো জ্বালান"}
                 aria-pressed={lampLit}
               >
                 <span />
