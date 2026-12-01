@@ -3188,7 +3188,7 @@ const productPickerPageNumbers = Array.from(
                           <strong>{productName}</strong>
                           {brandOptions.length > 0 && (
                             <label className="bb-picker-choice">
-                              <span>পছন্দের ব্র্যান্ড নির্বাচন করুন</span>
+                              <span>ব্র্যান্ড</span>
                               <BrandDropdown
                                 value={selectedProduct.brand || ""}
                                 ariaLabel={productName + " পছন্দের ব্র্যান্ড"}
@@ -3782,7 +3782,7 @@ gap: 12
                     </select>
                   </label>
                   <label className="bb-product-card-field">
-                    <span>সাইজ / ভ্যারিয়েন্ট নির্বাচন</span>
+                    <span>সাইজ</span>
                     <select
                       value={product.id}
                       onChange={(event) => updateCardProduct(sizeOptions.find((item) => item.id === event.target.value))}
@@ -3795,7 +3795,7 @@ gap: 12
                     </select>
                   </label>
                   <div className="bb-product-card-field">
-                    <span>পরিমাণ নির্বাচন</span>
+                    <span>পরিমাণ</span>
                     <div className="bb-product-card-quantity">
                       <button type="button" aria-label="পরিমাণ কমান" disabled={quantity <= minimum} onClick={() => setProductQuantities((items) => ({ ...items, [product.id]: Math.max(minimum, Math.round((quantity - step) * 1000) / 1000) }))}>−</button>
                       <strong>{formatProductQuantity(product, quantity)}</strong>
