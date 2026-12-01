@@ -3788,7 +3788,6 @@ gap: 12
                       <button type="button" aria-label="পরিমাণ বাড়ান" disabled={quantity + step > Number(product.stock || 0) + 0.000001} onClick={() => setProductQuantities((items) => ({ ...items, [product.id]: Math.min(Number(product.stock || 0), Math.round((quantity + step) * 1000) / 1000) }))}>+</button>
                     </div>
                   </div>
-                  <button type="button" className="bb-product-card-add" disabled={Number(product.stock || 0) < minimum} onClick={() => addProductCardToCart(product, quantity)}>কার্টে যোগ করুন</button>
                 </div>
               );
             })()}
