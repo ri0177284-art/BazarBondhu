@@ -1717,34 +1717,46 @@ const withSidebar = (content) => (
               <span><strong>Bazar<span>Bondhu</span></strong><small>আপনার প্রতিদিনের বাজারের বিশ্বস্ত সঙ্গী</small></span>
             </div>
             <div className={`bb-lamp-art ${lampPulling ? "is-pulling" : ""}`}>
-              <svg className="bb-lamp-svg" viewBox="0 0 440 520" role="img" aria-label="একটি টেবিল ল্যাম্প">
+              <svg className="bb-lamp-svg" viewBox="0 0 440 520" role="img" aria-label="সোনালি ধাতব টেবিল ল্যাম্প">
                 <defs>
-                  <linearGradient id="bbLampMetal" x1="0" x2="1" y1="0" y2="1">
-                    <stop offset="0" stopColor="#fff0b4" /><stop offset=".22" stopColor="#bd8736" /><stop offset=".52" stopColor="#4a2b12" /><stop offset=".78" stopColor="#e6b65e" /><stop offset="1" stopColor="#5b3518" />
+                  <linearGradient id="bbLampBrass" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stopColor="#fff0bd"/><stop offset=".16" stopColor="#d9ad61"/><stop offset=".38" stopColor="#69451f"/><stop offset=".58" stopColor="#f3d18a"/><stop offset=".8" stopColor="#8b5c28"/><stop offset="1" stopColor="#f4d99d"/>
                   </linearGradient>
-                  <linearGradient id="bbLampShade" x1="0" x2="1" y1="0" y2="1">
-                    <stop offset="0" stopColor="#e7b75d" /><stop offset=".45" stopColor="#704315" /><stop offset="1" stopColor="#1b120b" />
+                  <linearGradient id="bbLampShade" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stopColor="#f8e4b7"/><stop offset=".2" stopColor="#bd914f"/><stop offset=".5" stopColor="#493019"/><stop offset=".78" stopColor="#17120c"/><stop offset="1" stopColor="#b98a46"/>
                   </linearGradient>
-                  <radialGradient id="bbLampGlow"><stop offset="0" stopColor="#ffd875" stopOpacity=".68" /><stop offset="1" stopColor="#ffb52b" stopOpacity="0" /></radialGradient>
-                  <filter id="bbLampBlur"><feGaussianBlur stdDeviation="18" /></filter>
+                  <linearGradient id="bbLampInner" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="#fff3cb"/><stop offset="1" stopColor="#a56a24"/>
+                  </linearGradient>
+                  <radialGradient id="bbLampGlow"><stop offset="0" stopColor="#ffe49a" stopOpacity=".8"/><stop offset=".45" stopColor="#ffc14d" stopOpacity=".28"/><stop offset="1" stopColor="#ffb52b" stopOpacity="0"/></radialGradient>
+                  <filter id="bbLampBlur"><feGaussianBlur stdDeviation="22"/></filter>
+                  <filter id="bbLampMetalShadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
                 </defs>
-                <ellipse className="bb-lamp-light-pool" cx="220" cy="332" rx="190" ry="150" fill="url(#bbLampGlow)" filter="url(#bbLampBlur)" />
-                <path d="M76 450 H365 Q379 450 379 464 V480 H61 V464 Q61 450 76 450Z" fill="url(#bbLampMetal)" stroke="#e0b45f" strokeWidth="3" />
-                <path d="M214 450 C211 380 222 310 221 250" fill="none" stroke="url(#bbLampMetal)" strokeWidth="18" strokeLinecap="round" />
-                <path d="M221 250 C221 218 190 198 155 181" fill="none" stroke="url(#bbLampMetal)" strokeWidth="18" strokeLinecap="round" />
-                <path d="M100 75 Q220 18 340 75 L292 208 Q220 245 148 208Z" fill="url(#bbLampShade)" stroke="#d7a34d" strokeWidth="5" />
-                <ellipse cx="220" cy="208" rx="73" ry="18" fill="#dca64d" />
-                <ellipse className="bb-lamp-bulb" cx="220" cy="197" rx="31" ry="27" fill="#fff1bd" />
-                <path d="M220 216 V294" stroke="#d6a34b" strokeWidth="3" strokeDasharray="3 5" />
-                <circle cx="220" cy="301" r="10" fill="url(#bbLampMetal)" />
-                <path d="M220 301 V378" stroke="#d6a34b" strokeWidth="2.5" />
+                <ellipse className="bb-lamp-light-pool" cx="225" cy="344" rx="205" ry="164" fill="url(#bbLampGlow)" filter="url(#bbLampBlur)"/>
+                <ellipse cx="220" cy="475" rx="151" ry="17" fill="#000" opacity=".55" filter="url(#bbLampMetalShadow)"/>
+                <path d="M107 446 Q220 426 333 446 L360 466 Q365 475 351 481 H89 Q75 475 80 466Z" fill="url(#bbLampBrass)" stroke="#f2d18b" strokeWidth="2"/>
+                <ellipse cx="220" cy="447" rx="113" ry="13" fill="#21180d" stroke="#e5bd75" strokeWidth="3"/>
+                <path d="M214 445 C212 383 221 315 221 254" fill="none" stroke="#20170d" strokeWidth="26" strokeLinecap="round"/>
+                <path d="M214 445 C212 383 221 315 221 254" fill="none" stroke="url(#bbLampBrass)" strokeWidth="19" strokeLinecap="round"/>
+                <path d="M221 260 C222 220 194 194 160 177" fill="none" stroke="#20170d" strokeWidth="25" strokeLinecap="round"/>
+                <path d="M221 260 C222 220 194 194 160 177" fill="none" stroke="url(#bbLampBrass)" strokeWidth="18" strokeLinecap="round"/>
+                <circle cx="160" cy="177" r="14" fill="url(#bbLampBrass)" stroke="#f5d99f" strokeWidth="2"/>
+                <path d="M88 78 Q220 15 352 78 L299 218 Q220 248 141 218Z" fill="url(#bbLampShade)" stroke="#d8b477" strokeWidth="4"/>
+                <path d="M98 83 Q220 34 342 83" fill="none" stroke="#fff0c8" strokeWidth="4" opacity=".48"/>
+                <path d="M141 218 Q220 247 299 218" fill="none" stroke="#f3d28f" strokeWidth="7"/>
+                <path d="M149 211 Q220 231 291 211 L280 224 Q220 246 160 224Z" fill="url(#bbLampInner)"/>
+                <ellipse className="bb-lamp-bulb" cx="220" cy="211" rx="25" ry="29" fill="#716044"/>
+                <path d="M220 241 V292" stroke="#d5ad69" strokeWidth="2.5" strokeDasharray="3 5"/>
+                <circle cx="220" cy="300" r="9" fill="url(#bbLampBrass)" stroke="#f2d18b" strokeWidth="2"/>
+                <path d="M220 309 V376" stroke="#d7b06e" strokeWidth="2"/>
+                <path d="M220 376 Q220 382 225 382" fill="none" stroke="#d7b06e" strokeWidth="2"/>
               </svg>
               <div className="bb-lamp-chain" aria-hidden="true" />
               <button
                 className="bb-lamp-pull"
                 type="button"
                 onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); setLampPulling(true); }}
-                onPointerUp={() => { setLampPulling(false); setLampLit(true); }}
+                onPointerUp={() => setLampPulling(false)}
                 onPointerCancel={() => setLampPulling(false)}
                 onClick={() => setLampLit(true)}
                 aria-label="ল্যাম্পের দড়ি টেনে আলো জ্বালান"
@@ -1752,7 +1764,7 @@ const withSidebar = (content) => (
               >
                 <span />
               </button>
-              <p className="bb-lamp-hint">{lampLit ? "আলো জ্বলে উঠেছে!" : "দড়িটি টেনে আলো জ্বালান"}</p>
+              <p className="bb-lamp-hint">{lampLit ? "আলো বন্ধ করতে দড়িটি টানুন" : "দড়িটি টেনে আলো জ্বালান"}</p>
             </div>
             <div className="bb-lamp-produce" aria-hidden="true"><span>🥬</span><span>🍅</span><span>🧅</span><span>🥕</span><span>🫑</span></div>
           </section>
