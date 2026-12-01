@@ -60,6 +60,19 @@ function getProductUnit(product = {}) {
   return String(product.unit || "").trim() || "টি";
 }
 
+const WEIGHTED_PRODUCE_NAMES = new Set(["আদা", "আলু", "কাঁচামরিচ"]);
+function getWeightConfig(product = {}) {
+  const name = String(product.name || "").trim();
+  if (!WEIGHTED_PRODUCE_NAMES.has(name)) return null;
+  return name === "আদা" ? { min: 0.1, step: 0.1 } : { min: 0.5, step: 0.5 };
+}
+function formatProductQuantity(product = {}, quantity = 1) {
+  const config = getWeightConfig(product);
+  const amount = Number(quantity) || 0;
+  if (config && amount < 1) return Math.round(amount * 1000) + " গ্রাম";
+  return (Number.isInteger(amount) ? amount : amount.toFixed(1)) + " " + getProductUnit(product);
+}
+
 const DEFAULT_FAMILY_PREFERENCES = {
   familyMembers: 4,
   monthlyBudget: 5000,
@@ -467,6 +480,7 @@ function Customer() {
   const [products, setProducts] = useState([]);
   const [productCardSelectionIds, setProductCardSelectionIds] = useState({});
   const [riceQuantities, setRiceQuantities] = useState({});
+  const [weightQuantities, setWeightQuantities] = useState({});
   const [selectedCategory, setSelectedCategory] = useState("সব");
   const [search, setSearch] = useState("");
   const [showSearchBar, setShowSearchBar] = useState(false);
@@ -2655,24 +2669,21 @@ const pageNumbers = Array.from(
 );
 function updateQuantity(productId, change) {
   setCart(prevCart =>
-    prevCart
-      .map(item => {
-        if (item.id !== productId) return item;
-
-        const currentQuantity = Number(item.quantity) || 1;
-        const stock = Number(item.stock) || 0;
-
-        if (change > 0 && currentQuantity >= stock) {
-          alert("দুঃখিত! এই পণ্যের পর্যাপ্ত স্টক নেই।");
-          return item;
-        }
-
-        return {
-          ...item,
-          quantity: currentQuantity + change
-        };
-      })
-      .filter(item => item.quantity > 0)
+    prevCart.map(item => {
+      if (item.id !== productId) return item;
+      const currentQuantity = Number(item.quantity) || 1;
+      const stock = Number(item.stock) || 0;
+      const weightConfig = getWeightConfig(item);
+      const step = weightConfig ? weightConfig.step : 1;
+      const minimum = weightConfig ? weightConfig.min : 1;
+      const nextQuantity = Math.round((currentQuantity + change * step) * 1000) / 1000;
+      if (change > 0 && nextQuantity > stock + 0.000001) {
+        alert("দুঃখিত! এই পণ্যের পর্যাপ্ত স্টক নেই।");
+        return item;
+      }
+      if (change < 0 && nextQuantity < minimum) return item;
+      return { ...item, quantity: nextQuantity };
+    })
   );
 }
 
@@ -3654,7 +3665,7 @@ const productPickerPageNumbers = Array.from(
               fontSize: 13,
               margin: "7px 0"
             }}>
-              ৳{item.price} × {item.quantity || 1} {getProductUnit(item)}
+              ৳{item.price} × {formatProductQuantity(item, item.quantity || 1)}
             </p>
 
             <strong style={{
@@ -3896,7 +3907,9 @@ boxSizing: "border-box"
                   const existing = cart.find(item => item.id === product.id);
                   const currentQuantity = existing?.quantity || 0;
 
-                  const addQuantity = productName === "চাল" ? (Number(riceQuantities[product.id]) || 25) : 1;
+                  const addQuantity = productName === "চাল"
+                    ? (Number(riceQuantities[product.id]) || 25)
+                    : (getWeightConfig(product) ? (Number(weightQuantities[productName]) || getWeightConfig(product).min) : 1);
                   if (currentQuantity + addQuantity > currentStock) {
                     alert("দুঃখিত! এই পরিমাণ স্টকে নেই।");
                     return;
@@ -3978,18 +3991,21 @@ boxSizing: "border-box"
               </label>
             ) : (
               <>
-                {brandOptions.length > 0 && (
+                {(brandOptions.length > 0 || WEIGHTED_PRODUCE_NAMES.has(productName)) && (
                   <label className="bb-store-brand-selector">
                     <span>পছন্দের ব্র্যান্ড নির্বাচন করুন</span>
-                    <BrandDropdown
+                    <select
                       value={product.brand || ""}
-                      ariaLabel={productName + " পছন্দের ব্র্যান্ড নির্বাচন"}
-                      options={brandOptions.map((brandName) => ({ value: brandName, label: brandName }))}
-                      onChange={(brandName) => {
-                        const nextBrandProduct = variants.find((item) => item.brand === brandName);
+                      aria-label={productName + " পছন্দের ব্র্যান্ড নির্বাচন"}
+                      disabled={brandOptions.length === 0}
+                      onChange={(event) => {
+                        const nextBrandProduct = variants.find((item) => item.brand === event.target.value);
                         if (nextBrandProduct) setProductCardSelectionIds((current) => ({ ...current, [productName]: nextBrandProduct.id }));
                       }}
-                    />
+                    >
+                      <option value="">{brandOptions.length ? "ব্র্যান্ড নির্বাচন করুন" : "ব্র্যান্ড পরে যোগ করা হবে"}</option>
+                      {brandOptions.map((brandName) => <option key={brandName} value={brandName}>{brandName}</option>)}
+                    </select>
                   </label>
                 )}
                 {(brandVariants.length > 1 || productName === "খাবার সোডা") && (
@@ -4033,6 +4049,25 @@ boxSizing: "border-box"
                 <small>মোট দাম: ৳{(Number(product.price) * (Number(riceQuantities[product.id]) || 25)).toLocaleString("en-IN")}</small>
               </div>
             )}
+            {getWeightConfig(product) && (() => {
+              const config = getWeightConfig(product);
+              const quantity = Number(weightQuantities[productName]) || config.min;
+              const maxStock = Number(product.stock) || 0;
+              const canIncrease = quantity + config.step <= maxStock + 0.000001;
+              return (
+                <div className="bb-store-brand-selector bb-weight-selector">
+                  <span>কতটুকু {product.name} নিবেন?</span>
+                  <div className="bb-weight-quantity-row">
+                    <button type="button" aria-label={product.name + " কমান"} disabled={quantity <= config.min} onClick={() => setWeightQuantities((current) => ({ ...current, [productName]: Math.max(config.min, Math.round((quantity - config.step) * 1000) / 1000) }))}>−</button>
+                    <strong>{formatProductQuantity(product, quantity)}</strong>
+                    <button type="button" aria-label={product.name + " বাড়ান"} disabled={!canIncrease} onClick={() => setWeightQuantities((current) => ({ ...current, [productName]: Math.min(maxStock, Math.round((quantity + config.step) * 1000) / 1000) }))}>+</button>
+                  </div>
+                  <small>আনুমানিক দাম: ৳{(Number(product.price || 0) * quantity).toLocaleString("en-IN", { maximumFractionDigits: 2 })} · প্রতি কেজি</small>
+                  {maxStock < config.min && <small className="bb-weight-stock-note">এই পণ্যের পর্যাপ্ত স্টক নেই</small>}
+                </div>
+              );
+            })()}
+
           </div>
         </div>
         );
