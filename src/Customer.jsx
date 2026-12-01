@@ -1638,15 +1638,13 @@ function handleMenuClick(menuId) {
   // Home / Categories / Cart live on the same page: scroll to the right place
   const scrollTargets = {
     home: null,
-    categories: "products-section",
+    categories: "bb-category-section",
     cart: "cart-section"
   };
   if (menuId in scrollTargets) {
-    setTimeout(() => {
-      const el = scrollTargets[menuId]
-        ? document.getElementById(scrollTargets[menuId]) ||
-          document.getElementById("products-section")
-        : null;
+    window.setTimeout(() => {
+      const targetId = scrollTargets[menuId];
+      const el = targetId ? document.getElementById(targetId) : null;
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
@@ -3520,7 +3518,7 @@ const productPickerPageNumbers = Array.from(
         </div>
       </section>
 
-      <section className="bb-category-section" aria-labelledby="bb-category-title">
+      <section id="bb-category-section" className="bb-category-section" aria-labelledby="bb-category-title">
         <div className="bb-category-heading">
           <div>
             <span className="bb-category-eyebrow">SHOP BY CATEGORY</span>
