@@ -5,22 +5,27 @@ const money = (value) => Number(value || 0).toLocaleString("bn-BD", { maximumFra
 
 const MARKET_GROUPS = [
   { id: "food", title: "খাদ্যপণ্য", icon: "🥬", categories: [
-    { label: "চাল", match: /চাল|rice/i, quantity: [15, 25, 35], unit: "kg" },
-    { label: "ডাল", match: /ডাল|lentil/i, quantity: [2, 3, 4], unit: "kg" },
-    { label: "তেল", match: /তেল|oil/i, quantity: [3, 4, 5], unit: "L" },
-    { label: "আলু", match: /আলু|potato/i, quantity: [4, 6, 8], unit: "kg" },
-    { label: "পেঁয়াজ", match: /পেঁয়াজ|পেঁয়াজ|onion/i, quantity: [3, 4, 5], unit: "kg" },
-    { label: "ডিম", match: /ডিম|egg/i, quantity: [24, 36, 48], unit: "pcs" },
-    { label: "লবণ", match: /লবণ|salt/i, quantity: [1, 1, 2], unit: "kg" },
-    { label: "মসলা", match: /মসলা|হলুদ|মরিচ|জিরা|spice/i, quantity: [1, 2, 3], unit: "pack" },
+    { label: "চাল", match: /চাল|rice/i, quantity: [12, 20, 28], priority: 10 },
+    { label: "ডাল", match: /ডাল|lentil/i, quantity: [2, 3, 4], priority: 8 },
+    { label: "তেল", match: /তেল|oil/i, quantity: [2, 3, 4], priority: 9 },
+    { label: "আটা", match: /আটা|ময়দা|ময়দা|flour/i, quantity: [3, 5, 7], priority: 7 },
+    { label: "আলু", match: /আলু|potato/i, quantity: [3, 5, 7], priority: 7 },
+    { label: "পেঁয়াজ", match: /পেঁয়াজ|পেঁয়াজ|onion/i, quantity: [2, 3, 4], priority: 7 },
+    { label: "সবজি", match: /সবজি|শাক|vegetable/i, quantity: [5, 8, 12], priority: 8 },
+    { label: "ডিম", match: /ডিম|egg/i, quantity: [18, 30, 42], priority: 8 },
+    { label: "মাছ", match: /মাছ|fish/i, quantity: [1, 2, 3], priority: 6 },
+    { label: "মুরগি", match: /মুরগি|চিকেন|chicken/i, quantity: [1, 2, 3], priority: 6 },
+    { label: "দুধ", match: /দুধ|milk/i, quantity: [2, 4, 6], priority: 5 },
+    { label: "লবণ", match: /লবণ|salt/i, quantity: [1, 1, 2], priority: 4 },
+    { label: "মসলা", match: /মসলা|হলুদ|মরিচ|জিরা|spice/i, quantity: [1, 2, 3], priority: 5 },
   ]},
   { id: "care", title: "ব্যক্তিগত পরিচর্যা ও ঘর পরিষ্কার", icon: "🧴", categories: [
-    { label: "সাবান", match: /সাবান|soap/i, quantity: [4, 6, 8], unit: "pcs" },
-    { label: "শ্যাম্পু", match: /শ্যাম্পু|shampoo/i, quantity: [1, 2, 3], unit: "pcs" },
-    { label: "টুথপেস্ট", match: /টুথপেস্ট|toothpaste/i, quantity: [1, 2, 3], unit: "pcs" },
-    { label: "ডিটারজেন্ট", match: /ডিটারজেন্ট|ওয়াশিং পাউডার|washing powder|detergent/i, quantity: [1, 2, 3], unit: "kg" },
-    { label: "ডিশওয়াশ", match: /ডিশওয়াশ|বাসন মাজার|dishwash/i, quantity: [1, 1, 2], unit: "pcs" },
-    { label: "টিস্যু", match: /টিস্যু|tissue/i, quantity: [2, 3, 4], unit: "pack" },
+    { label: "সাবান", match: /সাবান|soap/i, quantity: [3, 5, 7], priority: 4 },
+    { label: "শ্যাম্পু", match: /শ্যাম্পু|shampoo/i, quantity: [1, 2, 3], priority: 3 },
+    { label: "টুথপেস্ট", match: /টুথপেস্ট|toothpaste/i, quantity: [1, 2, 3], priority: 3 },
+    { label: "ডিটারজেন্ট", match: /ডিটারজেন্ট|ওয়াশিং পাউডার|washing powder|detergent/i, quantity: [1, 2, 3], priority: 4 },
+    { label: "ডিশওয়াশ", match: /ডিশওয়াশ|বাসন মাজার|dishwash/i, quantity: [1, 1, 2], priority: 2 },
+    { label: "টিস্যু", match: /টিস্যু|tissue/i, quantity: [1, 2, 3], priority: 2 },
   ]},
 ];
 
@@ -47,38 +52,85 @@ export default function SmartFamilyMarket({ products = [], onCheckout }) {
       setMessage("আগে একটি সঠিক মাসিক বাজেট লিখুন।");
       return;
     }
-    const index = members === 2 ? 0 : members === 4 ? 1 : 2;
+
+    const memberIndex = members === 2 ? 0 : members === 4 ? 1 : 2;
     const candidates = [];
     MARKET_GROUPS.forEach((group) => group.categories.forEach((category) => {
-      const matches = availableProducts.filter((product) => category.match.test([product.name, product.brand, product.variant].filter(Boolean).join(" ")));
+      const matches = availableProducts.filter((product) =>
+        category.match.test([product.name, product.brand, product.variant].filter(Boolean).join(" "))
+      );
       if (!matches.length) return;
-      const product = matches.sort((a, b) => Number(a.price) - Number(b.price))[0];
-      const quantity = Math.min(Number(product.stock), category.quantity[index]);
-      if (quantity > 0) candidates.push({ product, quantity, group: group.id, category: category.label });
+      const product = [...matches].sort((a, b) => Number(a.price) - Number(b.price))[0];
+      const baseQuantity = Math.min(Number(product.stock), category.quantity[memberIndex]);
+      if (baseQuantity > 0) candidates.push({
+        product,
+        quantity: baseQuantity,
+        baseQuantity,
+        maxQuantity: Math.min(Number(product.stock), Math.ceil(baseQuantity * 3)),
+        priority: category.priority,
+        group: group.id,
+        category: category.label,
+      });
     }));
+
     if (!candidates.length) {
       setItems([]);
-      setMessage("আপনার বর্তমান পণ্যের তালিকায় স্মার্ট বাজারের প্রয়োজনীয় পণ্যের নাম মেলেনি। অ্যাডমিন প্যানেলে পণ্যের নাম ও স্টক যাচাই করুন, অথবা নিজে পণ্য যোগ করুন।");
+      setMessage("আপনার বর্তমান পণ্যের তালিকায় প্রয়োজনীয় পণ্যের নাম মেলেনি। অ্যাডমিন প্যানেলে পণ্যের নাম, দাম ও স্টক যাচাই করুন, অথবা নিজে পণ্য যোগ করুন।");
       return;
     }
-    const minimumTotal = candidates.reduce((sum, item) => sum + Number(item.product.price) * Math.min(1, item.quantity), 0);
-    if (minimumTotal > budget) {
-      setItems(candidates.map((item) => ({ ...item, quantity: 1 })));
-      setMessage("প্রয়োজনীয় সব পণ্যের ন্যূনতম পরিমাণও বাজেটের বেশি। তালিকাটি দেখুন, কিছু পণ্য বাদ দিন বা বাজেট বাড়ান।");
-      return;
+
+    let estimate = candidates.reduce((sum, item) => sum + Number(item.product.price) * item.quantity, 0);
+    if (estimate > budget) {
+      const minimum = candidates.reduce((sum, item) => sum + Number(item.product.price), 0);
+      if (minimum > budget) {
+        setItems(candidates.map((item) => ({ ...item, quantity: 1 })));
+        setMessage("বর্তমান পণ্যের দামে সব ধরনের পণ্যের ন্যূনতম ১ এককও বাজেটের বেশি। তালিকাটি দেখে প্রয়োজনমতো পণ্য কমান বা বাজেট বাড়ান।");
+        return;
+      }
+      candidates.forEach((item) => { item.quantity = 1; });
+      estimate = candidates.reduce((sum, item) => sum + Number(item.product.price), 0);
     }
-    const next = candidates.map((item) => ({ ...item }));
-    let estimate = next.reduce((sum, item) => sum + Number(item.product.price) * item.quantity, 0);
-    while (estimate > budget) {
-      const reducible = next
-        .filter((item) => item.quantity > 1)
-        .sort((a, b) => (Number(b.product.price) * b.quantity) - (Number(a.product.price) * a.quantity))[0];
-      if (!reducible) break;
-      reducible.quantity -= 1;
-      estimate -= Number(reducible.product.price);
+
+    // Budget-sensitive expansion: increase useful household quantities, never exceed stock or 3x the family baseline.
+    const expansionFactor = Math.min(3, Math.max(1, Math.sqrt(budget / Math.max(estimate, 1)) * 1.65));
+    candidates.forEach((item) => {
+      item.maxQuantity = Math.min(
+        Number(item.product.stock),
+        Math.max(item.quantity, Math.ceil(item.baseQuantity * expansionFactor))
+      );
+    });
+
+    let safety = 0;
+    while (estimate < budget * 0.985 && safety < 12000) {
+      safety += 1;
+      const nextChoices = candidates
+        .filter((item) => item.quantity < item.maxQuantity)
+        .map((item) => ({
+          item,
+          cost: Number(item.product.price),
+          score: item.priority / (1 + (item.quantity - item.baseQuantity) / Math.max(item.baseQuantity, 1)),
+        }))
+        .filter((choice) => choice.cost > 0 && estimate + choice.cost <= budget)
+        .sort((a, b) => b.score - a.score || a.cost - b.cost);
+      if (!nextChoices.length) break;
+      const chosen = nextChoices[0];
+      chosen.item.quantity += 1;
+      estimate += chosen.cost;
     }
-    setItems(next);
-    setMessage(`${members} জনের পরিবারের জন্য ${next.length} ধরনের পণ্য দিয়ে প্রাথমিক মাসিক বাজার সাজানো হয়েছে। এটি একটি অনুমানভিত্তিক প্রস্তাবনা—অর্ডারের আগে পরিমাণ ও পণ্য যাচাই করুন।`);
+
+    const nextItems = candidates.map(({ maxQuantity, priority, ...item }) => item);
+    setItems(nextItems);
+    const usedPercent = Math.round((estimate / budget) * 100);
+    const unavailableCategories = MARKET_GROUPS.flatMap((group) => group.categories)
+      .filter((category) => !candidates.some((item) => item.category === category.label))
+      .map((category) => category.label);
+    const missingNote = unavailableCategories.length
+      ? ` ক্যাটালগে ${unavailableCategories.slice(0, 5).join("、")}${unavailableCategories.length > 5 ? "সহ আরও কিছু" : ""} পাওয়া যায়নি।`
+      : "";
+    const budgetNote = estimate >= budget * 0.95
+      ? ` নির্ধারিত বাজেটের ${usedPercent}% ব্যবহার হয়েছে।`
+      : ` স্টক, পণ্যের দাম ও যুক্তিসংগত পরিমাণের সীমার কারণে ${usedPercent}% ব্যবহার করা গেছে; বাকি টাকা জোর করে অপ্রয়োজনীয় পণ্যে খরচ করা হয়নি।`;
+    setMessage(`${members} জনের পরিবারের জন্য ${nextItems.length} ধরনের পণ্য দিয়ে মাসিক বাজারের খসড়া তৈরি হয়েছে.${budgetNote}${missingNote} পণ্যের দাম ও পরিমাণ অর্ডারের আগে যাচাই করুন।`);
   }
 
   function changeQuantity(productId, delta) {
