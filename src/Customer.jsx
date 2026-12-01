@@ -63,8 +63,20 @@ function getProductUnit(product = {}) {
 const WEIGHTED_PRODUCE_NAMES = new Set(["আদা", "আলু", "কাঁচামরিচ"]);
 function getWeightConfig(product = {}) {
   const name = String(product.name || "").trim();
-  if (!WEIGHTED_PRODUCE_NAMES.has(name)) return null;
-  return name === "আদা" ? { min: 0.1, step: 0.1 } : { min: 0.5, step: 0.5 };
+  const unit = String(product.unit || "").trim().toLowerCase();
+  if (unit !== "kg" && unit !== "কেজি") return null;
+  if (name === "আদা") return { min: 0.1, step: 0.1 };
+  if (name === "আলু" || name === "কাঁচামরিচ") return { min: 0.5, step: 0.5 };
+  if (name === "চাল") return { min: 1, step: 1 };
+  return { min: 0.5, step: 0.5 };
+}
+function getDefaultProductQuantity(product = {}) {
+  const config = getWeightConfig(product);
+  if (String(product.name || "").trim() === "চাল" && config) {
+    const stock = Number(product.stock) || 0;
+    return Math.min(25, Math.max(config.min, stock));
+  }
+  return config?.min || 1;
 }
 function formatProductQuantity(product = {}, quantity = 1) {
   const config = getWeightConfig(product);
@@ -479,8 +491,7 @@ function SoapBrandDropdown({ value, brandOptions, colorOptions, selectedColor, o
 function Customer() {
   const [products, setProducts] = useState([]);
   const [productCardSelectionIds, setProductCardSelectionIds] = useState({});
-  const [riceQuantities, setRiceQuantities] = useState({});
-  const [weightQuantities, setWeightQuantities] = useState({});
+  const [productQuantities, setProductQuantities] = useState({});
   const [selectedCategory, setSelectedCategory] = useState("সব");
   const [search, setSearch] = useState("");
   const [showSearchBar, setShowSearchBar] = useState(false);
@@ -2687,24 +2698,7 @@ function updateQuantity(productId, change) {
   );
 }
 
-function updateRiceCartQuantity(productId, value) {
-  setCart((current) => current.map((item) => {
-    if (item.id !== productId) return item;
-    if (value === "") return { ...item, quantity: "" };
-    const stock = Number(item.stock) || 100;
-    const quantity = Math.max(1, Math.min(stock, Math.floor(Number(value) || 1)));
-    return { ...item, quantity };
-  }));
-}
 
-function finishRiceCartQuantity(productId) {
-  setCart((current) => current.map((item) => (
-    item.id === productId && (!Number(item.quantity) || Number(item.quantity) < 1)
-      ? { ...item, quantity: 1 }
-      : item
-  )));
-}
-  
   
 const selectedShoppingProducts = shoppingList
   .map((item) => ({ item, product: products.find((product) => product.id === item.productId) }))
@@ -3729,23 +3723,9 @@ const productPickerPageNumbers = Array.from(
               −
             </button>
 
-            {item.name === "চাল" ? (
-              <input
-                type="number"
-                min="1"
-                max={Number(item.stock) || 100}
-                className="bb-cart-rice-quantity-input"
-                aria-label="কত কেজি চাল নিবেন"
-                value={item.quantity ?? 1}
-                onChange={(event) => updateRiceCartQuantity(item.id, event.target.value)}
-                onBlur={() => finishRiceCartQuantity(item.id)}
-              />
-            ) : (
-              <strong style={{ fontSize: 16, textAlign: "center" }}>
-                {getWeightConfig(item) ? formatProductQuantity(item, item.quantity || 1) : item.quantity || 1}
-                {!getWeightConfig(item) && <small style={{ display: "block", color: "#718076", fontSize: 10 }}>{getProductUnit(item)}</small>}
-              </strong>
-            )}
+            <strong style={{ fontSize: 16, textAlign: "center", minWidth: 72 }}>
+              {formatProductQuantity(item, item.quantity || 1)}
+            </strong>
 
             <button
               onClick={() => updateQuantity(item.id, 1)}
@@ -3908,9 +3888,7 @@ boxSizing: "border-box"
                   const existing = cart.find(item => item.id === product.id);
                   const currentQuantity = existing?.quantity || 0;
 
-                  const addQuantity = productName === "চাল"
-                    ? (Number(riceQuantities[product.id]) || 25)
-                    : (getWeightConfig(product) ? (Number(weightQuantities[productName]) || getWeightConfig(product).min) : 1);
+                  const addQuantity = Number(productQuantities[product.id] ?? getDefaultProductQuantity(product));
                   if (currentQuantity + addQuantity > currentStock) {
                     alert("দুঃখিত! এই পরিমাণ স্টকে নেই।");
                     return;
@@ -3930,7 +3908,7 @@ boxSizing: "border-box"
                     return [...prevCart, { ...product, quantity: addQuantity }];
                   });
 
-                  alert(product.name + (productName === "চাল" ? " · " + addQuantity + " কেজি" : "") + " কার্টে যোগ হয়েছে!");
+                  alert(product.name + " · " + formatProductQuantity(product, addQuantity) + " কার্টে যোগ হয়েছে!");
                 }}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -4022,49 +4000,25 @@ boxSizing: "border-box"
                 )}
               </>
             )}
-            {productName === "চাল" && (
-              <div className="bb-store-brand-selector">
-                <span>কত কেজি চাল নিবেন?</span>
-                <div className="bb-rice-quantity-row">
-                  <button type="button" aria-label="এক কেজি কমান" onClick={() => setRiceQuantities((current) => ({ ...current, [product.id]: Math.max(1, (Number(current[product.id]) || 25) - 1) }))}>−</button>
-                  <input
-                    className="bb-rice-quantity-input"
-                    type="number"
-                    min="1"
-                    max={Number(product.stock) || 100}
-                    step="1"
-                    value={riceQuantities[product.id] ?? 25}
-                    aria-label="চালের পরিমাণ কেজিতে"
-                    onChange={(event) => {
-                      const value = event.target.value;
-                      if (value === "") {
-                        setRiceQuantities((current) => ({ ...current, [product.id]: "" }));
-                        return;
-                      }
-                      const quantity = Math.max(1, Math.min(Number(product.stock) || 100, Math.floor(Number(value) || 1)));
-                      setRiceQuantities((current) => ({ ...current, [product.id]: quantity }));
-                    }}
-                  />
-                  <button type="button" aria-label="এক কেজি বাড়ান" onClick={() => setRiceQuantities((current) => ({ ...current, [product.id]: Math.min(Number(product.stock) || 100, (Number(current[product.id]) || 25) + 1) }))}>+</button>
-                </div>
-                <small>মোট দাম: ৳{(Number(product.price) * (Number(riceQuantities[product.id]) || 25)).toLocaleString("en-IN")}</small>
-              </div>
-            )}
-            {getWeightConfig(product) && (() => {
+            {(() => {
               const config = getWeightConfig(product);
-              const quantity = Number(weightQuantities[productName]) || config.min;
+              const minimum = config?.min || 1;
+              const step = config?.step || 1;
+              const defaultQuantity = getDefaultProductQuantity(product);
+              const quantity = Number(productQuantities[product.id] ?? defaultQuantity);
               const maxStock = Number(product.stock) || 0;
-              const canIncrease = quantity + config.step <= maxStock + 0.000001;
+              const canIncrease = quantity + step <= maxStock + 0.000001;
+              const unitLabel = getProductUnit(product);
               return (
                 <div className="bb-store-brand-selector bb-weight-selector">
-                  <span>কতটুকু {product.name} নিবেন?</span>
+                  <span>{config ? (unitLabel === "কেজি" ? "কতটুকু " + product.name + " নিবেন?" : "পরিমাণ নির্বাচন") : "কতটি " + unitLabel + " নিবেন?"}</span>
                   <div className="bb-weight-quantity-row">
-                    <button type="button" aria-label={product.name + " কমান"} disabled={quantity <= config.min} onClick={() => setWeightQuantities((current) => ({ ...current, [productName]: Math.max(config.min, Math.round((quantity - config.step) * 1000) / 1000) }))}>−</button>
+                    <button type="button" aria-label={product.name + " কমান"} disabled={quantity <= minimum} onClick={() => setProductQuantities((current) => ({ ...current, [product.id]: Math.max(minimum, Math.round((quantity - step) * 1000) / 1000) }))}>−</button>
                     <strong>{formatProductQuantity(product, quantity)}</strong>
-                    <button type="button" aria-label={product.name + " বাড়ান"} disabled={!canIncrease} onClick={() => setWeightQuantities((current) => ({ ...current, [productName]: Math.min(maxStock, Math.round((quantity + config.step) * 1000) / 1000) }))}>+</button>
+                    <button type="button" aria-label={product.name + " বাড়ান"} disabled={!canIncrease} onClick={() => setProductQuantities((current) => ({ ...current, [product.id]: Math.min(maxStock, Math.round((quantity + step) * 1000) / 1000) }))}>+</button>
                   </div>
-                  <small>আনুমানিক দাম: ৳{(Number(product.price || 0) * quantity).toLocaleString("en-IN", { maximumFractionDigits: 2 })} · প্রতি কেজি</small>
-                  {maxStock < config.min && <small className="bb-weight-stock-note">এই পণ্যের পর্যাপ্ত স্টক নেই</small>}
+                  <small>আনুমানিক দাম: ৳{(Number(product.price || 0) * quantity).toLocaleString("en-IN", { maximumFractionDigits: 2 })} · প্রতি {unitLabel}</small>
+                  {maxStock < minimum && <small className="bb-weight-stock-note">এই পণ্যের পর্যাপ্ত স্টক নেই</small>}
                 </div>
               );
             })()}
