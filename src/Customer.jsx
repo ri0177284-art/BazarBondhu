@@ -2824,34 +2824,6 @@ const productPickerPageNumbers = Array.from(
         )}
       </div>
 
-      <section className="bb-smart-family-home-card" aria-labelledby="bb-smart-family-home-title">
-        <div className="bb-smart-family-home-copy">
-          <span className="bb-smart-family-home-kicker"><span aria-hidden="true">✦</span> SMART FAMILY SHOPPING</span>
-          <h1 id="bb-smart-family-home-title">আপনার পরিবারের বাজার, <em>এখন আরও সহজ!</em></h1>
-          <p>পরিবারের সদস্য ও বাজেট ঠিক করে নিজের মাসিক বাজারের তালিকা সাজিয়ে নিন।</p>
-          <div className="bb-smart-family-home-benefits">
-            <span><b aria-hidden="true">✓</b> পরিবারের জন্য পরিকল্পনা</span>
-            <span><b aria-hidden="true">✓</b> বাজেট আপনার নিয়ন্ত্রণে</span>
-          </div>
-          <button type="button" className="bb-smart-family-home-cta" onClick={() => {
-            setShowFamilyShopping(true);
-            setEditingFamilyPreferences(false);
-            document.getElementById("bb-family-package")?.scrollIntoView({ behavior: "smooth", block: "center" });
-          }}>
-            স্মার্ট ফ্যামিলি বাজার শুরু করুন <span aria-hidden="true">→</span>
-          </button>
-        </div>
-        <div className="bb-smart-family-home-art" aria-hidden="true">
-          <div className="bb-smart-family-home-glow" />
-          <div className="bb-smart-family-home-basket">🧺</div>
-          <span className="bb-smart-family-home-float is-one">🥬</span>
-          <span className="bb-smart-family-home-float is-two">🍅</span>
-          <span className="bb-smart-family-home-float is-three">🥚</span>
-          <span className="bb-smart-family-home-float is-four">🥕</span>
-          <span className="bb-smart-family-home-art-label">পরিবারের সবার বাজার একসাথে</span>
-        </div>
-      </section>
-
       {!showFamilyShopping ? (
         <section className="bb-campaign-banner bb-campaign-slider-shell" aria-label="BazarBondhu-এর বিশেষ সুবিধা">
           <button
