@@ -3769,7 +3769,7 @@ gap: 12
               return (
                 <div className="bb-product-card-options">
                   <label className="bb-product-card-field">
-                    <span>পছন্দের ব্র্যান্ড নির্বাচন করুন</span>
+                    <span>ব্র্যান্ড</span>
                     <select
                       value={product.brand || ""}
                       onChange={(event) => {
