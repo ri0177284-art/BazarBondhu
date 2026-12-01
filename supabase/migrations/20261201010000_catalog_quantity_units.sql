@@ -11,15 +11,6 @@ DO $$
 DECLARE
   v_signature text;
   v_definition text;
-  v_old_rules text := $old$
-    IF v_product_name = 'আদা'
-       AND (v_item.quantity < 0.1 OR mod(v_item.quantity * 10, 1) <> 0) THEN
-      RAISE EXCEPTION 'আদার সর্বনিম্ন পরিমাণ ১০০ গ্রাম এবং ১০০ গ্রাম করে নিতে হবে।';
-    ELSIF v_product_name IN ('আলু', 'কাঁচামরিচ')
-       AND (v_item.quantity < 0.5 OR mod(v_item.quantity * 2, 1) <> 0) THEN
-      RAISE EXCEPTION 'আলু ও কাঁচা মরিচের সর্বনিম্ন পরিমাণ ৫০০ গ্রাম এবং ৫০০ গ্রাম করে নিতে হবে।';
-    END IF;
-  $old$;
   v_new_rules text := $new$
     IF v_product_unit IN ('kg', 'কেজি') THEN
       IF v_product_name = 'আদা'
@@ -52,10 +43,10 @@ BEGIN
       E'SELECT p.name, p.price\n      INTO v_product_name, v_unit_price',
       E'SELECT p.name, p.price, p.unit\n      INTO v_product_name, v_unit_price, v_product_unit'
     );
-    IF pg_catalog.strpos(v_definition, v_old_rules) = 0 THEN
+    IF pg_catalog.regexp_match(v_definition, '    IF v_product_name = ''আদা''.*?    END IF;', 's') IS NULL THEN
       RAISE EXCEPTION 'Expected quantity validation block not found in %', v_signature;
     END IF;
-    v_definition := pg_catalog.replace(v_definition, v_old_rules, v_new_rules);
+    v_definition := pg_catalog.regexp_replace(v_definition, '    IF v_product_name = ''আদা''.*?    END IF;', v_new_rules, 's');
     EXECUTE v_definition;
   END LOOP;
 END;
