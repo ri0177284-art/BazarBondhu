@@ -1998,3 +1998,7 @@
 @media (prefers-reduced-motion: reduce) {
   .bb-lamp-login *, .bb-lamp-login *::before, .bb-lamp-login *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+.bb-lamp-pull { touch-action: none; user-select: none; }
+.bb-lamp-art.is-pulling .bb-lamp-pull { transform: translate(-50%, 16px); }
+.bb-lamp-art.is-pulling .bb-lamp-chain { height: calc(17% + 16px); }
