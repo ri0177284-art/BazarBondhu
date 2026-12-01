@@ -2076,3 +2076,43 @@
   .bb-smart-family-home-float { width:25px; height:25px; font-size:14px; }
   .bb-smart-family-home-art-label { font-size:6px; }
 }
+
+
+/* Smart Family Market monthly planner */
+.bb-smart-family-panel {
+  margin: 16px 0 18px;
+  padding: 16px;
+  border: 1px solid #cfe7d5;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #f5fbf6 0%, #ffffff 72%);
+  box-shadow: 0 7px 20px rgba(22, 105, 54, .07);
+}
+.bb-smart-family-panel-heading { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 15px; }
+.bb-smart-family-panel-heading > span { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 12px; background: #e1f4e6; font-size: 20px; }
+.bb-smart-family-panel-heading h3 { margin: 0 0 4px; color: #174b2c; font-size: 16px; font-weight: 850; }
+.bb-smart-family-panel-heading p { margin: 0; color: #687d6d; font-size: 11px; line-height: 1.5; }
+.bb-smart-family-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
+.bb-smart-family-members { display: flex; flex-wrap: wrap; gap: 7px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.bb-smart-family-members legend { width: 100%; margin-bottom: 7px; color: #52695a; font-size: 11px; font-weight: 750; }
+.bb-smart-family-members button { min-width: 58px; min-height: 38px; padding: 0 12px; border: 1px solid #d9e6dc; border-radius: 10px; background: #fff; color: #365642; font: inherit; font-size: 12px; font-weight: 750; cursor: pointer; }
+.bb-smart-family-members button.is-selected { border-color: #16834a; background: #e8f6eb; color: #08733d; box-shadow: inset 0 0 0 1px #16834a; }
+.bb-smart-family-budget { display: flex; flex-direction: column; gap: 7px; min-width: 0; color: #52695a; font-size: 11px; font-weight: 750; }
+.bb-smart-family-budget > span:last-child { display: flex; align-items: center; min-height: 38px; padding: 0 10px; border: 1px solid #d9e6dc; border-radius: 10px; background: #fff; color: #16834a; }
+.bb-smart-family-budget b { margin-right: 6px; font-size: 14px; }
+.bb-smart-family-budget input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: #254b32; font: inherit; font-size: 14px; font-weight: 800; }
+.bb-smart-family-includes { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+.bb-smart-family-includes span { padding: 6px 9px; border: 1px solid #e0ece2; border-radius: 999px; background: #fff; color: #526b59; font-size: 10px; font-weight: 700; }
+.bb-smart-family-actions { display: grid; grid-template-columns: minmax(110px, .7fr) minmax(0, 1.3fr); gap: 8px; margin-top: 14px; }
+.bb-smart-family-actions button { min-height: 42px; padding: 8px 12px; border: 0; border-radius: 11px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.bb-smart-family-save { background: #e8f3ea; color: #28613b; }
+.bb-smart-family-generate { background: linear-gradient(100deg, #087f45, #1b9b57); color: #fff; box-shadow: 0 5px 12px rgba(8,127,69,.16); }
+.bb-smart-family-actions button:disabled { opacity: .6; cursor: wait; }
+.bb-smart-family-note { margin: 10px 0 0; color: #7a8c7e; font-size: 10px; line-height: 1.55; }
+@media (max-width: 520px) {
+  .bb-smart-family-panel { padding: 13px; border-radius: 14px; }
+  .bb-smart-family-controls { grid-template-columns: 1fr; gap: 13px; }
+  .bb-smart-family-actions { grid-template-columns: 1fr; }
+  .bb-smart-family-actions button { min-height: 40px; }
+}
+
+.bb-shopping-group-title { grid-column: 1 / -1; margin: 8px 0 1px; padding: 0 2px 5px; border-bottom: 1px solid #e5eee7; color: #2c6740; font-size: 12px; font-weight: 850; }
