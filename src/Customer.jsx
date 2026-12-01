@@ -3695,7 +3695,7 @@ gap: 12
           <button
             type="button"
             className="bb-product-image-trigger"
-            onClick={() => openProductOptions(productName, product.id)}
+            onClick={() => setShowProductOptions(true)}
             aria-label={product.name + " এর ব্র্যান্ড, সাইজ ও পরিমাণ নির্বাচন করুন"}
           >
             <span className="bb-product-image-frame">
@@ -3724,7 +3724,7 @@ gap: 12
                 disabled={Number(product.stock) < (getWeightConfig(product)?.min || 1)}
                 aria-label={`কার্টে যোগ করুন: ${product.name}`}
                 title="কার্টে যোগ করুন"
-                onClick={() => openProductOptions(productName, product.id)}
+                onClick={() => addProductCardToCart(product, Number(productQuantities[product.id] ?? getDefaultProductQuantity(product)))}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M3 3h2l2.2 11.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6" />
