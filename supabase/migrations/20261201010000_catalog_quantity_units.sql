@@ -44,7 +44,7 @@ BEGIN
   ]
   LOOP
     v_definition := pg_catalog.pg_get_functiondef(v_signature::regprocedure);
-    IF pg_catalog.strpos('v_product_unit text;' IN v_definition) = 0 THEN
+    IF pg_catalog.strpos(v_definition, 'v_product_unit text;') = 0 THEN
       v_definition := pg_catalog.replace(v_definition, '  v_product_name text;', E'  v_product_name text;\n  v_product_unit text;');
     END IF;
     v_definition := pg_catalog.replace(
@@ -52,7 +52,7 @@ BEGIN
       E'SELECT p.name, p.price\n      INTO v_product_name, v_unit_price',
       E'SELECT p.name, p.price, p.unit\n      INTO v_product_name, v_unit_price, v_product_unit'
     );
-    IF pg_catalog.strpos(v_old_rules IN v_definition) = 0 THEN
+    IF pg_catalog.strpos(v_definition, v_old_rules) = 0 THEN
       RAISE EXCEPTION 'Expected quantity validation block not found in %', v_signature;
     END IF;
     v_definition := pg_catalog.replace(v_definition, v_old_rules, v_new_rules);
