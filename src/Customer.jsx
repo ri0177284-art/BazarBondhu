@@ -3756,6 +3756,7 @@ gap: 12
             {showProductOptions && (() => {
               const brandOptions = Array.from(new Set(variants.map((item) => String(item.brand || "").trim()).filter(Boolean)));
               const brandVariants = variants.filter((item) => (item.brand || "") === (product.brand || ""));
+              const sizeOptions = brandVariants.length ? brandVariants : [product];
               const quantity = Number(productQuantities[product.id] ?? getDefaultProductQuantity(product));
               const weight = getWeightConfig(product);
               const step = weight?.step || 1;
@@ -3768,20 +3769,33 @@ gap: 12
               return (
                 <div className="bb-product-card-options">
                   <label className="bb-product-card-field">
-                    <span>ব্র্যান্ড</span>
-                    <select value={product.brand || ""} onChange={(event) => updateCardProduct(variants.find((item) => (item.brand || "") === event.target.value) || variants[0])}>
-                      <option value="">{brandOptions.length ? "ব্র্যান্ড বাছুন" : "ব্র্যান্ড নেই"}</option>
+                    <span>পছন্দের ব্র্যান্ড নির্বাচন করুন</span>
+                    <select
+                      value={product.brand || ""}
+                      onChange={(event) => {
+                        const nextBrandProduct = variants.find((item) => (item.brand || "") === event.target.value);
+                        if (nextBrandProduct) updateCardProduct(nextBrandProduct);
+                      }}
+                    >
+                      <option value="" disabled>{brandOptions.length ? "ব্র্যান্ড বাছুন" : "ব্র্যান্ড পরে যোগ হবে"}</option>
                       {brandOptions.map((brand) => <option key={brand} value={brand}>{brand}</option>)}
                     </select>
                   </label>
                   <label className="bb-product-card-field">
-                    <span>সাইজ</span>
-                    <select value={product.id} onChange={(event) => updateCardProduct(brandVariants.find((item) => item.id === event.target.value) || variants.find((item) => item.id === event.target.value))}>
-                      {brandVariants.map((item) => <option key={item.id} value={item.id}>{[item.color_variant, item.variant, item.unit].filter(Boolean).join(" · ") || "সাধারণ"}</option>)}
+                    <span>সাইজ / ভ্যারিয়েন্ট নির্বাচন</span>
+                    <select
+                      value={product.id}
+                      onChange={(event) => updateCardProduct(sizeOptions.find((item) => item.id === event.target.value))}
+                    >
+                      {sizeOptions.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {[item.color_variant, item.variant, item.unit].filter(Boolean).join(" · ") || "সাধারণ"}
+                        </option>
+                      ))}
                     </select>
                   </label>
                   <div className="bb-product-card-field">
-                    <span>পরিমাণ</span>
+                    <span>পরিমাণ নির্বাচন</span>
                     <div className="bb-product-card-quantity">
                       <button type="button" aria-label="পরিমাণ কমান" disabled={quantity <= minimum} onClick={() => setProductQuantities((items) => ({ ...items, [product.id]: Math.max(minimum, Math.round((quantity - step) * 1000) / 1000) }))}>−</button>
                       <strong>{formatProductQuantity(product, quantity)}</strong>
