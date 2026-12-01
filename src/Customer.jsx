@@ -1063,7 +1063,7 @@ const [showMonthlyInsight, setShowMonthlyInsight] = useState(false);
     const monthlyBudget = Number(preferences.monthlyBudget) || 0;
     const budget = monthlyBudget;
     const members = Math.max(1, Number(preferences.familyMembers) || 1);
-    const days = Math.max(7, Number(smartBudgetDays) || 7);
+    const days = 30;
     if (budget <= 0) {
       setShoppingListMessage("আগে আপনার বাজারের বাজেট নির্ধারণ করে পছন্দ সেভ করুন।");
       return;
@@ -1601,6 +1601,7 @@ function handleMenuClick(menuId) {
     setShowFamilyShopping(shouldOpen);
     setEditingFamilyPreferences(false);
     if (shouldOpen) {
+      setFamilyPreferencesDraft((current) => ({ ...current, packageId: "family-monthly" }));
       setSmartBudgetDays(30);
       window.setTimeout(() => {
         document.getElementById("bb-family-package")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -3289,7 +3290,7 @@ const productPickerPageNumbers = Array.from(
               </button>
               <button type="button" className="bb-smart-family-generate"
                 onClick={() => {
-                  const preferences = normalizeFamilyPreferences(familyPreferencesDraft);
+                  const preferences = normalizeFamilyPreferences({ ...familyPreferencesDraft, packageId: "family-monthly" });
                   setFamilyPreferences(preferences);
                   setFamilyPreferencesDraft(preferences);
                   setSmartBudgetDays(30);
