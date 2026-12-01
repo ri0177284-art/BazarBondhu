@@ -2078,3 +2078,75 @@
 @media(prefers-reduced-motion:reduce) {
   .bb-profile-page *, .bb-profile-page *::before, .bb-profile-page *::after { transition-duration:.01ms !important; animation-duration:.01ms !important; }
 }
+
+
+/* Profile glass-card concept — translucent glass over the login lamp atmosphere */
+.bb-profile-page {
+  background: #050605;
+  padding-top: clamp(26px, 5vw, 58px);
+}
+.bb-profile-page::before {
+  background:
+    radial-gradient(ellipse at 50% 22%, rgba(91,205,49,.14), transparent 38%),
+    radial-gradient(ellipse at 18% 72%, rgba(205,145,53,.14), transparent 42%),
+    radial-gradient(ellipse at 84% 76%, rgba(40,105,34,.13), transparent 42%),
+    linear-gradient(115deg,#0b0b09,#030403 62%,#090a08);
+}
+.bb-profile-shell { width:min(100%,590px); }
+.bb-profile-heading { margin-bottom:26px; }
+.bb-profile-heading h1 { letter-spacing:-.8px; text-shadow:0 0 24px rgba(255,255,255,.09); }
+.bb-profile-card {
+  border:1px solid rgba(219,190,133,.34);
+  border-radius:30px;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.105),rgba(255,255,255,.025) 46%,rgba(86,150,62,.055)),
+    rgba(13,17,13,.54);
+  -webkit-backdrop-filter:blur(24px) saturate(145%);
+  backdrop-filter:blur(24px) saturate(145%);
+  box-shadow:
+    0 24px 80px rgba(0,0,0,.56),
+    0 0 0 1px rgba(255,255,255,.035),
+    inset 0 1px 0 rgba(255,255,255,.16),
+    inset 0 -1px 0 rgba(220,166,78,.12);
+}
+.bb-profile-card::before {
+  position:absolute; inset:0; z-index:0; border-radius:inherit; padding:1px;
+  content:""; pointer-events:none;
+  background:linear-gradient(145deg,rgba(111,220,69,.55),rgba(255,255,255,.08) 36%,rgba(220,166,78,.5) 78%,rgba(255,255,255,.12));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude;
+}
+.bb-profile-card > * { position:relative; z-index:1; }
+.bb-profile-card-glow {
+  top:-145px; right:-95px; width:300px; height:300px;
+  background:radial-gradient(circle,rgba(105,213,55,.16),rgba(220,166,78,.07) 36%,transparent 72%);
+}
+.bb-profile-avatar {
+  border-radius:50%;
+  border:1px solid rgba(122,222,83,.68);
+  background:linear-gradient(145deg,rgba(98,213,46,.22),rgba(255,255,255,.035));
+  box-shadow:0 0 0 6px rgba(98,213,46,.045),0 0 32px rgba(98,213,46,.16),inset 0 1px 0 rgba(255,255,255,.2);
+}
+.bb-profile-detail-icon {
+  border-radius:14px;
+  background:rgba(255,255,255,.045);
+  border-color:rgba(220,190,130,.24);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+.bb-profile-address textarea {
+  background:rgba(0,0,0,.24);
+  border-color:rgba(220,190,130,.34);
+  box-shadow:inset 0 1px 10px rgba(0,0,0,.16);
+}
+.bb-profile-save { box-shadow:0 8px 28px rgba(64,180,33,.28),inset 0 1px 0 rgba(255,255,255,.2); }
+.bb-profile-back,.bb-profile-logout {
+  background:rgba(255,255,255,.035);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+}
+@media(max-width:480px) {
+  .bb-profile-card { border-radius:25px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .bb-profile-card { -webkit-backdrop-filter:none; backdrop-filter:none; }
+}
