@@ -1548,6 +1548,7 @@ const menuItems = [
   { id: "cart", label: "Cart", icon: "🛒" },
   { id: "orders", label: "My Orders", icon: "📋" },
   { id: "family-assistant", label: "Family Shared Shopping", icon: "👨‍👩‍👧‍👦" },
+  { id: "smart-family-market", label: "স্মার্ট ফ্যামিলি বাজার", icon: "🧺" },
   { id: "rewards", label: "Rewards", icon: "🎁" },
   { id: "profile", label: "Profile", icon: "👤" }
 ];
@@ -1583,10 +1584,18 @@ function handleMenuClick(menuId) {
     setShowCheckout(false);
   }
 
-  if (menuId === "categories" || menuId === "family-assistant") {
+  if (menuId === "categories" || menuId === "family-assistant" || menuId === "smart-family-market") {
     setShowMyOrders(false);
     setShowProfile(false);
     setShowCheckout(false);
+  }
+
+  if (menuId === "smart-family-market") {
+    setShowFamilyShopping(true);
+    setEditingFamilyPreferences(false);
+    window.setTimeout(() => {
+      document.getElementById("bb-family-package")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 180);
   }
 
   // Home / Categories / Cart live on the same page: scroll to the right place
@@ -1664,6 +1673,8 @@ const activeNow = showRewards
   ? "cart"
   : activeMenu === "family-assistant"
   ? "family-assistant"
+  : activeMenu === "smart-family-market"
+  ? "smart-family-market"
   : activeMenu === "categories" || activeMenu === "cart"
   ? activeMenu
   : "home";
@@ -1720,7 +1731,7 @@ const withSidebar = (content) => (
           <section className="bb-lamp-scene" aria-label="ল্যাম্পের আলো জ্বালান">
             <div className="bb-lamp-brand">
               <span className="bb-lamp-brand-mark" aria-hidden="true">🛒</span>
-              <span><strong>Bazar<span>Bondhu</span></strong><small>আপনার প্রতিদিনের বাজারের বিশ্বস্ত সঙ্গী</small></span>
+              <span><strong>Bazar<span>Bondhu</span></strong></span>
             </div>
             <div className="bb-lamp-art">
               <svg className="bb-lamp-svg" viewBox="0 0 440 520" role="img" aria-label="সোনালি ধাতব টেবিল ল্যাম্প">
@@ -2789,7 +2800,6 @@ const productPickerPageNumbers = Array.from(
 
   return withSidebar(
     <div className="bb-storefront-content">
-
       <div ref={searchBarRef} className={"bb-store-search" + (!showSearchBar ? " bb-store-search-hidden-mobile" : "")}>
         <span className="bb-store-search-icon" aria-hidden="true">🔍</span>
         <input ref={searchInputRef}
@@ -2805,7 +2815,6 @@ const productPickerPageNumbers = Array.from(
           </button>
         )}
       </div>
-
 
       {!showFamilyShopping ? (
         <section className="bb-campaign-banner bb-campaign-slider-shell" aria-label="BazarBondhu-এর বিশেষ সুবিধা">

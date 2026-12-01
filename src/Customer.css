@@ -1987,3 +1987,92 @@
 .bb-lamp-pull { touch-action: none !important; user-select: none; -webkit-user-select: none; cursor: grab; }
 .bb-lamp-pull.is-pulling { transform: translate(-50%, 22px) scale(.96) !important; cursor: grabbing; }
 .bb-lamp-art:has(.bb-lamp-pull.is-pulling) .bb-lamp-chain { height: calc(17% + 22px); }
+
+
+/* BazarBondhu premium home header and Smart Family Market entry card */
+.bb-home-brand-header {
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  margin:0 0 14px; padding:17px 20px; border:1px solid #20392b; border-radius:18px;
+  color:#fff; background:linear-gradient(112deg,#07150f 0%,#10291d 58%,#17452c 100%);
+  box-shadow:0 9px 24px rgba(5,28,15,.16);
+}
+.bb-home-brand-lockup { display:flex; align-items:center; gap:11px; min-width:0; }
+.bb-home-brand-mark { display:grid; place-items:center; width:42px; height:42px; flex:none; border:1px solid #ffffff25; border-radius:13px; background:#ffffff12; font-size:23px; }
+.bb-home-brand-lockup strong { display:block; color:#fff; font-size:19px; font-weight:900; letter-spacing:-.4px; line-height:1.15; }
+.bb-home-brand-lockup strong span { color:#9be2ad; }
+.bb-home-brand-lockup small { display:block; margin-top:4px; color:#c3d9ca; font-size:10px; }
+.bb-home-brand-note { display:flex; align-items:center; gap:7px; color:#c8dfcf; font-size:10px; font-weight:700; white-space:nowrap; }
+.bb-home-brand-note i { width:7px; height:7px; border-radius:50%; background:#8fe0a3; box-shadow:0 0 0 4px #8fe0a326; }
+.bb-storefront-content .bb-store-search {
+  width:100%; min-height:48px; margin:0 0 16px; padding:5px 12px; gap:10px;
+  border:1px solid #dce9df; border-radius:14px; background:#fff; box-shadow:0 5px 18px rgba(20,75,39,.07);
+}
+.bb-storefront-content .bb-store-search-icon { width:30px; height:30px; font-size:18px; }
+.bb-storefront-content .bb-store-search input { padding:4px 0; font-size:14px; line-height:1.4; }
+.bb-storefront-content .bb-store-search-clear { width:30px; height:30px; font-size:20px; }
+.bb-smart-family-home-card {
+  position:relative; display:grid; grid-template-columns:minmax(0,1.35fr) minmax(190px,.75fr);
+  align-items:center; gap:16px; min-height:260px; margin:0 0 19px; padding:clamp(21px,3.6vw,34px);
+  overflow:hidden; isolation:isolate; border:1px solid #294a35; border-radius:23px;
+  color:#fff; background:radial-gradient(circle at 82% 45%,#285b3d 0%,transparent 34%),linear-gradient(118deg,#07140e 0%,#10291c 58%,#173e29 100%);
+  box-shadow:0 14px 30px rgba(8,43,22,.18);
+}
+.bb-smart-family-home-copy { position:relative; z-index:2; max-width:620px; }
+.bb-smart-family-home-kicker { display:inline-flex; align-items:center; gap:7px; margin-bottom:13px; padding:6px 10px; border:1px solid #a4dfb04a; border-radius:999px; color:#b6edc2; background:#ffffff0b; font-size:9px; font-weight:900; letter-spacing:1px; }
+.bb-smart-family-home-copy h1 { max-width:580px; margin:0; color:#fff; font-size:clamp(24px,3.7vw,39px); font-weight:900; line-height:1.23; letter-spacing:-.7px; }
+.bb-smart-family-home-copy h1 em { color:#a7e8b5; font-style:normal; }
+.bb-smart-family-home-copy p { max-width:520px; margin:11px 0 0; color:#d0e1d5; font-size:13px; line-height:1.75; }
+.bb-smart-family-home-benefits { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:13px; }
+.bb-smart-family-home-benefits span { display:inline-flex; align-items:center; gap:6px; color:#d5e9da; font-size:10px; font-weight:700; }
+.bb-smart-family-home-benefits b { display:grid; place-items:center; width:16px; height:16px; border-radius:50%; color:#0c2a17; background:#a9e9b7; font-size:10px; }
+.bb-smart-family-home-cta { display:inline-flex; align-items:center; justify-content:center; gap:13px; min-height:44px; margin-top:18px; padding:0 17px; border:0; border-radius:12px; color:#0b2817; background:linear-gradient(135deg,#c8f2a0,#91df9e); font:inherit; font-size:12px; font-weight:900; cursor:pointer; box-shadow:0 7px 17px #0003; transition:transform .18s ease,box-shadow .18s ease; }
+.bb-smart-family-home-cta:hover { transform:translateY(-2px); box-shadow:0 10px 20px #0004; }
+.bb-smart-family-home-cta span { font-size:18px; }
+.bb-smart-family-home-art { position:relative; display:grid; place-items:center; min-height:205px; isolation:isolate; }
+.bb-smart-family-home-glow { position:absolute; width:205px; height:205px; border:1px solid #d8ffe51c; border-radius:50%; background:radial-gradient(circle,#b8f0c21c 0%,#b8f0c208 54%,transparent 70%); }
+.bb-smart-family-home-basket { position:relative; z-index:1; display:grid; place-items:center; width:132px; height:132px; border:1px solid #ffffff38; border-radius:38px; background:linear-gradient(145deg,#ffffff26,#ffffff0a); font-size:77px; filter:drop-shadow(0 15px 14px #0005); transform:rotate(-6deg); }
+.bb-smart-family-home-float { position:absolute; z-index:2; display:grid; place-items:center; width:43px; height:43px; border:1px solid #ffffff42; border-radius:14px; background:#ffffffed; font-size:23px; box-shadow:0 8px 18px #0003; }
+.bb-smart-family-home-float.is-one { top:22px; left:13%; transform:rotate(-12deg); }
+.bb-smart-family-home-float.is-two { top:32px; right:13%; transform:rotate(11deg); }
+.bb-smart-family-home-float.is-three { bottom:42px; left:12%; transform:rotate(9deg); }
+.bb-smart-family-home-float.is-four { right:12%; bottom:37px; transform:rotate(-9deg); }
+.bb-smart-family-home-art-label { position:absolute; z-index:2; bottom:0; padding:6px 11px; border:1px solid #ffffff26; border-radius:999px; color:#d5efdc; background:#07170fd9; font-size:9px; font-weight:800; white-space:nowrap; }
+@media (max-width:800px) {
+  .bb-storefront-content .bb-store-search { width:100%; margin:0 0 13px; }
+}
+@media (max-width:620px) {
+  .bb-home-brand-header { margin:0 0 11px; padding:13px 14px; border-radius:15px; }
+  .bb-home-brand-mark { width:36px; height:36px; border-radius:11px; font-size:20px; }
+  .bb-home-brand-lockup strong { font-size:17px; }
+  .bb-home-brand-lockup small { font-size:9px; }
+  .bb-home-brand-note { font-size:0; gap:0; }
+  .bb-home-brand-note i { width:8px; height:8px; }
+  .bb-storefront-content .bb-store-search { min-height:45px; width:100%; margin:0 0 12px; padding:4px 10px; gap:8px; }
+  .bb-storefront-content .bb-store-search-icon { width:28px; height:28px; font-size:17px; }
+  .bb-storefront-content .bb-store-search input { font-size:13px; line-height:1.4; }
+  .bb-smart-family-home-card { grid-template-columns:minmax(0,1fr) 112px; gap:4px; min-height:225px; margin-bottom:15px; padding:19px 15px; border-radius:19px; }
+  .bb-smart-family-home-kicker { margin-bottom:10px; padding:5px 8px; font-size:8px; letter-spacing:.7px; }
+  .bb-smart-family-home-copy h1 { font-size:clamp(20px,5.4vw,27px); letter-spacing:-.45px; }
+  .bb-smart-family-home-copy p { margin-top:8px; font-size:11px; line-height:1.55; }
+  .bb-smart-family-home-benefits { display:grid; gap:6px; margin-top:10px; }
+  .bb-smart-family-home-benefits span { font-size:9px; }
+  .bb-smart-family-home-benefits b { width:14px; height:14px; font-size:9px; }
+  .bb-smart-family-home-cta { min-height:40px; margin-top:13px; padding:0 11px; gap:7px; border-radius:10px; font-size:10px; }
+  .bb-smart-family-home-art { min-height:155px; margin-left:-10px; }
+  .bb-smart-family-home-glow { width:125px; height:125px; }
+  .bb-smart-family-home-basket { width:82px; height:82px; border-radius:25px; font-size:48px; }
+  .bb-smart-family-home-float { width:29px; height:29px; border-radius:10px; font-size:16px; }
+  .bb-smart-family-home-float.is-one { top:22px; left:1%; }
+  .bb-smart-family-home-float.is-two { top:22px; right:0; }
+  .bb-smart-family-home-float.is-three { bottom:34px; left:0; }
+  .bb-smart-family-home-float.is-four { right:0; bottom:32px; }
+  .bb-smart-family-home-art-label { bottom:5px; max-width:100%; padding:5px 7px; font-size:7px; }
+}
+@media (max-width:380px) {
+  .bb-smart-family-home-card { grid-template-columns:minmax(0,1fr) 86px; padding:16px 12px; }
+  .bb-smart-family-home-art { min-height:140px; margin-left:-13px; }
+  .bb-smart-family-home-glow { width:100px; height:100px; }
+  .bb-smart-family-home-basket { width:68px; height:68px; font-size:40px; }
+  .bb-smart-family-home-float { width:25px; height:25px; font-size:14px; }
+  .bb-smart-family-home-art-label { font-size:6px; }
+}
