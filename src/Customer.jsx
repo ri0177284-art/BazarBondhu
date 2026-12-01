@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { supabase } from "./supabase";
 import Sidebar from "./Sidebar";
 import "./Customer.css";
@@ -3325,7 +3325,7 @@ const productPickerPageNumbers = Array.from(
           {selectedShoppingProducts.length > 0 ? (
             <div className="bb-shopping-items">
               {selectedShoppingProducts.map(({ product, item }, index) => (
-                <React.Fragment key={product.id}>
+                <Fragment key={product.id}>
                   {(index === 0 || isFamilyCareProduct(product) !== isFamilyCareProduct(selectedShoppingProducts[index - 1].product)) && (
                     <h4 className="bb-shopping-group-title">
                       {isFamilyCareProduct(product) ? "🧴 ব্যক্তিগত পরিচর্যা ও ঘর পরিষ্কার" : "🥬 খাদ্যপণ্য"}
@@ -3345,7 +3345,7 @@ const productPickerPageNumbers = Array.from(
                   <strong className="bb-shopping-subtotal">৳{(Number(product.price || 0) * Number(item.quantity)).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</strong>
                   <button type="button" className="bb-remove-shopping-item" aria-label={`${product.name} তালিকা থেকে সরান`} onClick={() => setShoppingList((items) => items.filter((entry) => entry.productId !== product.id))}>×</button>
                 </article>
-                </React.Fragment>
+                </Fragment>
               ))}
             </div>
           ) : customShoppingItems.length === 0 ? (
