@@ -4,6 +4,7 @@ import "./App.css";
 
 const Customer = lazy(() => import("./Customer"));
 const DashboardChart = lazy(() => import("./DashboardChart"));
+const SmartShoppingPreview = lazy(() => import("./SmartShoppingPreview"));
 
 
 const navigation = [
@@ -425,6 +426,8 @@ function App() {
     .reduce((total, order) => total + (Number(order.total) || 0), 0);
   const totalSales = deliveredOrders.reduce((total, order) => total + (Number(order.total) || 0), 0);
   const lowStockProducts = products.filter((product) => Number(product.stock) > 0 && Number(product.stock) <= 5);
+
+  if (currentPath === "/smart-preview") return <Suspense fallback={<div className="bb-customer-loading-screen">Preview প্রস্তুত হচ্ছে…</div>}><SmartShoppingPreview /></Suspense>;
 
   if (isCustomerRoute) return <Suspense fallback={<div className="bb-customer-loading-screen" role="status" aria-live="polite"><div className="bb-customer-loading-card"><span className="bb-customer-loading-mark" aria-hidden="true">🛒</span><span className="bb-spinner" /><div><strong>BazarBondhu</strong><p>আপনার বাজারের তথ্য প্রস্তুত হচ্ছে…</p></div></div></div>}><Customer /></Suspense>;
 
