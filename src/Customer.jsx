@@ -2800,14 +2800,6 @@ const productPickerPageNumbers = Array.from(
 
   return withSidebar(
     <div className="bb-storefront-content">
-      <header className="bb-home-brand-header">
-        <div className="bb-home-brand-lockup">
-          <span className="bb-home-brand-mark" aria-hidden="true">🛒</span>
-          <span><strong>Bazar<span>Bondhu</span></strong><small>আপনার প্রতিদিনের বাজারের বিশ্বস্ত সঙ্গী</small></span>
-        </div>
-        <span className="bb-home-brand-note"><i aria-hidden="true" /> আপনার বিশ্বস্ত বাজার সঙ্গী</span>
-      </header>
-
       <div ref={searchBarRef} className={"bb-store-search" + (!showSearchBar ? " bb-store-search-hidden-mobile" : "")}>
         <span className="bb-store-search-icon" aria-hidden="true">🔍</span>
         <input ref={searchInputRef}
