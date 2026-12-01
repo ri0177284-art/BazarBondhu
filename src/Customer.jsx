@@ -492,6 +492,7 @@ function Customer() {
   const [products, setProducts] = useState([]);
   const [productCardSelectionIds, setProductCardSelectionIds] = useState({});
   const [productQuantities, setProductQuantities] = useState({});
+  const [activeProductModalName, setActiveProductModalName] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("সব");
   const [search, setSearch] = useState("");
   const [showSearchBar, setShowSearchBar] = useState(false);
@@ -2674,10 +2675,56 @@ const paginatedProducts = productCardGroups.slice(
   (currentPage - 1) * PRODUCTS_PER_PAGE,
   currentPage * PRODUCTS_PER_PAGE
 );
+const activeProductVariants = activeProductModalName
+  ? products.filter((item) => item.is_active !== false && String(item.name || "").trim() === activeProductModalName)
+  : [];
+const activeProductSelectedId = productCardSelectionIds[activeProductModalName];
+const activeProduct = activeProductVariants.find((item) => item.id === activeProductSelectedId) || activeProductVariants[0] || null;
+const activeProductBrandOptions = Array.from(new Set(activeProductVariants.map((item) => String(item.brand || "").trim()).filter(Boolean)));
+const activeBrandVariants = activeProduct
+  ? activeProductVariants.filter((item) => (item.brand || "") === (activeProduct.brand || ""))
+  : [];
+const activeProductQuantity = activeProduct
+  ? Number(productQuantities[activeProduct.id] ?? getDefaultProductQuantity(activeProduct))
+  : 1;
 const pageNumbers = Array.from(
   { length: Math.min(5, totalProductPages) },
   (_, index) => Math.max(1, Math.min(totalProductPages - 4, currentPage - 2)) + index
 );
+function openProductOptions(productName, selectedId = null) {
+  const variants = products.filter((item) => item.is_active !== false && String(item.name || "").trim() === productName);
+  const current = variants.find((item) => item.id === (selectedId || productCardSelectionIds[productName])) || variants[0];
+  if (!current) return;
+  setProductCardSelectionIds((items) => ({ ...items, [productName]: current.id }));
+  setProductQuantities((items) => ({ ...items, [current.id]: items[current.id] ?? getDefaultProductQuantity(current) }));
+  setActiveProductModalName(productName);
+}
+
+function changeModalProduct(nextProduct) {
+  if (!nextProduct) return;
+  setProductCardSelectionIds((items) => ({ ...items, [activeProductModalName]: nextProduct.id }));
+  setProductQuantities((items) => ({ ...items, [nextProduct.id]: items[nextProduct.id] ?? getDefaultProductQuantity(nextProduct) }));
+}
+
+function addModalProductToCart() {
+  if (!activeProduct) return;
+  const currentStock = Number(activeProduct.stock) || 0;
+  const addQuantity = Number(productQuantities[activeProduct.id] ?? getDefaultProductQuantity(activeProduct));
+  const existing = cart.find((item) => item.id === activeProduct.id);
+  if (currentStock < (getWeightConfig(activeProduct)?.min || 1) || (Number(existing?.quantity) || 0) + addQuantity > currentStock + 0.000001) {
+    alert("দুঃখিত! এই পরিমাণ স্টকে নেই।");
+    return;
+  }
+  setCart((items) => {
+    const found = items.find((item) => item.id === activeProduct.id);
+    if (found) return items.map((item) => item.id === activeProduct.id ? { ...item, quantity: (Number(item.quantity) || 0) + addQuantity } : item);
+    return [...items, { ...activeProduct, quantity: addQuantity }];
+  });
+  const addedName = activeProduct.name + (activeProduct.brand ? " · " + activeProduct.brand : "") + (activeProduct.variant ? " · " + activeProduct.variant : "");
+  setActiveProductModalName("");
+  alert(addedName + " · " + formatProductQuantity(activeProduct, addQuantity) + " কার্টে যোগ হয়েছে!");
+}
+
 function updateQuantity(productId, change) {
   setCart(prevCart =>
     prevCart.map(item => {
@@ -3835,36 +3882,20 @@ gap: 12
             minWidth: 0
           }}
         >
-          <div style={{
-            width: "100%",
-            aspectRatio: "4 / 3",
-            background: "#edf5ef",
-            overflow: "hidden"
-          }}>
-            {product.image_url ? (
-              <img
-                src={product.image_url}
-                alt={product.name}
-                style={{
-                  width: "100%",
-height: "100%",
-objectFit: "contain",
-padding: 6,
-boxSizing: "border-box"
-                }}
-              />
-            ) : (
-              <div style={{
-                height: "100%",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 45
-              }}>
-                🛒
-              </div>
-            )}
-          </div>
+          <button
+            type="button"
+            className="bb-product-image-trigger"
+            onClick={() => openProductOptions(productName, product.id)}
+            aria-label={product.name + " এর ব্র্যান্ড, সাইজ ও পরিমাণ নির্বাচন করুন"}
+          >
+            <span className="bb-product-image-frame">
+              {product.image_url ? (
+                <img src={product.image_url} alt={product.name} />
+              ) : (
+                <span className="bb-product-image-placeholder" aria-hidden="true">🛒</span>
+              )}
+            </span>
+          </button>
 
           <div style={{
             padding: 10,
@@ -3874,7 +3905,7 @@ boxSizing: "border-box"
           }}>
             <div className="bb-product-name-row">
               <div className="bb-product-title-group">
-                <h3 className="bb-product-name">{product.name}</h3>
+                <button type="button" className="bb-product-name-trigger" onClick={() => openProductOptions(productName, product.id)}>{product.name}</button>
                 {(product.brand || product.color_variant || product.variant) && <small className="bb-store-product-variant">{[product.brand, product.color_variant, product.variant].filter(Boolean).join(" · ")}</small>}
               </div>
               <button
@@ -3883,33 +3914,7 @@ boxSizing: "border-box"
                 disabled={Number(product.stock) < (getWeightConfig(product)?.min || 1)}
                 aria-label={`কার্টে যোগ করুন: ${product.name}`}
                 title="কার্টে যোগ করুন"
-                onClick={() => {
-                  const currentStock = Number(product.stock) || 0;
-                  const existing = cart.find(item => item.id === product.id);
-                  const currentQuantity = existing?.quantity || 0;
-
-                  const addQuantity = Number(productQuantities[product.id] ?? getDefaultProductQuantity(product));
-                  if (currentQuantity + addQuantity > currentStock) {
-                    alert("দুঃখিত! এই পরিমাণ স্টকে নেই।");
-                    return;
-                  }
-
-                  setCart(prevCart => {
-                    const existingItem = prevCart.find(item => item.id === product.id);
-
-                    if (existingItem) {
-                      return prevCart.map(item =>
-                        item.id === product.id
-                          ? { ...item, quantity: (item.quantity || 1) + addQuantity }
-                          : item
-                      );
-                    }
-
-                    return [...prevCart, { ...product, quantity: addQuantity }];
-                  });
-
-                  alert(product.name + " · " + formatProductQuantity(product, addQuantity) + " কার্টে যোগ হয়েছে!");
-                }}
+                onClick={() => openProductOptions(productName, product.id)}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M3 3h2l2.2 11.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6" />
@@ -3938,96 +3943,81 @@ boxSizing: "border-box"
             </h2>
             <small style={{ color: "#718076", marginBottom: 9 }}>প্রতি {getProductUnit(product)}</small>
 
-            {productName === "গোসলের সাবান" ? (
-              <label className="bb-store-brand-selector">
-                <span>পছন্দের ব্র্যান্ড নির্বাচন করুন</span>
-                <SoapBrandDropdown
-                  value={product.brand || ""}
-                  brandOptions={brandOptions}
-                  colorOptions={brandColorOptions}
-                  selectedColor={product.color_variant || ""}
-                  ariaLabel={productName + " ব্র্যান্ড ও কালার নির্বাচন"}
-                  onBrandChange={(brandName) => {
-                    const nextBrandProduct = variants.find((item) => item.brand === brandName);
-                    if (nextBrandProduct) setProductCardSelectionIds((current) => ({ ...current, [productName]: nextBrandProduct.id }));
-                  }}
-                  onColorChange={(colorName) => {
-                    const nextColorProduct = brandVariants.find((item) => item.color_variant === colorName);
-                    if (nextColorProduct) setProductCardSelectionIds((current) => ({ ...current, [productName]: nextColorProduct.id }));
-                  }}
-                />
-                {brandColorVariants.length > 1 && (
-                  <div className="bb-store-brand-selector" style={{ marginTop: 9 }}>
-                    <span>সাইজ নির্বাচন করুন</span>
-                    <BrandDropdown
-                      value={product.id}
-                      ariaLabel={productName + " সাইজ নির্বাচন"}
-                      options={brandColorVariants.map((item) => ({ value: item.id, label: item.variant || item.unit || "সাধারণ" }))}
-                      onChange={(variantId) => setProductCardSelectionIds((current) => ({ ...current, [productName]: variantId }))}
-                    />
-                  </div>
-                )}
-              </label>
-            ) : (
-              <>
-                {(brandOptions.length > 0 || WEIGHTED_PRODUCE_NAMES.has(productName)) && (
-                  <label className="bb-store-brand-selector">
-                    <span>পছন্দের ব্র্যান্ড নির্বাচন করুন</span>
-                    <select
-                      value={product.brand || ""}
-                      aria-label={productName + " পছন্দের ব্র্যান্ড নির্বাচন"}
-                      disabled={brandOptions.length === 0}
-                      onChange={(event) => {
-                        const nextBrandProduct = variants.find((item) => item.brand === event.target.value);
-                        if (nextBrandProduct) setProductCardSelectionIds((current) => ({ ...current, [productName]: nextBrandProduct.id }));
-                      }}
-                    >
-                      <option value="">{brandOptions.length ? "ব্র্যান্ড নির্বাচন করুন" : "ব্র্যান্ড পরে যোগ করা হবে"}</option>
-                      {brandOptions.map((brandName) => <option key={brandName} value={brandName}>{brandName}</option>)}
-                    </select>
-                  </label>
-                )}
-                {(brandVariants.length > 1 || productName === "খাবার সোডা") && (
-                  <label className="bb-store-brand-selector">
-                    <span>সাইজ / ভ্যারিয়েন্ট নির্বাচন</span>
-                    <BrandDropdown
-                      value={product.id}
-                      ariaLabel={productName + " সাইজ নির্বাচন"}
-                      options={brandVariants.map((item) => ({ value: item.id, label: item.variant || item.unit || "সাধারণ" }))}
-                      onChange={(variantId) => setProductCardSelectionIds((current) => ({ ...current, [productName]: variantId }))}
-                    />
-                  </label>
-                )}
-              </>
-            )}
-            {(() => {
-              const config = getWeightConfig(product);
-              const minimum = config?.min || 1;
-              const step = config?.step || 1;
-              const defaultQuantity = getDefaultProductQuantity(product);
-              const quantity = Number(productQuantities[product.id] ?? defaultQuantity);
-              const maxStock = Number(product.stock) || 0;
-              const canIncrease = quantity + step <= maxStock + 0.000001;
-              const unitLabel = getProductUnit(product);
-              return (
-                <div className="bb-store-brand-selector bb-weight-selector">
-                  <span>{config ? (unitLabel === "কেজি" ? "কতটুকু " + product.name + " নিবেন?" : "পরিমাণ নির্বাচন") : "কতটি " + unitLabel + " নিবেন?"}</span>
-                  <div className="bb-weight-quantity-row">
-                    <button type="button" aria-label={product.name + " কমান"} disabled={quantity <= minimum} onClick={() => setProductQuantities((current) => ({ ...current, [product.id]: Math.max(minimum, Math.round((quantity - step) * 1000) / 1000) }))}>−</button>
-                    <strong>{formatProductQuantity(product, quantity)}</strong>
-                    <button type="button" aria-label={product.name + " বাড়ান"} disabled={!canIncrease} onClick={() => setProductQuantities((current) => ({ ...current, [product.id]: Math.min(maxStock, Math.round((quantity + step) * 1000) / 1000) }))}>+</button>
-                  </div>
-                  <small>আনুমানিক দাম: ৳{(Number(product.price || 0) * quantity).toLocaleString("en-IN", { maximumFractionDigits: 2 })} · প্রতি {unitLabel}</small>
-                  {maxStock < minimum && <small className="bb-weight-stock-note">এই পণ্যের পর্যাপ্ত স্টক নেই</small>}
-                </div>
-              );
-            })()}
+            <button
+              type="button"
+              className="bb-product-options-trigger"
+              onClick={() => openProductOptions(productName, product.id)}
+            >
+              <span>ব্র্যান্ড · সাইজ · পরিমাণ</span>
+              <strong>নির্বাচন করুন ↗</strong>
+            </button>
 
           </div>
         </div>
         );
       })}
     </div>
+    {activeProduct && (
+      <div className="bb-product-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setActiveProductModalName(""); }}>
+        <section className="bb-product-modal" role="dialog" aria-modal="true" aria-labelledby="bb-product-modal-title">
+          <header className="bb-product-modal-header">
+            <div>
+              <span className="bb-product-modal-eyebrow">PRODUCT OPTIONS</span>
+              <h2 id="bb-product-modal-title">{activeProduct.name}</h2>
+              <p>আপনার পছন্দ অনুযায়ী পণ্যটি নির্বাচন করুন</p>
+            </div>
+            <button type="button" className="bb-product-modal-close" onClick={() => setActiveProductModalName("")} aria-label="বন্ধ করুন">×</button>
+          </header>
+          <div className="bb-product-modal-summary">
+            {activeProduct.image_url ? <img src={activeProduct.image_url} alt="" /> : <span aria-hidden="true">🛒</span>}
+            <div><strong>৳{Number(activeProduct.price || 0).toLocaleString("bn-BD", { maximumFractionDigits: 2 })}</strong><small>প্রতি {getProductUnit(activeProduct)} · স্টক {Number(activeProduct.stock || 0).toLocaleString("bn-BD")}</small></div>
+          </div>
+          <div className="bb-product-modal-fields">
+            <label className="bb-product-modal-field">
+              <span>১. পছন্দের ব্র্যান্ড নির্বাচন করুন</span>
+              <select
+                value={activeProduct.brand || ""}
+                onChange={(event) => {
+                  const next = activeProductVariants.find((item) => (item.brand || "") === event.target.value) || activeProductVariants[0];
+                  changeModalProduct(next);
+                }}
+              >
+                <option value="">{activeProductBrandOptions.length ? "ব্র্যান্ড নির্বাচন করুন" : "ব্র্যান্ড Admin থেকে যোগ করুন"}</option>
+                {activeProductBrandOptions.map((brandName) => <option key={brandName} value={brandName}>{brandName}</option>)}
+              </select>
+            </label>
+            <label className="bb-product-modal-field">
+              <span>২. সাইজ / ভ্যারিয়েন্ট নির্বাচন করুন</span>
+              <select value={activeProduct.id} onChange={(event) => changeModalProduct(activeBrandVariants.find((item) => item.id === event.target.value) || activeProductVariants.find((item) => item.id === event.target.value))}>
+                {activeBrandVariants.map((item) => <option key={item.id} value={item.id}>{item.variant || item.unit || "সাধারণ"}</option>)}
+              </select>
+            </label>
+            <div className="bb-product-modal-field">
+              <span>৩. পরিমাণ নির্বাচন করুন</span>
+              <div className="bb-product-modal-quantity">
+                <button type="button" aria-label="পরিমাণ কমান" disabled={activeProductQuantity <= (getWeightConfig(activeProduct)?.min || 1)} onClick={() => {
+                  const config = getWeightConfig(activeProduct); const step = config?.step || 1; const minimum = config?.min || 1;
+                  setProductQuantities((items) => ({ ...items, [activeProduct.id]: Math.max(minimum, Math.round((activeProductQuantity - step) * 1000) / 1000) }));
+                }}>−</button>
+                <strong>{formatProductQuantity(activeProduct, activeProductQuantity)}</strong>
+                <button type="button" aria-label="পরিমাণ বাড়ান" disabled={activeProductQuantity + (getWeightConfig(activeProduct)?.step || 1) > Number(activeProduct.stock || 0) + 0.000001} onClick={() => {
+                  const step = getWeightConfig(activeProduct)?.step || 1;
+                  setProductQuantities((items) => ({ ...items, [activeProduct.id]: Math.min(Number(activeProduct.stock || 0), Math.round((activeProductQuantity + step) * 1000) / 1000) }));
+                }}>+</button>
+              </div>
+              <small className="bb-product-modal-unit-hint">{getWeightConfig(activeProduct) ? "ওজন অনুযায়ী কেজি/গ্রাম" : "বোতল, প্যাকেট বা পিস অনুযায়ী সংখ্যা"}</small>
+            </div>
+          </div>
+          <div className="bb-product-modal-total">
+            <span>মোট মূল্য</span>
+            <strong>৳{(Number(activeProduct.price || 0) * activeProductQuantity).toLocaleString("bn-BD", { maximumFractionDigits: 2 })}</strong>
+          </div>
+          <button type="button" className="bb-product-modal-add" disabled={Number(activeProduct.stock || 0) < (getWeightConfig(activeProduct)?.min || 1)} onClick={addModalProductToCart}>
+            <span aria-hidden="true">🛒</span> কার্টে যোগ করুন
+          </button>
+        </section>
+      </div>
+    )}
       {totalProductPages > 1 && (
         <nav className="bb-product-pagination" aria-label="পণ্যের পৃষ্ঠা নির্বাচন">
           <button
