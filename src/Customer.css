@@ -2220,3 +2220,70 @@
 @media(prefers-reduced-motion:reduce) {
   .bb-storefront-content.bb-my-market-page * { scroll-behavior:auto !important; transition:none !important; }
 }
+
+
+/* True full-viewport My Market takeover: cover the entire app chrome. */
+.bb-storefront-content.bb-my-market-page {
+  position:fixed !important;
+  inset:0 !important;
+  z-index:2147483000 !important;
+  width:100vw !important;
+  max-width:none !important;
+  height:100vh !important;
+  height:100dvh !important;
+  min-height:100vh !important;
+  min-height:100dvh !important;
+  margin:0 !important;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  border-radius:0 !important;
+  background:linear-gradient(180deg,#f3f8f2 0%,#fff 280px) !important;
+}
+.bb-storefront-content.bb-my-market-page .bb-family-card-featured {
+  width:min(100%,1080px) !important;
+  min-height:calc(100dvh - 36px);
+  margin:0 auto !important;
+  border-radius:20px !important;
+}
+.bb-storefront-content.bb-my-market-page .bb-my-market-button {
+  min-width:112px;
+  min-height:42px;
+  order:6;
+  border:1px solid #dce9dc !important;
+  color:#1b6339 !important;
+  background:#f2faf2 !important;
+  font-size:12px;
+  font-weight:850;
+}
+.bb-storefront-content.bb-my-market-page .bb-family-card-heading {
+  position:sticky;
+  top:0;
+  z-index:5;
+  padding:8px 0 15px;
+  background:#fff;
+}
+@media(max-width:620px) {
+  .bb-storefront-content.bb-my-market-page {
+    padding: max(8px, env(safe-area-inset-top)) 8px max(12px, env(safe-area-inset-bottom)) !important;
+  }
+  .bb-storefront-content.bb-my-market-page .bb-family-card-featured {
+    width:100% !important;
+    min-height:calc(100dvh - 20px);
+    margin:0 !important;
+    padding:12px 10px 22px !important;
+    border-radius:15px !important;
+  }
+  .bb-storefront-content.bb-my-market-page .bb-family-card-heading {
+    position:sticky;
+    top:0;
+    margin:-2px 0 0;
+    padding:7px 0 12px;
+  }
+  .bb-storefront-content.bb-my-market-page .bb-my-market-button {
+    width:100%;
+    min-height:42px;
+  }
+}
