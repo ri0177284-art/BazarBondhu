@@ -239,19 +239,44 @@ function RoseWelcome({ tapCount, bloomComplete, onTouch, onBloomComplete }) {
           <path d="M210 408 Q138 403 77 421 M144 397 Q153 420 178 433" fill="none" stroke="#a8e9bd" strokeOpacity=".5" strokeWidth="2" />
           <path d="M210 453 C277 382 333 393 352 446 C300 485 250 480 210 453Z" fill="#1d5148" stroke="#7ed4a4" strokeOpacity=".5" strokeWidth="2" />
           <path d="M215 453 Q283 435 345 446 M282 427 Q269 451 246 466" fill="none" stroke="#a8e9bd" strokeOpacity=".45" strokeWidth="2" />
-          <g className="bb-lotus-outer">
+          <g className={`bb-lotus-outer ${tapCount >= 1 ? "is-shedding" : ""}`}>
             {outerAngles.map((angle) => <ellipse key={angle} cx="210" cy="205" rx="34" ry="112" transform={`rotate(${angle} 210 250)`} fill="url(#bbLotusPetalBack)" stroke="#d9d5ff" strokeOpacity=".72" strokeWidth="2" />)}
           </g>
-          <g className="bb-lotus-middle">
+          <g className={`bb-lotus-middle ${tapCount >= 2 ? "is-shedding" : ""}`}>
             {middleAngles.map((angle) => <ellipse key={angle} cx="210" cy="218" rx="29" ry="91" transform={`rotate(${angle} 210 250)`} fill="url(#bbLotusPetal)" stroke="#f0dfff" strokeOpacity=".82" strokeWidth="2" />)}
           </g>
-          <g className="bb-lotus-inner">
+          <g className={`bb-lotus-inner ${tapCount >= 3 ? "is-shedding" : ""}`}>
             {[-54, -27, 0, 27, 54].map((angle) => <ellipse key={angle} cx="210" cy="222" rx="23" ry="68" transform={`rotate(${angle} 210 250)`} fill="url(#bbLotusPetal)" stroke="#fff0ff" strokeOpacity=".9" strokeWidth="2" />)}
           </g>
           <g className="bb-lotus-center">
             <circle cx="210" cy="255" r="39" fill="url(#bbLotusHeart)" />
             {Array.from({length:18},(_,i)=><circle key={i} cx={210+Math.cos(i*Math.PI/9)*27} cy={255+Math.sin(i*Math.PI/9)*27} r="2.5" fill="#fff5c8" />)}
             <circle cx="210" cy="255" r="11" fill="#fff2bc" />
+          </g>
+          <g className="bb-rose-falling-petals" aria-hidden="true">
+            {Array.from({ length: tapCount }, (_, burst) => {
+              const petals = [
+                { x: 133, y: 196, angle: -34, drift: -76, spin: -115 },
+                { x: 166, y: 145, angle: -18, drift: -42, spin: 95 },
+                { x: 210, y: 130, angle: 0, drift: 18, spin: 150 },
+                { x: 254, y: 150, angle: 22, drift: 62, spin: -130 },
+                { x: 286, y: 199, angle: 38, drift: 88, spin: 115 },
+              ];
+              return petals.map((petal, index) => (
+                <g
+                  key={`burst-${burst}-petal-${index}`}
+                  className="bb-rose-falling-petal"
+                  transform={`translate(${petal.x} ${petal.y})`}
+                  style={{
+                    "--petal-delay": `${index * 65}ms`,
+                    "--petal-drift": `${petal.drift + (burst - 1) * 12}px`,
+                    "--petal-spin": `${petal.spin}deg`,
+                  }}
+                >
+                  <ellipse cx="0" cy="0" rx="10" ry="24" transform={`rotate(${petal.angle})`} fill={index % 2 ? "url(#bbLotusPetal)" : "url(#bbLotusPetalBack)"} stroke="#f2e4ff" strokeOpacity=".8" strokeWidth="1.5" />
+                </g>
+              ));
+            })}
           </g>
           <g fill="#c9f8ff" opacity=".9">
             <circle cx="89" cy="180" r="3" /><circle cx="333" cy="146" r="2.5" /><circle cx="300" cy="310" r="2" /><circle cx="119" cy="300" r="2.5" /><circle cx="270" cy="96" r="2" />
@@ -528,7 +553,7 @@ const [showMonthlyInsight, setShowMonthlyInsight] = useState(false);
         setShowRegister(false);
         setRoseNeedsEmailVerification(false);
       }
-    }, 650);
+    }, 1850);
     return () => window.clearTimeout(timer);
   }, [showRoseWelcome, rosePetalCount, roseNeedsEmailVerification]);
 
