@@ -1079,10 +1079,10 @@ const [showMonthlyInsight, setShowMonthlyInsight] = useState(false);
       { pattern: /^লবণ$/i, weeklyPerPerson: 0.04, group: "food" },
       { pattern: /^ডিম$/i, weeklyPerPerson: 2, group: "food" },
       { pattern: /^মৌসুমি সবজি$/i, weeklyPerPerson: 0.35, group: "food" },
-      { pattern: /সাবান|শ্যাম্পু|টুথপেস্ট|টুথব্রাশ/i, monthlyPerHousehold: 2, group: "care" },
-      { pattern: /ডিটারজেন্ট|ওয়াশিং পাউডার|কাপড় কাচার পাউডার/i, monthlyPerHousehold: 1, group: "care" },
-      { pattern: /ডিশওয়াশ|বাসন মাজার|থালা.?বাসন/i, monthlyPerHousehold: 1, group: "care" },
-      { pattern: /টিস্যু|টয়লেট ক্লিনার|ফ্লোর ক্লিনার|হারপিক/i, monthlyPerHousehold: 1, group: "care" },
+      { pattern: /সাবান|শ্যাম্পু|টুথপেস্ট|টুথব্রাশ|soap|shampoo|toothpaste|toothbrush/i, monthlyPerHousehold: 2, group: "care" },
+      { pattern: /ডিটারজেন্ট|ওয়াশিং পাউডার|কাপড় কাচার পাউডার|detergent|washing powder/i, monthlyPerHousehold: 1, group: "care" },
+      { pattern: /ডিশওয়াশ|বাসন মাজার|থালা.?বাসন|dishwash/i, monthlyPerHousehold: 1, group: "care" },
+      { pattern: /টিস্যু|টয়লেট ক্লিনার|ফ্লোর ক্লিনার|হারপিক|tissue|toilet cleaner|floor cleaner/i, monthlyPerHousehold: 1, group: "care" },
     ];
 
     const existing = new Map(shoppingList.map((item) => [item.productId, Math.max(0, Number(item.quantity) || 0)]));
@@ -2724,9 +2724,14 @@ function finishRiceCartQuantity(productId) {
 }
   
   
+function isFamilyCareProduct(product) {
+  return /(সাবান|শ্যাম্পু|টুথপেস্ট|টুথব্রাশ|ডিটারজেন্ট|ওয়াশিং পাউডার|কাপড় কাচার পাউডার|ডিশওয়াশ|বাসন মাজার|টিস্যু|টয়লেট ক্লিনার|ফ্লোর ক্লিনার|হারপিক|soap|shampoo|toothpaste|toothbrush|detergent|washing powder|dishwash|tissue|toilet cleaner|floor cleaner)/i
+    .test([product?.name, product?.brand, product?.variant].filter(Boolean).join(" "));
+}
 const selectedShoppingProducts = shoppingList
   .map((item) => ({ item, product: products.find((product) => product.id === item.productId) }))
-  .filter(({ product }) => Boolean(product));
+  .filter(({ product }) => Boolean(product))
+  .sort((a, b) => Number(isFamilyCareProduct(a.product)) - Number(isFamilyCareProduct(b.product)));
 const shoppingListTotal = selectedShoppingProducts.reduce(
   (sum, { product, item }) => sum + Number(product.price || 0) * Number(item.quantity || 0),
   0,
@@ -3319,8 +3324,14 @@ const productPickerPageNumbers = Array.from(
 
           {selectedShoppingProducts.length > 0 ? (
             <div className="bb-shopping-items">
-              {selectedShoppingProducts.map(({ product, item }) => (
-                <article className="bb-shopping-item" key={product.id}>
+              {selectedShoppingProducts.map(({ product, item }, index) => (
+                <React.Fragment key={product.id}>
+                  {(index === 0 || isFamilyCareProduct(product) !== isFamilyCareProduct(selectedShoppingProducts[index - 1].product)) && (
+                    <h4 className="bb-shopping-group-title">
+                      {isFamilyCareProduct(product) ? "🧴 ব্যক্তিগত পরিচর্যা ও ঘর পরিষ্কার" : "🥬 খাদ্যপণ্য"}
+                    </h4>
+                  )}
+                <article className="bb-shopping-item">
                   <div className="bb-shopping-item-name">
                     <strong>{product.name}</strong>
                     {(product.brand || product.variant) && <small className="bb-shopping-item-variant">{[product.brand, product.variant].filter(Boolean).join(" · ")}</small>}
@@ -3334,6 +3345,7 @@ const productPickerPageNumbers = Array.from(
                   <strong className="bb-shopping-subtotal">৳{(Number(product.price || 0) * Number(item.quantity)).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</strong>
                   <button type="button" className="bb-remove-shopping-item" aria-label={`${product.name} তালিকা থেকে সরান`} onClick={() => setShoppingList((items) => items.filter((entry) => entry.productId !== product.id))}>×</button>
                 </article>
+                </React.Fragment>
               ))}
             </div>
           ) : customShoppingItems.length === 0 ? (
