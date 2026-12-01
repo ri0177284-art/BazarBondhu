@@ -2539,97 +2539,91 @@ const withSidebar = (content) => (
 }
 if (showProfile) {
   return withSidebar(
-    <div style={{
-      minHeight: "100vh",
-      background: "#f4f8f4",
-      padding: 20,
-      fontFamily: "Arial"
-    }}>
-      <div style={{
-        maxWidth: 450,
-        margin: "25px auto",
-        padding: 22,
-        background: "white",
-        borderRadius: 18,
-        border: "1px solid #e2eee5",
-        boxShadow: "0 8px 25px rgba(25,135,84,0.12)"
-      }}>
-        <h2 style={{
-          color: "#198754",
-          textAlign: "center"
-        }}>
-          👤 আমার প্রোফাইল
-        </h2>
+    <main className="bb-profile-page">
+      <div className="bb-profile-atmosphere" aria-hidden="true" />
+      <section className="bb-profile-shell">
+        <header className="bb-profile-heading">
+          <span className="bb-profile-eyebrow">BAZARBONDHU ACCOUNT</span>
+          <h1>আমার প্রোফাইল</h1>
+          <p>আপনার তথ্য ও ডেলিভারি ঠিকানা এক জায়গায়</p>
+        </header>
 
-        <p>👤 নাম: {fullName || "নাম দেওয়া হয়নি"}</p>
-        <p>📱 মোবাইল: {phone || "নম্বর দেওয়া হয়নি"}</p>
-        <p>📧 ইমেইল: {user?.email}</p>
-        <p>🏠 ডেলিভারি ঠিকানা: {deliveryAddress || "ঠিকানা দেওয়া হয়নি"}</p>
+        <div className="bb-profile-card">
+          <div className="bb-profile-card-glow" aria-hidden="true" />
+          <div className="bb-profile-identity">
+            <div className="bb-profile-avatar" aria-hidden="true">
+              {(fullName || "ব").trim().charAt(0)}
+            </div>
+            <div className="bb-profile-identity-copy">
+              <span className="bb-profile-label">স্বাগতম</span>
+              <h2>{fullName || "আপনার নাম"}</h2>
+              <span className="bb-profile-member"><span /> BazarBondhu সদস্য</span>
+            </div>
+          </div>
 
-        <textarea
-          value={deliveryAddress}
-          onChange={e => setDeliveryAddress(e.target.value)}
-          placeholder="আপনার ডেলিভারি ঠিকানা লিখুন"
-          style={{
-            width: "100%",
-            padding: 12,
-            boxSizing: "border-box",
-            color: "#222",
-            borderRadius: 10,
-            border: "1px solid #cce8d5",
-            background: "#fbfefc",
-            fontSize: 15,
-            minHeight: 85,
-            marginTop: 8
-          }}
-        />
+          <div className="bb-profile-divider" />
 
-        <button
-          onClick={async () => {
-  if (!user) {
-    alert("আগে লগইন করুন");
-    return;
-  }
+          <div className="bb-profile-details">
+            <div className="bb-profile-detail">
+              <span className="bb-profile-detail-icon">♙</span>
+              <div><small>আপনার নাম</small><strong>{fullName || "নাম দেওয়া হয়নি"}</strong></div>
+            </div>
+            <div className="bb-profile-detail">
+              <span className="bb-profile-detail-icon">☎</span>
+              <div><small>মোবাইল নম্বর</small><strong>{phone || "নম্বর দেওয়া হয়নি"}</strong></div>
+            </div>
+            <div className="bb-profile-detail">
+              <span className="bb-profile-detail-icon">✉</span>
+              <div><small>ইমেইল ঠিকানা</small><strong className="bb-profile-email">{user?.email || "ইমেইল পাওয়া যায়নি"}</strong></div>
+            </div>
+          </div>
 
-  const { error } = await supabase
-    .from("profiles")
-.update({
-  full_name: fullName,
-  phone: phone,
-  address: deliveryAddress
-})
-.eq("id", user.id);
+          <div className="bb-profile-address">
+            <label htmlFor="bb-profile-address-input">⌂ ডেলিভারি ঠিকানা</label>
+            <p>আপনার বাজার সঠিক ঠিকানায় পৌঁছে দিতে ঠিকানাটি লিখুন।</p>
+            <textarea
+              id="bb-profile-address-input"
+              value={deliveryAddress}
+              onChange={e => setDeliveryAddress(e.target.value)}
+              placeholder="বাড়ি/রোড, এলাকা, থানা ও জেলার নাম লিখুন"
+            />
+          </div>
 
-  if (error) {
-    alert("সেভ হয়নি: " + error.message);
-  } else {
-    alert("প্রোফাইল সফলভাবে সেভ হয়েছে!");
-    setShowProfile(false);
-  }
-}}
-          style={buttonStyle}
-        >
-          ✓ প্রোফাইল সেভ করুন
-        </button>
+          <button
+            className="bb-profile-save"
+            onClick={async () => {
+              if (!user) {
+                alert("আগে লগইন করুন");
+                return;
+              }
 
-        <button
-          onClick={() => setShowProfile(false)}
-          style={buttonStyle}
-        >
-          ← ফিরে যান
-        </button>
+              const { error } = await supabase
+                .from("profiles")
+                .update({
+                  full_name: fullName,
+                  phone: phone,
+                  address: deliveryAddress
+                })
+                .eq("id", user.id);
 
-        <button
-          onClick={handleLogout}
-          style={{
-            ...buttonStyle,
-            background: "#dc3545"
-          }}
-        >
-          লগআউট
-        </button>
-      </div>
-    </div>
+              if (error) {
+                alert("সেভ হয়নি: " + error.message);
+              } else {
+                alert("প্রোফাইল সফলভাবে সেভ হয়েছে!");
+                setShowProfile(false);
+              }
+            }}
+          >
+            <span>✓</span> প্রোফাইল সেভ করুন
+          </button>
+          <div className="bb-profile-secondary-actions">
+            <button className="bb-profile-back" onClick={() => setShowProfile(false)}>← ফিরে যান</button>
+            <button className="bb-profile-logout" onClick={handleLogout}>লগআউট ↗</button>
+          </div>
+        </div>
+        <p className="bb-profile-footer">নিরাপদ কেনাকাটায় আপনার বিশ্বস্ত সঙ্গী</p>
+      </section>
+    </main>
   );
 }
   const filteredProducts = products.filter(product => {
