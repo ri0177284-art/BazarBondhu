@@ -3742,7 +3742,8 @@ const productPickerPageNumbers = Array.from(
               />
             ) : (
               <strong style={{ fontSize: 16, textAlign: "center" }}>
-                {item.quantity || 1}<small style={{ display: "block", color: "#718076", fontSize: 10 }}>{getProductUnit(item)}</small>
+                {getWeightConfig(item) ? formatProductQuantity(item, item.quantity || 1) : item.quantity || 1}
+                {!getWeightConfig(item) && <small style={{ display: "block", color: "#718076", fontSize: 10 }}>{getProductUnit(item)}</small>}
               </strong>
             )}
 
@@ -3899,7 +3900,7 @@ boxSizing: "border-box"
               <button
                 type="button"
                 className="bb-product-cart-icon"
-                disabled={!(Number(product.stock) > 0)}
+                disabled={Number(product.stock) < (getWeightConfig(product)?.min || 1)}
                 aria-label={`কার্টে যোগ করুন: ${product.name}`}
                 title="কার্টে যোগ করুন"
                 onClick={() => {
