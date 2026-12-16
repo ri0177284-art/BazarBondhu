@@ -212,3 +212,35 @@
 
 /* Admin product status filters */
 .small-action.is-selected { background: #e7f5ec; color: #087f45; border-color: #087f45; font-weight: 700; }
+
+
+/* Admin-managed vegetable packages */
+.bb-vegetable-packages { margin: 22px 0 28px; padding: 18px; border: 1px solid #dcefe0; border-radius: 20px; background: linear-gradient(145deg,#f5fbf5,#ffffff); }
+.bb-vegetable-packages-heading { margin-bottom: 16px; }
+.bb-vegetable-packages-heading span { color:#27834b; font-size:11px; font-weight:800; letter-spacing:1px; }
+.bb-vegetable-packages-heading h2 { margin:5px 0; color:#183d27; font-size:clamp(20px,3vw,27px); }
+.bb-vegetable-packages-heading p { margin:0; color:#66756a; font-size:13px; }
+.bb-vegetable-packages-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:14px; }
+.bb-vegetable-package-card { min-width:0; overflow:hidden; border:1px solid #e3eee4; border-radius:16px; background:#fff; box-shadow:0 5px 18px rgba(26,75,39,.06); }
+.bb-vegetable-package-image,.bb-vegetable-package-placeholder { display:block; width:100%; height:150px; object-fit:cover; background:#edf7ed; }
+.bb-vegetable-package-placeholder { display:grid; place-items:center; font-size:42px; }
+.bb-vegetable-package-body { padding:13px; }
+.bb-vegetable-package-body h3 { margin:0 0 5px; color:#203d29; font-size:17px; }
+.bb-vegetable-package-body p { margin:0 0 9px; color:#718076; font-size:12px; }
+.bb-vegetable-package-body ul { list-style:none; padding:0; margin:8px 0 13px; display:grid; gap:5px; }
+.bb-vegetable-package-body li { display:flex; justify-content:space-between; gap:8px; color:#4c5b50; font-size:12px; border-bottom:1px dashed #edf1ed; padding-bottom:4px; }
+.bb-vegetable-package-footer { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.bb-vegetable-package-footer strong { color:#176b35; font-size:20px; white-space:nowrap; }
+.bb-vegetable-package-footer button { border:0; border-radius:10px; padding:10px 12px; background:#198447; color:#fff; font-weight:700; font-size:12px; cursor:pointer; }
+.bb-vegetable-package-message { margin:12px 0 0; color:#8a4b12; font-size:13px; }
+@media(max-width:600px) {
+ .bb-vegetable-packages { margin:16px -2px 22px; padding:13px; border-radius:15px; }
+ .bb-vegetable-packages-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+ .bb-vegetable-package-image,.bb-vegetable-package-placeholder { height:112px; }
+ .bb-vegetable-package-body { padding:10px; }
+ .bb-vegetable-package-body h3 { font-size:14px; line-height:1.35; }
+ .bb-vegetable-package-body li { font-size:10px; }
+ .bb-vegetable-package-footer { align-items:flex-start; flex-direction:column; }
+ .bb-vegetable-package-footer strong { font-size:18px; }
+ .bb-vegetable-package-footer button { width:100%; padding:9px 6px; font-size:11px; }
+}
