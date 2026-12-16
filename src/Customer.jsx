@@ -3563,7 +3563,20 @@ const productPickerPageNumbers = Array.from(
                   type="button"
                   key={category.id}
                   className={`bb-category-card ${categoryVisual.tone} ${isSelected ? "is-active" : ""}`}
-                  onClick={() => setSelectedCategory(category.id)}
+                  onClick={async () => {
+                    setSelectedCategory(category.id);
+                    if (category.id === "dairy") {
+                      const { data, error } = await supabase
+                        .from("products")
+                        .select("*")
+                        .order("name");
+                      if (error) {
+                        console.log("Dairy products refresh error:", error.message);
+                      } else {
+                        setProducts(data || []);
+                      }
+                    }
+                  }}
                   aria-pressed={isSelected}
                 >
                   <span className="bb-category-icon" aria-hidden="true">{categoryVisual.icon}</span>
