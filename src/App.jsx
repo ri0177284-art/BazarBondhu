@@ -9,6 +9,7 @@ const DashboardChart = lazy(() => import("./DashboardChart"));
 const navigation = [
   { id: "Dashboard", label: "ড্যাশবোর্ড", icon: "⌂" },
   { id: "Products", label: "পণ্য", icon: "▦" },
+  { id: "Vegetable Packages", label: "সবজির প্যাকেজ", icon: "🥬" },
   { id: "Market Prices", label: "বাজারদর", icon: "৳" },
   { id: "Orders", label: "অর্ডার", icon: "▤" },
   { id: "Customers", label: "গ্রাহক", icon: "♙" },
@@ -42,6 +43,14 @@ function App() {
   const [loginError, setLoginError] = useState("");
   const [active, setActive] = useState("Dashboard");
   const [products, setProducts] = useState([]);
+  const [vegetablePackages, setVegetablePackages] = useState([]);
+  const [packageEditId, setPackageEditId] = useState(null);
+  const [packageName, setPackageName] = useState("");
+  const [packageDescription, setPackageDescription] = useState("");
+  const [packageImage, setPackageImage] = useState("");
+  const [packagePrice, setPackagePrice] = useState("");
+  const [packageItemsText, setPackageItemsText] = useState("");
+  const [packageActive, setPackageActive] = useState(true);
   const [orders, setOrders] = useState([]);
   const [orderItems, setOrderItems] = useState([]);
   const [customers, setCustomers] = useState([]);
@@ -89,6 +98,12 @@ function App() {
       return;
     }
     setProducts(data || []);
+  }, [notify]);
+
+  const loadVegetablePackages = useCallback(async () => {
+    const { data, error } = await supabase.from("vegetable_packages").select("*").order("sort_order").order("created_at");
+    if (error) { notify(`সবজির প্যাকেজ লোড হয়নি: ${error.message}`, "error"); return; }
+    setVegetablePackages(data || []);
   }, [notify]);
 
   const loadCustomers = useCallback(async () => {
@@ -162,8 +177,8 @@ function App() {
   }, [notify]);
 
   const refreshAdminData = useCallback(async () => {
-    await Promise.all([loadProducts(), loadOrders(), loadCustomers(), loadSettings(), loadRewardCustomers()]);
-  }, [loadCustomers, loadOrders, loadProducts, loadSettings, loadRewardCustomers]);
+    await Promise.all([loadProducts(), loadOrders(), loadCustomers(), loadSettings(), loadRewardCustomers(), loadVegetablePackages()]);
+  }, [loadCustomers, loadOrders, loadProducts, loadSettings, loadRewardCustomers, loadVegetablePackages]);
 
   const checkAdmin = useCallback(
     async (currentSession) => {
@@ -549,6 +564,38 @@ function App() {
               </form>
               <section className="panel product-list-panel"><div className="panel-heading"><div><h2>পণ্যের তালিকা</h2><p>নাম লিখে পণ্য খুঁজুন এবং ড্রাফট যাচাই করুন</p></div></div><div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}><button type="button" className={`small-action${productStatusFilter === "all" ? " is-selected" : ""}`} onClick={() => setProductStatusFilter("all")}>সব ({products.length})</button><button type="button" className={`small-action${productStatusFilter === "draft" ? " is-selected" : ""}`} onClick={() => setProductStatusFilter("draft")}>ড্রাফট ({products.filter((p) => p.is_active === false).length})</button><button type="button" className={`small-action${productStatusFilter === "active" ? " is-selected" : ""}`} onClick={() => setProductStatusFilter("active")}>সক্রিয় ({products.filter((p) => p.is_active !== false).length})</button></div><label className="search-box"><span>⌕</span><input value={productQuery} onChange={(event) => setProductQuery(event.target.value)} placeholder="পণ্যের নাম খুঁজুন" /></label>
                 {loading ? <div className="empty-state"><span className="bb-spinner" />পণ্য লোড হচ্ছে…</div> : filteredProducts.length === 0 ? <div className="empty-state"><span>▦</span><strong>{productQuery ? "পণ্য মেলেনি" : "এখনো পণ্য যোগ করা হয়নি"}</strong><p>{productQuery ? "অন্য নামে খুঁজে দেখুন।" : "বাম পাশের ফর্ম থেকে প্রথম পণ্যটি যোগ করুন।"}</p></div> : <div className="table-scroll"><table className="admin-table"><thead><tr><th>পণ্য</th><th>বিক্রয় মূল্য</th><th>বাজারদর</th><th>স্টক</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead><tbody>{filteredProducts.map((product) => <tr key={product.id}><td><strong>{product.name}</strong>{(product.brand || product.variant) && <small style={{ display: "block", marginTop: 3, color: "#718076" }}>{[product.brand, product.variant].filter(Boolean).join(" · ")}</small>}</td><td>{money(product.price)}</td><td>{money(product.market_price)}</td><td><span className={`stock-pill${Number(product.stock) <= 5 ? " is-low" : ""}`}>{product.stock} {product.unit || "টি"}</span></td><td><span className={`stock-pill${product.is_active === false ? " is-low" : ""}`}>{product.is_active === false ? "ড্রাফট" : "সক্রিয়"}</span></td><td className="row-actions"><button className="small-action" onClick={() => editProduct(product)}>এডিট</button><button className="small-action is-danger" onClick={() => void deleteProduct(product.id)}>মুছুন</button></td></tr>)}</tbody></table></div>}
+              </section>
+            </div>
+          </section>
+        )}
+
+        {active === "Vegetable Packages" && (
+          <section className="admin-content">
+            <div className="page-intro"><div><h2>সবজির প্যাকেজ ব্যবস্থাপনা</h2><p>কাস্টমার অ্যাপে দেখানোর প্যাকেজ ও পণ্য এখান থেকে নিয়ন্ত্রণ করুন।</p></div><span className="page-total">{vegetablePackages.length}টি প্যাকেজ</span></div>
+            <div className="product-layout">
+              <form className="panel product-form" onSubmit={async (event) => {
+                event.preventDefault();
+                const parsedItems = packageItemsText.split("\n").map((line) => line.trim()).filter(Boolean).map((line) => { const [name, quantity, unit, price] = line.split("|").map((part) => part.trim()); return { name, quantity: Number(quantity), unit: unit || "কেজি", price: Number(price) }; });
+                if (!packageName.trim() || !Number.isFinite(Number(packagePrice)) || Number(packagePrice) < 0 || parsedItems.some((item) => !item.name || !Number.isFinite(item.quantity) || item.quantity <= 0 || !Number.isFinite(item.price) || item.price < 0)) { notify("প্যাকেজের নাম, দাম এবং প্রতিটি পণ্যের তথ্য সঠিকভাবে দিন।", "error"); return; }
+                setSaving(true);
+                const payload = { name: packageName.trim(), description: packageDescription.trim() || null, image_url: packageImage.trim() || null, price: Number(packagePrice), items: parsedItems, is_active: packageActive, updated_at: new Date().toISOString() };
+                const result = packageEditId ? await supabase.from("vegetable_packages").update(payload).eq("id", packageEditId) : await supabase.from("vegetable_packages").insert(payload);
+                setSaving(false);
+                if (result.error) { notify("প্যাকেজ সেভ হয়নি: " + result.error.message, "error"); return; }
+                setPackageEditId(null); setPackageName(""); setPackageDescription(""); setPackageImage(""); setPackagePrice(""); setPackageItemsText(""); setPackageActive(true);
+                notify(packageEditId ? "প্যাকেজ আপডেট হয়েছে" : "নতুন প্যাকেজ যোগ হয়েছে"); await loadVegetablePackages();
+              }}>
+                <div className="panel-heading"><div><h2>{packageEditId ? "প্যাকেজ সম্পাদনা" : "নতুন সবজি প্যাকেজ"}</h2><p>প্রতিটি পণ্য আলাদা লাইনে লিখুন: নাম | পরিমাণ | একক | দাম</p></div><span className="form-plus">＋</span></div>
+                <label className="bb-field">প্যাকেজের নাম<input required value={packageName} onChange={(e) => setPackageName(e.target.value)} placeholder="যেমন: ছোট সবজি প্যাকেজ" /></label>
+                <label className="bb-field">বর্ণনা<input value={packageDescription} onChange={(e) => setPackageDescription(e.target.value)} placeholder="প্যাকেজ সম্পর্কে সংক্ষিপ্ত কথা" /></label>
+                <label className="bb-field">ছবির URL<input value={packageImage} onChange={(e) => setPackageImage(e.target.value)} placeholder="ছবির লিংক দিন" /></label>
+                <label className="bb-field">প্যাকেজের মোট দাম (৳)<input required type="number" min="0" step="0.01" value={packagePrice} onChange={(e) => setPackagePrice(e.target.value)} /></label>
+                <label className="bb-field">প্যাকেজের পণ্য<textarea rows="6" value={packageItemsText} onChange={(e) => setPackageItemsText(e.target.value)} placeholder={"আলু | ১ | কেজি | ৪০\nটমেটো | ১ | কেজি | ৫০"} /></label>
+                <label className="bb-field"><span><input type="checkbox" checked={packageActive} onChange={(e) => setPackageActive(e.target.checked)} /> কাস্টমার অ্যাপে প্যাকেজটি দেখান</span></label>
+                <div className="form-actions"><button className="bb-button bb-button-primary" type="submit" disabled={saving}>{saving ? "সেভ হচ্ছে…" : packageEditId ? "পরিবর্তন সেভ" : "প্যাকেজ যোগ করুন"}</button>{packageEditId && <button className="bb-button bb-button-secondary" type="button" onClick={() => { setPackageEditId(null); setPackageName(""); setPackageDescription(""); setPackageImage(""); setPackagePrice(""); setPackageItemsText(""); setPackageActive(true); }}>বাতিল</button>}</div>
+              </form>
+              <section className="panel product-list-panel"><div className="panel-heading"><div><h2>প্যাকেজের তালিকা</h2><p>এডিট, চালু/বন্ধ অথবা ডিলিট করুন</p></div><button className="bb-button bb-button-secondary" type="button" onClick={() => void loadVegetablePackages()}>↻ রিফ্রেশ</button></div>
+                {vegetablePackages.length === 0 ? <div className="empty-state"><strong>এখনো প্যাকেজ তৈরি হয়নি</strong><p>বাম পাশের ফর্ম থেকে প্রথম প্যাকেজ তৈরি করুন।</p></div> : vegetablePackages.map((pkg) => <article key={pkg.id} style={{borderBottom:"1px solid #e5e7eb",padding:"14px 0"}}><div style={{display:"flex",gap:12,alignItems:"center"}}>{pkg.image_url && <img src={pkg.image_url} alt="" style={{width:72,height:64,objectFit:"cover",borderRadius:10}}/>}<div style={{flex:1}}><strong>{pkg.name}</strong><div>{money(pkg.price)} · {(pkg.items || []).length}টি পণ্য · {pkg.is_active ? "সক্রিয়" : "বন্ধ"}</div><small>{pkg.description}</small></div></div><div className="form-actions"><button className="small-action" type="button" onClick={() => { setPackageEditId(pkg.id); setPackageName(pkg.name || ""); setPackageDescription(pkg.description || ""); setPackageImage(pkg.image_url || ""); setPackagePrice(String(pkg.price ?? "")); setPackageItemsText((pkg.items || []).map((item) => [item.name,item.quantity,item.unit,item.price].join(" | ")).join("\n")); setPackageActive(pkg.is_active !== false); window.scrollTo({top:0,behavior:"smooth"}); }}>এডিট</button><button className="small-action" type="button" onClick={async () => { const {error}=await supabase.from("vegetable_packages").update({is_active:!pkg.is_active}).eq("id",pkg.id); if(error) notify(error.message,"error"); else {notify(pkg.is_active ? "প্যাকেজ বন্ধ করা হয়েছে" : "প্যাকেজ চালু করা হয়েছে"); await loadVegetablePackages();} }}>{pkg.is_active ? "বন্ধ করুন" : "চালু করুন"}</button><button className="small-action is-danger" type="button" onClick={async () => { if(!window.confirm("এই প্যাকেজটি স্থায়ীভাবে মুছবেন?")) return; const {error}=await supabase.from("vegetable_packages").delete().eq("id",pkg.id); if(error) notify(error.message,"error"); else {notify("প্যাকেজ মুছে ফেলা হয়েছে"); await loadVegetablePackages();} }}>মুছুন</button></div></article>)}
               </section>
             </div>
           </section>
