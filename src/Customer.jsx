@@ -499,7 +499,15 @@ function Customer() {
   const [currentPage, setCurrentPage] = useState(1);
   const PRODUCTS_PER_PAGE = 20;
   const [cart, setCart] = useState([]);
+  const [vegetablePackages, setVegetablePackages] = useState([]);
+  const [vegetablePackageMessage, setVegetablePackageMessage] = useState("");
   const [cartPackageId, setCartPackageId] = useState(null);
+
+  useEffect(() => {
+    let mounted = true;
+    supabase.from("vegetable_packages").select("*").eq("is_active", true).order("sort_order").order("created_at").then(({ data }) => { if (mounted) setVegetablePackages(data || []); });
+    return () => { mounted = false; };
+  }, []);
   const [serviceCharge, setServiceCharge] = useState(0);
   const [deliveryFee, setDeliveryFee] = useState(0);
 
@@ -3046,6 +3054,34 @@ const productPickerPageNumbers = Array.from(
           </button>
         </div>
       </section>
+      )}
+
+      {vegetablePackages.length > 0 && !showFamilyShopping && (
+        <section className="bb-vegetable-packages" aria-labelledby="bb-vegetable-packages-title">
+          <div className="bb-vegetable-packages-heading"><div><span>🥬 BAZARBONDHU FRESH</span><h2 id="bb-vegetable-packages-title">টাটকা সবজির প্যাকেজ</h2><p>বেছে নিন আপনার পরিবারের জন্য সাজানো সবজি প্যাকেজ</p></div></div>
+          <div className="bb-vegetable-packages-grid">
+            {vegetablePackages.map((pkg) => (
+              <article className="bb-vegetable-package-card" key={pkg.id}>
+                {pkg.image_url ? <img className="bb-vegetable-package-image" src={pkg.image_url} alt={pkg.name} loading="lazy" /> : <div className="bb-vegetable-package-placeholder" aria-hidden="true">🥬🥕🍅</div>}
+                <div className="bb-vegetable-package-body"><h3>{pkg.name}</h3>{pkg.description && <p>{pkg.description}</p>}
+                  <ul>{(pkg.items || []).map((item,index) => <li key={index}><span>{item.name}</span><span>{Number(item.quantity).toLocaleString("bn-BD")} {item.unit}</span></li>)}</ul>
+                  <div className="bb-vegetable-package-footer"><strong>৳{Number(pkg.price).toLocaleString("bn-BD")}</strong><button type="button" onClick={() => {
+                    const selected = (pkg.items || []).map((item) => {
+                      const product = products.find((candidate) => normalizeBengaliSearchText(candidate.name) === normalizeBengaliSearchText(item.name) && candidate.is_active !== false);
+                      return product ? { product, quantity: Number(item.quantity) } : null;
+                    }).filter(Boolean);
+                    if (!selected.length) { setVegetablePackageMessage("এই প্যাকেজের পণ্যগুলো এখনো অ্যাপে সক্রিয় পণ্য হিসেবে মেলেনি। অ্যাডমিনের সঙ্গে যোগাযোগ করুন।"); return; }
+                    const missing = selected.find(({product,quantity}) => Number(product.stock) < quantity);
+                    if (missing) { setVegetablePackageMessage(missing.product.name + " পর্যাপ্ত স্টকে নেই।"); return; }
+                    setCart((current) => { const next=[...current]; selected.forEach(({product,quantity}) => { const index=next.findIndex((entry)=>String(entry.id)===String(product.id)); if(index>=0) next[index]={...next[index],quantity:Math.min(Number(product.stock),Number(next[index].quantity||0)+quantity)}; else next.push({...product,quantity}); }); return next; });
+                    setCartPackageId("vegetable-package"); setVegetablePackageMessage(pkg.name + " কার্টে যোগ হয়েছে।"); handleMenuClick("cart");
+                  }}>প্যাকেজটি নিন →</button></div>
+                </div>
+              </article>
+            ))}
+          </div>
+          {vegetablePackageMessage && <p className="bb-vegetable-package-message" role="status">{vegetablePackageMessage}</p>}
+        </section>
       )}
 
       <section className="bb-family-card bb-family-card-featured" id="bb-family-package" aria-labelledby="bb-family-title">
