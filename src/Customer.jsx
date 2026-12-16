@@ -2826,8 +2826,8 @@ const productPickerPageNumbers = Array.from(
               <article className="bb-campaign-slide is-family" aria-roledescription="slide" aria-label="১ / ৫">
                 <div className="bb-campaign-copy">
                   <span className="bb-campaign-kicker"><span aria-hidden="true">★</span> BAZARBONDHU</span>
-                  <h2>পরিবারের পুরো মাসের বাজার <em>এখন এক জায়গায়!</em></h2>
-                  <p>সব নিত্যপ্রয়োজনীয় পণ্য—একসাথে, এক ঠিকানায়।</p>
+                  <h2>প্রতিদিনের টাটকা সবজি, <em>এবার পৌঁছে যাবে আপনার ঘরে!</em></h2>
+                  <p>বেছে নেওয়া সতেজ সবজি, ন্যায্য দামে—বাজার করার ঝামেলা এবার শেষ।</p>
                   <button type="button" onClick={() => {
                     setFamilyPreferencesDraft((current) => ({ ...current, packageId: "family-monthly" }));
                     setFamilyPreferencesMessage("");
