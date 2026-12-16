@@ -3062,7 +3062,7 @@ const productPickerPageNumbers = Array.from(
           <div className="bb-vegetable-packages-grid">
             {vegetablePackages.map((pkg) => (
               <article className="bb-vegetable-package-card" key={pkg.id}>
-                {pkg.image_url ? <img className="bb-vegetable-package-image" src={pkg.image_url} alt={pkg.name} loading="lazy" /> : <div className="bb-vegetable-package-placeholder" aria-hidden="true">🥬🥕🍅</div>}
+                {pkg.image_url ? <img className="bb-vegetable-package-image" src={pkg.image_url} alt={pkg.name} loading="lazy" /> : <img className="bb-vegetable-package-image" src={["/images/vegetable-package-small.svg","/images/vegetable-package-family.svg","/images/vegetable-package-bazarbondhu.svg"][vegetablePackages.indexOf(pkg) % 3]} alt={pkg.name + " এর সবজির ব্যাগ"} loading="lazy" />}
                 <div className="bb-vegetable-package-body"><h3>{pkg.name}</h3>{pkg.description && <p>{pkg.description}</p>}
                   <ul>{(pkg.items || []).map((item,index) => <li key={index}><span>{item.name}</span><span>{Number(item.quantity).toLocaleString("bn-BD")} {item.unit}</span></li>)}</ul>
                   <div className="bb-vegetable-package-footer"><strong>৳{Number(pkg.price).toLocaleString("bn-BD")}</strong><button type="button" onClick={() => {
