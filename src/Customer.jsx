@@ -3553,7 +3553,7 @@ const productPickerPageNumbers = Array.from(
               ...category,
               productCount: products.filter((product) => getProductCategory(product.name) === category.id).length,
             }))
-            .filter((category) => category.productCount > 0)
+            .filter((category) => ["vegetables", "dairy", "grains"].includes(category.id) && category.productCount > 0)
             .map((category) => {
               const categoryVisual = getCategoryVisual(category.name);
               const isSelected = selectedCategory === category.id;
