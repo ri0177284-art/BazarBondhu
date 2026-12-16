@@ -426,6 +426,17 @@ function App() {
     });
   }, [orders, orderQuery, orderStatusFilter]);
 
+  const deliveryGroups = useMemo(() => {
+    const groups = new Map();
+    orders.filter((order) => order.building_name && order.flat_number && order.order_status !== "cancelled").forEach((order) => {
+      const key = [order.road_block || "", order.building_name].map((value) => String(value).trim().toLocaleLowerCase()).join("::");
+      if (!groups.has(key)) groups.set(key, { key, building: order.building_name, road: order.road_block || "", orders: [] });
+      groups.get(key).orders.push(order);
+    });
+    return Array.from(groups.values()).filter((group) => group.orders.length > 1)
+      .sort((a, b) => b.orders.length - a.orders.length);
+  }, [orders]);
+
   const filteredCustomers = useMemo(() => {
     const query = customerQuery.trim().toLocaleLowerCase();
     return customers.filter((customer) =>
@@ -610,6 +621,20 @@ function App() {
         {active === "Orders" && (
           <section className="admin-content"><div className="page-intro"><div><h2>অর্ডার ব্যবস্থাপনা</h2><p>অর্ডার খুঁজুন এবং ডেলিভারির অগ্রগতি আপডেট করুন।</p></div><span className="page-total">{filteredOrders.length}টি অর্ডার</span></div>
             <div className="filter-toolbar"><label className="search-box"><span>⌕</span><input value={orderQuery} onChange={(event) => setOrderQuery(event.target.value)} placeholder="নাম, ফোন বা অর্ডার আইডি" /></label><select aria-label="অর্ডার স্ট্যাটাস ফিল্টার" value={orderStatusFilter} onChange={(event) => setOrderStatusFilter(event.target.value)}><option value="all">সব স্ট্যাটাস</option><option value="pending">অপেক্ষমাণ</option><option value="confirmed">কনফার্মড</option><option value="processing">প্রসেসিং</option><option value="delivered">ডেলিভারি সম্পন্ন</option><option value="cancelled">বাতিল</option></select></div>
+            {deliveryGroups.length > 0 && <div style={{ display: "grid", gap: 12, margin: "14px 0 18px" }}>
+              {deliveryGroups.map((group) => <section key={group.key} className="panel" style={{ padding: 14, border: "1px solid #cfe5d5" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+                  <div><strong style={{ color: "#176b40" }}>🏢 {group.building}</strong><p style={{ margin: "4px 0 0", fontSize: 12, color: "#64756a" }}>{group.road ? "রোড / ব্লক: " + group.road + " · " : ""}{group.orders.length}টি অর্ডার · একই ডেলিভারি গ্রুপ</p></div>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#176b40", background: "#e8f5ed", borderRadius: 20, padding: "6px 10px" }}>এক ট্রিপ</span>
+                </div>
+                <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 12 }}>
+                  {group.orders.slice().sort((x, y) => String(x.flat_number).localeCompare(String(y.flat_number), undefined, { numeric: true })).map((order, index) => {
+                    const colors = ["#dbeafe", "#fce7f3", "#fef3c7", "#dcfce7", "#ede9fe", "#ffedd5", "#cffafe", "#f3e8ff"];
+                    return <span key={order.id} style={{ background: colors[index % colors.length], color: "#263238", borderRadius: 8, padding: "7px 10px", fontSize: 12, fontWeight: 700 }}>{order.customer_name} · ফ্ল্যাট {order.flat_number}</span>;
+                  })}
+                </div>
+              </section>)}
+            </div>}
             {filteredOrders.length === 0 ? <div className="panel empty-state"><span>▤</span><strong>{orderQuery || orderStatusFilter !== "all" ? "কোনো অর্ডার মেলেনি" : "এখনো অর্ডার আসেনি"}</strong><p>ফিল্টার বদলে আবার দেখুন।</p></div> : <div className="orders-list">{filteredOrders.map((order) => {
               const itemsForOrder = orderItems.filter((item) => item.order_id === order.id);
               return <article className="panel order-card" key={order.id}><div className="order-card-top"><div><span className="order-id">অর্ডার #{String(order.id).slice(-6)}</span><p>{new Date(order.created_at).toLocaleString("bn-BD")}</p></div><strong className="order-total">{money(order.total)}</strong></div><div className="order-customer"><div className="customer-avatar">{(order.customer_name || "?").slice(0, 1)}</div><div><strong>{order.customer_name || "—"}</strong><p>{order.phone || "ফোন দেওয়া হয়নি"}</p><p>{order.delivery_address || "ঠিকানা দেওয়া হয়নি"}</p></div></div>
