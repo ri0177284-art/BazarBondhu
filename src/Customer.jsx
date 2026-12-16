@@ -527,6 +527,9 @@ function Customer() {
   const [showCheckout, setShowCheckout] = useState(false);
 const [familyCheckoutFamilyId, setFamilyCheckoutFamilyId] = useState(null);
 const [deliveryAddress, setDeliveryAddress] = useState("");
+const [buildingName, setBuildingName] = useState("");
+const [flatNumber, setFlatNumber] = useState("");
+const [roadBlock, setRoadBlock] = useState("");
 const [paymentMethod, setPaymentMethod] = useState("cod");
 const [transactionId, setTransactionId] = useState("");
 const [placingOrder, setPlacingOrder] = useState(false);
@@ -1383,8 +1386,8 @@ if (profileError) {
   }
 // Place Order
 async function placeOrder() {
-  if (!customerName.trim() || !customerPhone.trim() || !deliveryAddress.trim()) {
-    alert("নাম, মোবাইল নম্বর ও ঠিকানা পূরণ করুন");
+  if (!customerName.trim() || !customerPhone.trim() || !deliveryAddress.trim() || !buildingName.trim() || !flatNumber.trim()) {
+    alert("নাম, মোবাইল নম্বর, ভবনের নাম, ফ্ল্যাট নম্বর ও ঠিকানা পূরণ করুন");
     return;
   }
 
@@ -1471,6 +1474,9 @@ if (
       p_phone: customerPhone.trim(),
       p_delivery_address: deliveryAddress.trim(),
       p_package_id: cartPackageId,
+      p_building_name: buildingName.trim(),
+      p_flat_number: flatNumber.trim(),
+      p_road_block: roadBlock.trim() || null,
       p_catalog_items: cart.map(item => ({ product_id: item.id, quantity: Number(item.quantity) || 1 })),
       p_custom_items: pendingCustomItems.map(item => ({ product_name: item.name, quantity: item.quantity })),
     } : {
@@ -1478,6 +1484,9 @@ if (
     p_phone: customerPhone.trim(),
     p_delivery_address: deliveryAddress.trim(),
     p_payment_method: paymentMethod,
+    p_building_name: buildingName.trim(),
+    p_flat_number: flatNumber.trim(),
+    p_road_block: roadBlock.trim() || null,
     p_service_charge: monthlySpecialCharges || weeklySpecialCharges ? checkoutServiceCharge : baseServiceCharge,
     p_delivery_fee: monthlySpecialCharges || weeklySpecialCharges ? checkoutDeliveryFee : baseDeliveryFee,
     p_items: cart.map(item => ({
@@ -1511,6 +1520,9 @@ if (orderError) throw orderError;
     setCustomerName("");
     setCustomerPhone("");
     setDeliveryAddress("");
+    setBuildingName("");
+    setFlatNumber("");
+    setRoadBlock("");
     setTransactionId("");
     setRewardPointsToUse(0);
     setPendingCustomItems([]);
@@ -2265,6 +2277,10 @@ const withSidebar = (content) => (
           onChange={e => setCustomerPhone(e.target.value)}
           style={inputStyle}
         />
+
+        <input placeholder="ভবন / বিল্ডিংয়ের নাম" value={buildingName} onChange={e => setBuildingName(e.target.value)} style={inputStyle} />
+        <input placeholder="ফ্ল্যাট নম্বর (যেমন: 3A)" value={flatNumber} onChange={e => setFlatNumber(e.target.value)} style={inputStyle} />
+        <input placeholder="রোড / ব্লক নম্বর (ঐচ্ছিক)" value={roadBlock} onChange={e => setRoadBlock(e.target.value)} style={inputStyle} />
 
         <textarea
           placeholder="সম্পূর্ণ ডেলিভারি ঠিকানা"
