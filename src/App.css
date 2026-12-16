@@ -235,7 +235,7 @@
 .bb-vegetable-package-message { margin:12px 0 0; color:#8a4b12; font-size:13px; }
 @media(max-width:600px) {
  .bb-vegetable-packages { margin:16px -2px 22px; padding:13px; border-radius:15px; }
- .bb-vegetable-packages-grid { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(78%,300px); gap:10px; overflow-x:auto; padding:0 1px 7px; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; }
+ .bb-vegetable-packages-grid { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:calc((100% - 10px)/2); gap:10px; overflow-x:auto; padding:0 1px 7px; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; }
  .bb-vegetable-package-card { scroll-snap-align:start; }
  .bb-vegetable-package-image,.bb-vegetable-package-placeholder { height:112px; }
  .bb-vegetable-package-body { padding:10px; }
