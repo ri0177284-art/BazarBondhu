@@ -3,7 +3,6 @@ import { supabase } from "./supabase";
 import Sidebar from "./Sidebar";
 import "./Customer.css";
 import FamilyAssistantDashboard from "./FamilyAssistant";
-import SmartFamilyMarket from "./SmartFamilyMarket";
 
 const FAMILY_PACKAGES = [
   { id: "family-monthly", label: "মাসিক পরিবার", detail: "মাসের বাজার একসাথে" },
@@ -1594,7 +1593,6 @@ const menuItems = [
   { id: "cart", label: "Cart", icon: "🛒" },
   { id: "orders", label: "My Orders", icon: "📋" },
   { id: "family-assistant", label: "Family Shared Shopping", icon: "👨‍👩‍👧‍👦" },
-  { id: "smart-family-market", label: "স্মার্ট ফ্যামিলি বাজার", icon: "🧺" },
   { id: "rewards", label: "Rewards", icon: "🎁" },
   { id: "profile", label: "Profile", icon: "👤" }
 ];
@@ -1647,18 +1645,12 @@ function handleMenuClick(menuId) {
     setShowCheckout(false);
   }
 
-  if (menuId === "categories" || menuId === "family-assistant" || menuId === "smart-family-market") {
+  if (menuId === "categories" || menuId === "family-assistant") {
     setShowMyOrders(false);
     setShowProfile(false);
     setShowCheckout(false);
   }
 
-  if (menuId === "smart-family-market") {
-    setShowFamilyShopping(false);
-    setEditingFamilyPreferences(false);
-    setShowProductPicker(false);
-    setShowSearchBar(false);
-  }
 
   // Home / Categories / Cart live on the same page: scroll to the right place
   const scrollTargets = {
@@ -1708,7 +1700,7 @@ useEffect(() => {
 
 function handleSearchToggle() {
   // Search is part of the storefront, so first return from any other screen.
-  if (showRewards || showProfile || showMyOrders || showCheckout || activeMenu === "family-assistant" || activeMenu === "smart-family-market") {
+  if (showRewards || showProfile || showMyOrders || showCheckout || activeMenu === "family-assistant") {
     setShowRewards(false);
     setShowProfile(false);
     setShowMyOrders(false);
@@ -1733,8 +1725,6 @@ const activeNow = showRewards
   ? "cart"
   : activeMenu === "family-assistant"
   ? "family-assistant"
-  : activeMenu === "smart-family-market"
-  ? "smart-family-market"
   : activeMenu === "categories" || activeMenu === "cart"
   ? activeMenu
   : "home";
@@ -2775,13 +2765,6 @@ const productPickerPageNumbers = Array.from(
   { length: Math.min(5, totalProductPickerPages) },
   (_, index) => Math.max(1, Math.min(totalProductPickerPages - 4, safeProductPickerPage - 2)) + index
 );
-
-  // Dedicated Smart Family Market page, separate from Family Shared Shopping.
-  if (activeMenu === "smart-family-market") {
-    return withSidebar(
-      <SmartFamilyMarket products={products} onCheckout={checkoutFromFamilyAssistant} />
-    );
-  }
 
   // Dedicated Family Assistant page (separate from My Market).
   if (activeMenu === "family-assistant") {
