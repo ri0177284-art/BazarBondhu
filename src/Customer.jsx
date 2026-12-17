@@ -35,6 +35,8 @@ const CATEGORY_GROUPS = [
 
 function getProductCategory(productName = "") {
   const name = String(productName).trim().toLowerCase();
+  // চালকুমড়া একটি সবজি; নামের শুরুতে "চাল" থাকায় যেন শস্য ক্যাটাগরিতে না যায়।
+  if (/চাল\s*কুমড়া|চাল\s*কুমড়া/.test(name)) return "vegetables";
   return CATEGORY_GROUPS.find((category) => category.id !== "other" && category.match.test(name))?.id || "other";
 }
 
