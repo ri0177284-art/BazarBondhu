@@ -3165,6 +3165,11 @@ const productPickerPageNumbers = Array.from(
                     setCartPackageId("vegetable-package");
                      setIsBazarBondhuVegetablePackage(normalizeBengaliSearchText(pkg.name) === normalizeBengaliSearchText("বাজার বন্ধু প্যাকেজ"));
                     setVegetablePackageMessage("");
+                    setShowFamilyShopping(false);
+                    setShowMyOrders(false);
+                    setShowProfile(false);
+                    setShowRewards(false);
+                    setShowSearchBar(false);
                     setShowCheckout(true);
                   }}>প্যাকেজটি নিন →</button></div>
                 </div>
@@ -3782,7 +3787,7 @@ const productPickerPageNumbers = Array.from(
   🛒 আমাদের পণ্যসমূহ
 </h2>
 
-      {cart.length > 0 && (
+      {cart.length > 0 && cartPackageId !== "vegetable-package" && (
   <div style={{
     background: "white",
     padding: 18,
