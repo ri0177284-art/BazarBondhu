@@ -2345,7 +2345,7 @@ const withSidebar = (content) => (
               {cartPackageId === "weekly-family" ? "সপ্তাহে কয়দিন বাজার করতে চান?" : "মাসে কয়বার বাজার করতে চান?"}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>
-              {(cartPackageId === "weekly-family" ? [1,2,3,4,5,6,7] : [1,2,4,6,8,12]).map((count) => (
+              {(cartPackageId === "weekly-family" ? [1,2,3,4,5,6,7] : [1,2,4,6]).map((count) => (
                 <button key={count} type="button" aria-pressed={packageScheduleCount === count}
                   onClick={() => {
                     setPackageScheduleCount(count);
