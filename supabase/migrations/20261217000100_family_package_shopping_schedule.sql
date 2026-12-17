@@ -32,6 +32,10 @@ begin
     raise exception 'Invalid shopping frequency';
   end;
 
+  if v_frequency is null then
+    raise exception 'Invalid shopping frequency';
+  end if;
+
   select o.package_id into v_package_id
   from public.orders o
   where o.id = p_order_id and o.user_id = auth.uid()
@@ -46,9 +50,8 @@ begin
        or pg_catalog.jsonb_typeof(p_schedule -> 'days') <> 'array' then
       raise exception 'Invalid weekly shopping schedule';
     end if;
-    select pg_catalog.jsonb_array_length(p_schedule -> 'days'),
-           count(distinct x.value)
-      into v_selection_count, v_distinct_count
+    v_selection_count := pg_catalog.jsonb_array_length(p_schedule -> 'days');
+    select count(distinct x.value) into v_distinct_count
     from pg_catalog.jsonb_array_elements_text(p_schedule -> 'days') as x(value);
     if v_selection_count <> v_frequency or v_distinct_count <> v_frequency
        or exists (
@@ -62,9 +65,8 @@ begin
        or pg_catalog.jsonb_typeof(p_schedule -> 'dates') <> 'array' then
       raise exception 'Invalid monthly shopping schedule';
     end if;
-    select pg_catalog.jsonb_array_length(p_schedule -> 'dates'),
-           count(distinct x.value)
-      into v_selection_count, v_distinct_count
+    v_selection_count := pg_catalog.jsonb_array_length(p_schedule -> 'dates');
+    select count(distinct x.value) into v_distinct_count
     from pg_catalog.jsonb_array_elements_text(p_schedule -> 'dates') as x(value);
     if v_selection_count <> v_frequency or v_distinct_count <> v_frequency
        or exists (
