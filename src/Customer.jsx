@@ -10,8 +10,8 @@ const FAMILY_PACKAGES = [
 ];
 
 const FAMILY_PACKAGE_MINIMUMS = {
-  "weekly-family": 1000,
-  "family-monthly": 2000,
+  "weekly-family": 500,
+  "family-monthly": 500,
 };
 const BUDGET_SMART_MINIMUM = 500;
 
