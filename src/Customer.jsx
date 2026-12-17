@@ -504,6 +504,7 @@ function Customer() {
   const [vegetablePackages, setVegetablePackages] = useState([]);
   const [vegetablePackageMessage, setVegetablePackageMessage] = useState("");
   const [cartPackageId, setCartPackageId] = useState(null);
+  const [isBazarBondhuVegetablePackage, setIsBazarBondhuVegetablePackage] = useState(false);
   const [packageScheduleCount, setPackageScheduleCount] = useState(1);
   const [packageScheduleDays, setPackageScheduleDays] = useState(["saturday"]);
   const [packageScheduleDates, setPackageScheduleDates] = useState([5]);
@@ -639,7 +640,10 @@ const [showMonthlyInsight, setShowMonthlyInsight] = useState(false);
   }, [showMonthlyInsight]);
 
   useEffect(() => {
-    if (cart.length === 0) setCartPackageId(null);
+    if (cart.length === 0) {
+      setCartPackageId(null);
+      setIsBazarBondhuVegetablePackage(false);
+    }
   }, [cart.length]);
 
   useEffect(() => {
@@ -2261,7 +2265,7 @@ const withSidebar = (content) => (
   const monthlySpecialCharges = cartPackageId === "family-monthly" && cartTotal >= 5000;
   const weeklySpecialCharges = cartPackageId === "weekly-family" && cartTotal >= 2000;
   const checkoutServiceCharge = monthlySpecialCharges ? 11 : weeklySpecialCharges ? 20 : serviceCharge;
-  const checkoutDeliveryFee = monthlySpecialCharges ? 11 : weeklySpecialCharges ? 40 : deliveryFee;
+  const checkoutDeliveryFee = isBazarBondhuVegetablePackage ? 0 : monthlySpecialCharges ? 11 : weeklySpecialCharges ? 40 : deliveryFee;
   if (showCheckout) {
   return withSidebar(
     <div style={{
@@ -3000,9 +3004,9 @@ const productPickerPageNumbers = Array.from(
               </article>
               <article className="bb-campaign-slide is-delivery" aria-roledescription="slide" aria-label="৫ / ৫">
                 <div className="bb-campaign-copy bb-campaign-delivery-copy">
-                  <span className="bb-campaign-kicker">🚚 মাসিক প্যাকেজে</span>
-                  <h2><em>ডেলিভারি চার্জ মাত্র ৳১১!</em></h2>
-                  <span className="bb-campaign-wow" role="img" aria-label="WOW">🤩</span>
+                  <span className="bb-campaign-kicker">🥬 বাজার বন্ধুর নিজস্ব প্যাকেজ</span>
+                  <h2><em>বাজার বন্ধু প্যাকেজ নিলেই ডেলিভারি চার্জ সম্পূর্ণ ফ্রি!</em></h2>
+                  <span className="bb-campaign-wow" role="img" aria-label="WOW">🎉</span>
                 </div>
               </article>
             </div>
