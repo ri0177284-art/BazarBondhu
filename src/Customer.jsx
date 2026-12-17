@@ -3440,9 +3440,9 @@ const productPickerPageNumbers = Array.from(
                         </div>
                         <div className="bb-picker-product-details">
                           <strong>{productName}</strong>
-                          {brandOptions.length > 0 && (
-                            <label className="bb-picker-choice">
-                              <span>পছন্দের ব্র্যান্ড নির্বাচন করুন</span>
+                          <label className="bb-picker-choice">
+                            <span>পছন্দের ব্র্যান্ড নির্বাচন করুন</span>
+                            {brandOptions.length > 0 ? (
                               <BrandDropdown
                                 value={selectedProduct.brand || ""}
                                 ariaLabel={productName + " পছন্দের ব্র্যান্ড"}
@@ -3452,19 +3452,27 @@ const productPickerPageNumbers = Array.from(
                                   if (nextBrandProduct) setProductPickerSelectionIds((current) => ({ ...current, [productName]: nextBrandProduct.id }));
                                 }}
                               />
-                            </label>
-                          )}
-                          {availableVariants.length > 1 && (
-                            <label className="bb-picker-choice">
-                              <span>সাইজ / ভ্যারিয়েন্ট</span>
+                            ) : (
+                              <select disabled aria-label={productName + " ব্র্যান্ড এখনো যোগ করা হয়নি"}>
+                                <option>ব্র্যান্ড পরে যোগ করা হবে</option>
+                              </select>
+                            )}
+                          </label>
+                          <label className="bb-picker-choice">
+                            <span>সাইজ / ভ্যারিয়েন্ট নির্বাচন</span>
+                            {availableVariants.length > 1 ? (
                               <BrandDropdown
                                 value={selectedProduct.id}
                                 ariaLabel={productName + " সাইজ / ভ্যারিয়েন্ট"}
                                 options={availableVariants.map((item) => ({ value: item.id, label: item.variant || item.unit || "সাধারণ" }))}
                                 onChange={(variantId) => setProductPickerSelectionIds((current) => ({ ...current, [productName]: variantId }))}
                               />
-                            </label>
-                          )}
+                            ) : (
+                              <select disabled aria-label={productName + " ভ্যারিয়েন্ট এখনো যোগ করা হয়নি"}>
+                                <option>{selectedProduct.variant || selectedProduct.unit || "সাধারণ"}</option>
+                              </select>
+                            )}
+                          </label>
                           {(selectedProduct.brand || selectedProduct.variant) && <span className="bb-picker-selected-variant">{[selectedProduct.brand, selectedProduct.variant].filter(Boolean).join(" · ")}</span>}
                           <span>৳{Number(selectedProduct.price || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })} / {getProductUnit(selectedProduct)}</span>
                         </div>
