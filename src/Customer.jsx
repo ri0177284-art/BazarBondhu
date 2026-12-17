@@ -111,7 +111,7 @@ function normalizeFamilyPreferences(value = {}) {
 function normalizeShoppingList(value = []) {
   if (!Array.isArray(value)) return [];
   return value
-    .filter((item) => item?.productId && Number.isInteger(Number(item.quantity)) && Number(item.quantity) > 0)
+    .filter((item) => item?.productId && Number.isFinite(Number(item.quantity)) && Number(item.quantity) > 0)
     .map((item) => ({ productId: String(item.productId), quantity: Math.min(10000, Number(item.quantity)) }));
 }
 
@@ -573,6 +573,7 @@ const [productSearch, setProductSearch] = useState("");
 const [productPickerPage, setProductPickerPage] = useState(1);
 const [productPickerSelectionIds, setProductPickerSelectionIds] = useState({});
 const [shoppingRiceQuantities, setShoppingRiceQuantities] = useState({});
+const [shoppingPickerQuantities, setShoppingPickerQuantities] = useState({});
 const [showProductPicker, setShowProductPicker] = useState(false);
 const [savingShoppingList, setSavingShoppingList] = useState(false);
 const [loadingPreviousPackageList, setLoadingPreviousPackageList] = useState(false);
@@ -1084,10 +1085,11 @@ const [showMonthlyInsight, setShowMonthlyInsight] = useState(false);
   }
 
   function changeShoppingQuantity(product, change) {
+    const step = getWeightConfig(product)?.step || 1;
     setShoppingList((current) => current
       .map((item) => item.productId !== product.id
         ? item
-        : { ...item, quantity: Math.min(Number(product.stock), Math.max(0, Number(item.quantity) + change)) })
+        : { ...item, quantity: Math.min(Number(product.stock), Math.max(0, Math.round((Number(item.quantity) + (change * step)) * 1000) / 1000)) })
       .filter((item) => item.quantity > 0));
     setShoppingListMessage("");
   }
@@ -1099,7 +1101,7 @@ const [showMonthlyInsight, setShowMonthlyInsight] = useState(false);
       setShoppingListMessage(product.name + " তালিকা থেকে সরানো হয়েছে।");
       return;
     }
-    const quantity = Math.max(1, Math.min(Number(product.stock) || 1, Math.floor(Number(requestedQuantity) || 1)));
+    const quantity = Math.max(getWeightConfig(product)?.min || 1, Math.min(Number(product.stock) || 1, Number(requestedQuantity) || 1));
     setShoppingList((items) => [...items, { productId: product.id, quantity }]);
     setShoppingListMessage(product.name + (product.brand ? " — " + product.brand : "") + (product.variant ? " " + product.variant : "") + " তালিকায় যোগ হয়েছে।");
   }
@@ -3438,9 +3440,9 @@ const productPickerPageNumbers = Array.from(
                         </div>
                         <div className="bb-picker-product-details">
                           <strong>{productName}</strong>
-                          {brandOptions.length > 0 && (
-                            <label className="bb-picker-choice">
-                              <span>পছন্দের ব্র্যান্ড নির্বাচন করুন</span>
+                          <label className="bb-picker-choice">
+                            <span>পছন্দের ব্র্যান্ড নির্বাচন করুন</span>
+                            {brandOptions.length > 0 ? (
                               <BrandDropdown
                                 value={selectedProduct.brand || ""}
                                 ariaLabel={productName + " পছন্দের ব্র্যান্ড"}
@@ -3450,52 +3452,52 @@ const productPickerPageNumbers = Array.from(
                                   if (nextBrandProduct) setProductPickerSelectionIds((current) => ({ ...current, [productName]: nextBrandProduct.id }));
                                 }}
                               />
-                            </label>
-                          )}
-                          {availableVariants.length > 1 && (
-                            <label className="bb-picker-choice">
-                              <span>সাইজ / ভ্যারিয়েন্ট</span>
+                            ) : (
+                              <select disabled aria-label={productName + " ব্র্যান্ড এখনো যোগ করা হয়নি"}>
+                                <option>ব্র্যান্ড পরে যোগ করা হবে</option>
+                              </select>
+                            )}
+                          </label>
+                          <label className="bb-picker-choice">
+                            <span>সাইজ / ভ্যারিয়েন্ট নির্বাচন</span>
+                            {availableVariants.length > 1 ? (
                               <BrandDropdown
                                 value={selectedProduct.id}
                                 ariaLabel={productName + " সাইজ / ভ্যারিয়েন্ট"}
                                 options={availableVariants.map((item) => ({ value: item.id, label: item.variant || item.unit || "সাধারণ" }))}
                                 onChange={(variantId) => setProductPickerSelectionIds((current) => ({ ...current, [productName]: variantId }))}
                               />
-                            </label>
-                          )}
+                            ) : (
+                              <select disabled aria-label={productName + " ভ্যারিয়েন্ট এখনো যোগ করা হয়নি"}>
+                                <option>{selectedProduct.variant || selectedProduct.unit || "সাধারণ"}</option>
+                              </select>
+                            )}
+                          </label>
                           {(selectedProduct.brand || selectedProduct.variant) && <span className="bb-picker-selected-variant">{[selectedProduct.brand, selectedProduct.variant].filter(Boolean).join(" · ")}</span>}
                           <span>৳{Number(selectedProduct.price || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })} / {getProductUnit(selectedProduct)}</span>
                         </div>
-                        {productName === "চাল" && !alreadyAdded && (
-                          <div className="bb-picker-choice" style={{ marginTop: 10 }}>
-                            <span>কত কেজি চাল নিবেন?</span>
-                            <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 6 }}>
-                              <button type="button" aria-label="এক কেজি কমান" onClick={() => setShoppingRiceQuantities((current) => ({ ...current, [productName]: Math.max(1, (Number(current[productName]) || 25) - 1) }))}>−</button>
-                              <input
-                                type="number"
-                                min="1"
-                                max={Number(selectedProduct.stock) || 100}
-                                step="1"
-                                value={shoppingRiceQuantities[productName] ?? 25}
-                                aria-label="বাজারের তালিকায় চালের পরিমাণ কেজিতে"
-                                onChange={(event) => {
-                                  const value = event.target.value;
-                                  if (value === "") {
-                                    setShoppingRiceQuantities((current) => ({ ...current, [productName]: "" }));
-                                    return;
-                                  }
-                                  const quantity = Math.max(1, Math.min(Number(selectedProduct.stock) || 100, Math.floor(Number(value) || 1)));
-                                  setShoppingRiceQuantities((current) => ({ ...current, [productName]: quantity }));
-                                }}
-                                onBlur={() => setShoppingRiceQuantities((current) => ({ ...current, [productName]: Number(current[productName]) || 1 }))}
-                                style={{ width: 78, height: 36, textAlign: "center", border: "1px solid #cfe4d4", borderRadius: 9, fontSize: 15, fontWeight: 700 }}
-                              />
-                              <button type="button" aria-label="এক কেজি বাড়ান" onClick={() => setShoppingRiceQuantities((current) => ({ ...current, [productName]: Math.min(Number(selectedProduct.stock) || 100, (Number(current[productName]) || 25) + 1) }))}>+</button>
+                        {(() => {
+                          const config = getWeightConfig(selectedProduct);
+                          const minimum = config?.min || 1;
+                          const step = config?.step || 1;
+                          const defaultQuantity = productName === "চাল" ? 25 : minimum;
+                          const quantity = Number(shoppingPickerQuantities[selectedProduct.id] ?? defaultQuantity);
+                          const maxStock = Number(selectedProduct.stock) || 0;
+                          const canIncrease = quantity + step <= maxStock + 0.000001;
+                          return (
+                            <div className="bb-picker-choice" style={{ marginTop: 10 }}>
+                              <span>{config ? "কতটুকু " + productName + " নিবেন?" : "কতটি " + getProductUnit(selectedProduct) + " নিবেন?"}</span>
+                              <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 6 }}>
+                                <button type="button" aria-label={productName + " কমান"} disabled={quantity <= minimum} onClick={() => setShoppingPickerQuantities((current) => ({ ...current, [selectedProduct.id]: Math.max(minimum, Math.round((quantity - step) * 1000) / 1000) }))}>−</button>
+                                <strong style={{ minWidth: 76, textAlign: "center" }}>{formatProductQuantity(selectedProduct, quantity)}</strong>
+                                <button type="button" aria-label={productName + " বাড়ান"} disabled={!canIncrease} onClick={() => setShoppingPickerQuantities((current) => ({ ...current, [selectedProduct.id]: Math.min(maxStock, Math.round((quantity + step) * 1000) / 1000) }))}>+</button>
+                              </div>
+                              <small style={{ display: "block", marginTop: 5 }}>মোট দাম: ৳{(Number(selectedProduct.price || 0) * quantity).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</small>
+                              {maxStock < minimum && <small className="bb-weight-stock-note">এই পণ্যের পর্যাপ্ত স্টক নেই</small>}
                             </div>
-                            <small style={{ display: "block", marginTop: 5 }}>মোট দাম: ৳{(Number(selectedProduct.price || 0) * (Number(shoppingRiceQuantities[productName]) || 25)).toLocaleString("en-IN")}</small>
-                          </div>
-                        )}
-                        <button type="button" className={alreadyAdded ? "is-selected" : ""} onClick={() => addProductToShoppingList(selectedProduct, productName === "চাল" ? (Number(shoppingRiceQuantities[productName]) || 25) : 1)}>
+                          );
+                        })()}
+                        <button type="button" className={alreadyAdded ? "is-selected" : ""} onClick={() => addProductToShoppingList(selectedProduct, Number(shoppingPickerQuantities[selectedProduct.id] ?? (productName === "চাল" ? 25 : (getWeightConfig(selectedProduct)?.min || 1))))}>
                           {alreadyAdded ? "✓ যোগ হয়েছে · বাদ দিন" : "+ তালিকায় যোগ"}
                         </button>
                       </article>
