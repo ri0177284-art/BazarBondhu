@@ -1234,6 +1234,7 @@ const [showMonthlyInsight, setShowMonthlyInsight] = useState(false);
       return next;
     });
     setCartPackageId(familyPreferences.packageId);
+    setIsBazarBondhuVegetablePackage(false);
     setShoppingListMessage("নির্বাচিত পণ্যগুলো কার্টে যোগ হয়েছে।");
     handleMenuClick("cart");
   }
@@ -1281,6 +1282,7 @@ const [showMonthlyInsight, setShowMonthlyInsight] = useState(false);
       return next;
     });
     setCartPackageId(packageId);
+    setIsBazarBondhuVegetablePackage(false);
     setPendingCustomItems(normalizeCustomShoppingItems(customItems));
     setShoppingListMessage("");
     setShowCheckout(true);
@@ -1317,6 +1319,7 @@ const [showMonthlyInsight, setShowMonthlyInsight] = useState(false);
       return next;
     });
     setCartPackageId(packageId || "family-monthly");
+    setIsBazarBondhuVegetablePackage(false);
     setPendingCustomItems([]);
     setFamilyCheckoutFamilyId(familyId || null);
     setShowMyOrders(false);
@@ -1525,7 +1528,7 @@ if (
     p_flat_number: flatNumber.trim(),
     p_road_block: roadBlock.trim() || null,
     p_service_charge: monthlySpecialCharges || weeklySpecialCharges ? checkoutServiceCharge : baseServiceCharge,
-    p_delivery_fee: monthlySpecialCharges || weeklySpecialCharges ? checkoutDeliveryFee : baseDeliveryFee,
+    p_delivery_fee: isBazarBondhuVegetablePackage ? 0 : monthlySpecialCharges || weeklySpecialCharges ? checkoutDeliveryFee : baseDeliveryFee,
     p_items: cart.map(item => ({
       product_id: item.id,
       product_name: item.name,
@@ -3160,6 +3163,7 @@ const productPickerPageNumbers = Array.from(
                     if (missing) { setVegetablePackageMessage(missing.product.name + " পর্যাপ্ত স্টকে নেই।"); return; }
                     setCart(selected.map(({product,quantity}) => ({...product, quantity})));
                     setCartPackageId("vegetable-package");
+                     setIsBazarBondhuVegetablePackage(normalizeBengaliSearchText(pkg.name) === normalizeBengaliSearchText("বাজার বন্ধু প্যাকেজ"));
                     setVegetablePackageMessage("");
                     setShowCheckout(true);
                   }}>প্যাকেজটি নিন →</button></div>
