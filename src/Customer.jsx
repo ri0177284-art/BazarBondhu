@@ -2096,7 +2096,7 @@ const withSidebar = (content) => (
                           <strong>🗓️ বাজারের সময়সূচি</strong>
                           <p style={{ margin: "5px 0 0" }}>
                             {order.shopping_schedule.period === "weekly"
-                              ? `সপ্তাহে ${Number(order.shopping_schedule.frequency).toLocaleString("bn-BD")} দিন · ${(order.shopping_schedule.days || []).map((day) => ({saturday:"শনিবার",sunday:"রবিবার",monday:"সোমবার",tuesday:"মঙ্গলবার",wednesday:"বুধবার",thursday:"বৃহস্পতিবার",friday:"শুক্রবার"}[day] || day).join(" ও ")}`
+                              ? `সপ্তাহে ${Number(order.shopping_schedule.frequency).toLocaleString("bn-BD")} দিন · ${(order.shopping_schedule.days || []).map((day) => ({saturday:"শনিবার",sunday:"রবিবার",monday:"সোমবার",tuesday:"মঙ্গলবার",wednesday:"বুধবার",thursday:"বৃহস্পতিবার",friday:"শুক্রবার"}[day] || day)).join(" ও ")}`
                               : `মাসে ${Number(order.shopping_schedule.frequency).toLocaleString("bn-BD")} বার · ${(order.shopping_schedule.dates || []).map((date) => Number(date).toLocaleString("bn-BD") + " তারিখ").join(", ")}`}
                           </p>
                         </div>
