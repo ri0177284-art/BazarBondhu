@@ -1250,6 +1250,13 @@ const [showMonthlyInsight, setShowMonthlyInsight] = useState(false);
       setShoppingListMessage(unavailable.product.name + " পণ্যের পর্যাপ্ত স্টক নেই। পরিমাণ কমিয়ে আবার চেষ্টা করুন।");
       return;
     }
+    if (packageId === "weekly-family" || packageId === "family-monthly") {
+      const selectedCount = packageId === "weekly-family" ? packageScheduleDays.length : packageScheduleDates.length;
+      if (selectedCount !== packageScheduleCount) {
+        setShoppingListMessage("Checkout-এর আগে আপনার নির্বাচিত সংখ্যক বাজারের দিন/তারিখ সম্পূর্ণ করুন।");
+        return;
+      }
+    }
     setCart((current) => {
       const next = [...current];
       selectedProducts.forEach(({ product, item }) => {
@@ -2336,67 +2343,14 @@ const withSidebar = (content) => (
         />
 
         {(cartPackageId === "weekly-family" || cartPackageId === "family-monthly") && (
-          <section style={{ marginTop: 18, padding: 14, border: "1px solid #dcebe0", borderRadius: 14, background: "linear-gradient(145deg,#f5fbf6,#ffffff)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 5 }}>
-              <span aria-hidden="true">🗓️</span>
-              <strong style={{ color: "#176b40", fontSize: 15 }}>আমার বাজারের সময়সূচি</strong>
-            </div>
-            <p style={{ margin: "0 0 12px", color: "#718076", fontSize: 12 }}>
-              {cartPackageId === "weekly-family" ? "সপ্তাহে কয়দিন বাজার করতে চান?" : "মাসে কয়বার বাজার করতে চান?"}
-            </p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>
-              {(cartPackageId === "weekly-family" ? [1,2,3,4,5,6,7] : [1,2,4,6]).map((count) => (
-                <button key={count} type="button" aria-pressed={packageScheduleCount === count}
-                  onClick={() => {
-                    setPackageScheduleCount(count);
-                    if (cartPackageId === "weekly-family") setPackageScheduleDays((current) => current.slice(0, count));
-                    else setPackageScheduleDates((current) => current.slice(0, count));
-                  }}
-                  style={{ minWidth: 43, padding: "8px 10px", borderRadius: 9, border: packageScheduleCount === count ? "1px solid #16834a" : "1px solid #dce5df", background: packageScheduleCount === count ? "#e8f5ed" : "#fff", color: packageScheduleCount === count ? "#087f45" : "#52665a", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
-                  {count.toLocaleString("bn-BD")} {cartPackageId === "weekly-family" ? "দিন" : "বার"}
-                </button>
-              ))}
-            </div>
-            <div style={{ height: 1, background: "#e5eee7", margin: "14px 0" }} />
-            <strong style={{ display: "block", color: "#31543d", fontSize: 13, marginBottom: 4 }}>
-              {cartPackageId === "weekly-family" ? "কোন কোন দিন বাজার চান?" : "কোন কোন তারিখে বাজার চান?"}
-            </strong>
-            <small style={{ display: "block", color: "#718076", marginBottom: 10 }}>
+          <section style={{ marginTop: 18, padding: 13, border: "1px solid #dcebe0", borderRadius: 12, background: "#f5fbf6" }}>
+            <strong style={{ display: "block", color: "#176b40", fontSize: 14 }}>🗓️ আপনার নির্বাচিত বাজারের সময়সূচি</strong>
+            <p style={{ margin: "6px 0 0", color: "#52665a", fontSize: 13 }}>
               {cartPackageId === "weekly-family"
-                ? `মোট ${packageScheduleCount.toLocaleString("bn-BD")}টি দিন নির্বাচন করুন`
-                : `মোট ${packageScheduleCount.toLocaleString("bn-BD")}টি তারিখ নির্বাচন করুন`}
-            </small>
-            {cartPackageId === "weekly-family" ? (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", gap: 7 }}>
-                {[
-                  ["saturday","শনিবার"],["sunday","রবিবার"],["monday","সোমবার"],["tuesday","মঙ্গলবার"],
-                  ["wednesday","বুধবার"],["thursday","বৃহস্পতিবার"],["friday","শুক্রবার"]
-                ].map(([value,label]) => {
-                  const selected = packageScheduleDays.includes(value);
-                  return <button key={value} type="button" aria-pressed={selected}
-                    onClick={() => setPackageScheduleDays((current) => selected ? current.filter((day) => day !== value) : current.length < packageScheduleCount ? [...current,value] : current)}
-                    style={{ padding: "9px 5px", borderRadius: 9, border: selected ? "1px solid #16834a" : "1px solid #e0e9e2", background: selected ? "#e8f5ed" : "#fff", color: selected ? "#087f45" : "#52665a", fontSize: 12, fontWeight: selected ? 700 : 500, cursor: "pointer" }}>
-                    {label}{selected ? " ✓" : ""}
-                  </button>;
-                })}
-              </div>
-            ) : (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(7,minmax(0,1fr))", gap: 5 }}>
-                {Array.from({ length: 31 }, (_, index) => index + 1).map((date) => {
-                  const selected = packageScheduleDates.includes(date);
-                  return <button key={date} type="button" aria-pressed={selected}
-                    onClick={() => setPackageScheduleDates((current) => selected ? current.filter((day) => day !== date) : current.length < packageScheduleCount ? [...current,date].sort((a,b) => a-b) : current)}
-                    style={{ minWidth: 0, padding: "8px 2px", borderRadius: 8, border: selected ? "1px solid #16834a" : "1px solid #e0e9e2", background: selected ? "#e8f5ed" : "#fff", color: selected ? "#087f45" : "#52665a", fontSize: 12, fontWeight: selected ? 700 : 500, cursor: "pointer" }}>
-                    {date.toLocaleString("bn-BD")}{selected ? "✓" : ""}
-                  </button>;
-                })}
-              </div>
-            )}
-            <p style={{ margin: "10px 0 0", color: (cartPackageId === "weekly-family" ? packageScheduleDays.length : packageScheduleDates.length) === packageScheduleCount ? "#16834a" : "#a15b12", fontSize: 12 }}>
-              {(cartPackageId === "weekly-family" ? packageScheduleDays.length : packageScheduleDates.length) === packageScheduleCount
-                ? "✓ আপনার বাজারের সময়সূচি নির্বাচন সম্পন্ন"
-                : `আর ${(packageScheduleCount - (cartPackageId === "weekly-family" ? packageScheduleDays.length : packageScheduleDates.length)).toLocaleString("bn-BD")}টি নির্বাচন বাকি`}
+                ? `সপ্তাহে ${packageScheduleCount.toLocaleString("bn-BD")} দিন · ${packageScheduleDays.map((day) => ({saturday:"শনিবার",sunday:"রবিবার",monday:"সোমবার",tuesday:"মঙ্গলবার",wednesday:"বুধবার",thursday:"বৃহস্পতিবার",friday:"শুক্রবার"}[day] || day)).join(" ও ")}`
+                : `মাসে ${packageScheduleCount.toLocaleString("bn-BD")} বার · ${packageScheduleDates.map((date) => Number(date).toLocaleString("bn-BD") + " তারিখ").join(", ")}`}
             </p>
+            <small style={{ display: "block", color: "#718076", marginTop: 5 }}>সময় ও তারিখ প্যাকেজের পণ্য বাছাইয়ের সময় নির্ধারণ করা হয়েছে।</small>
           </section>
         )}
 
@@ -3299,7 +3253,14 @@ const productPickerPageNumbers = Array.from(
                     type="button"
                     aria-pressed={familyPreferencesDraft.packageId === item.id}
                     className={familyPreferencesDraft.packageId === item.id ? "bb-package-option is-selected" : "bb-package-option"}
-                    onClick={() => setFamilyPreferencesDraft((value) => ({ ...value, packageId: item.id }))}
+                    onClick={() => {
+                      if (familyPreferencesDraft.packageId !== item.id) {
+                        setPackageScheduleCount(1);
+                        setPackageScheduleDays(["saturday"]);
+                        setPackageScheduleDates([5]);
+                      }
+                      setFamilyPreferencesDraft((value) => ({ ...value, packageId: item.id }));
+                    }}
                   >
                     <strong>{item.label}</strong>
                     <small>{item.detail}</small>
@@ -3605,6 +3566,71 @@ const productPickerPageNumbers = Array.from(
             </div>}
           </div>
           )}
+          {(familyPreferences.packageId === "weekly-family" || familyPreferences.packageId === "family-monthly") && (
+            <section style={{ margin: "16px 0", padding: 14, border: "1px solid #dcebe0", borderRadius: 14, background: "linear-gradient(145deg,#f5fbf6,#ffffff)" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 5 }}>
+                <span aria-hidden="true">🗓️</span>
+                <strong style={{ color: "#176b40", fontSize: 15 }}>আমার বাজারের সময়সূচি</strong>
+              </div>
+              <p style={{ margin: "0 0 12px", color: "#718076", fontSize: 12 }}>
+                {familyPreferences.packageId === "weekly-family" ? "সপ্তাহে কয়দিন বাজার করতে চান?" : "মাসে কয়বার বাজার করতে চান?"}
+              </p>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>
+                {(familyPreferences.packageId === "weekly-family" ? [1,2,3,4,5,6,7] : [1,2,4,6]).map((count) => (
+                  <button key={count} type="button" aria-pressed={packageScheduleCount === count}
+                    onClick={() => {
+                      setPackageScheduleCount(count);
+                      if (familyPreferences.packageId === "weekly-family") setPackageScheduleDays((current) => current.slice(0, count));
+                      else setPackageScheduleDates((current) => current.slice(0, count));
+                    }}
+                    style={{ minWidth: 43, padding: "8px 10px", borderRadius: 9, border: packageScheduleCount === count ? "1px solid #16834a" : "1px solid #dce5df", background: packageScheduleCount === count ? "#e8f5ed" : "#fff", color: packageScheduleCount === count ? "#087f45" : "#52665a", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+                    {count.toLocaleString("bn-BD")} {familyPreferences.packageId === "weekly-family" ? "দিন" : "বার"}
+                  </button>
+                ))}
+              </div>
+              <div style={{ height: 1, background: "#e5eee7", margin: "14px 0" }} />
+              <strong style={{ display: "block", color: "#31543d", fontSize: 13, marginBottom: 4 }}>
+                {familyPreferences.packageId === "weekly-family" ? "কোন কোন দিন বাজার চান?" : "কোন কোন তারিখে বাজার চান?"}
+              </strong>
+              <small style={{ display: "block", color: "#718076", marginBottom: 10 }}>
+                {familyPreferences.packageId === "weekly-family"
+                  ? `মোট ${packageScheduleCount.toLocaleString("bn-BD")}টি দিন নির্বাচন করুন`
+                  : `মোট ${packageScheduleCount.toLocaleString("bn-BD")}টি তারিখ নির্বাচন করুন`}
+              </small>
+              {familyPreferences.packageId === "weekly-family" ? (
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", gap: 7 }}>
+                  {[
+                    ["saturday","শনিবার"],["sunday","রবিবার"],["monday","সোমবার"],["tuesday","মঙ্গলবার"],
+                    ["wednesday","বুধবার"],["thursday","বৃহস্পতিবার"],["friday","শুক্রবার"]
+                  ].map(([value,label]) => {
+                    const selected = packageScheduleDays.includes(value);
+                    return <button key={value} type="button" aria-pressed={selected}
+                      onClick={() => setPackageScheduleDays((current) => selected ? current.filter((day) => day !== value) : current.length < packageScheduleCount ? [...current,value] : current)}
+                      style={{ padding: "9px 5px", borderRadius: 9, border: selected ? "1px solid #16834a" : "1px solid #e0e9e2", background: selected ? "#e8f5ed" : "#fff", color: selected ? "#087f45" : "#52665a", fontSize: 12, fontWeight: selected ? 700 : 500, cursor: "pointer" }}>
+                      {label}{selected ? " ✓" : ""}
+                    </button>;
+                  })}
+                </div>
+              ) : (
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(7,minmax(0,1fr))", gap: 5 }}>
+                  {Array.from({ length: 31 }, (_, index) => index + 1).map((date) => {
+                    const selected = packageScheduleDates.includes(date);
+                    return <button key={date} type="button" aria-pressed={selected}
+                      onClick={() => setPackageScheduleDates((current) => selected ? current.filter((day) => day !== date) : current.length < packageScheduleCount ? [...current,date].sort((a,b) => a-b) : current)}
+                      style={{ minWidth: 0, padding: "8px 2px", borderRadius: 8, border: selected ? "1px solid #16834a" : "1px solid #e0e9e2", background: selected ? "#e8f5ed" : "#fff", color: selected ? "#087f45" : "#52665a", fontSize: 12, fontWeight: selected ? 700 : 500, cursor: "pointer" }}>
+                      {date.toLocaleString("bn-BD")}{selected ? "✓" : ""}
+                    </button>;
+                  })}
+                </div>
+              )}
+              <p style={{ margin: "10px 0 0", color: (familyPreferences.packageId === "weekly-family" ? packageScheduleDays.length : packageScheduleDates.length) === packageScheduleCount ? "#16834a" : "#a15b12", fontSize: 12 }}>
+                {(familyPreferences.packageId === "weekly-family" ? packageScheduleDays.length : packageScheduleDates.length) === packageScheduleCount
+                  ? "✓ আপনার বাজারের সময়সূচি নির্বাচন সম্পন্ন"
+                  : `আর ${(packageScheduleCount - (familyPreferences.packageId === "weekly-family" ? packageScheduleDays.length : packageScheduleDates.length)).toLocaleString("bn-BD")}টি নির্বাচন বাকি`}
+              </p>
+            </section>
+          )}
+
           <div className="bb-planner-actions">
             <button type="button" className="bb-save-list-button" disabled={savingShoppingList} onClick={saveShoppingList}>
               {savingShoppingList ? "সেভ হচ্ছে…" : "তালিকা সেভ করুন"}
