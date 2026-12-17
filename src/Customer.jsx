@@ -3196,8 +3196,10 @@ const productPickerPageNumbers = Array.from(
                     if (!selected.length) { setVegetablePackageMessage("এই প্যাকেজের পণ্যগুলো এখনো অ্যাপে সক্রিয় পণ্য হিসেবে মেলেনি। অ্যাডমিনের সঙ্গে যোগাযোগ করুন।"); return; }
                     const missing = selected.find(({product,quantity}) => Number(product.stock) < quantity);
                     if (missing) { setVegetablePackageMessage(missing.product.name + " পর্যাপ্ত স্টকে নেই।"); return; }
-                    setCart((current) => { const next=[...current]; selected.forEach(({product,quantity}) => { const index=next.findIndex((entry)=>String(entry.id)===String(product.id)); if(index>=0) next[index]={...next[index],quantity:Math.min(Number(product.stock),Number(next[index].quantity||0)+quantity)}; else next.push({...product,quantity}); }); return next; });
-                    setCartPackageId("vegetable-package"); setVegetablePackageMessage(pkg.name + " কার্টে যোগ হয়েছে।"); handleMenuClick("cart");
+                    setCart(selected.map(({product,quantity}) => ({...product, quantity})));
+                    setCartPackageId("vegetable-package");
+                    setVegetablePackageMessage("");
+                    setShowCheckout(true);
                   }}>প্যাকেজটি নিন →</button></div>
                 </div>
               </article>
