@@ -638,6 +638,16 @@ function App() {
             {filteredOrders.length === 0 ? <div className="panel empty-state"><span>▤</span><strong>{orderQuery || orderStatusFilter !== "all" ? "কোনো অর্ডার মেলেনি" : "এখনো অর্ডার আসেনি"}</strong><p>ফিল্টার বদলে আবার দেখুন।</p></div> : <div className="orders-list">{filteredOrders.map((order) => {
               const itemsForOrder = orderItems.filter((item) => item.order_id === order.id);
               return <article className="panel order-card" key={order.id}><div className="order-card-top"><div><span className="order-id">অর্ডার #{String(order.id).slice(-6)}</span><p>{new Date(order.created_at).toLocaleString("bn-BD")}</p></div><strong className="order-total">{money(order.total)}</strong></div><div className="order-customer"><div className="customer-avatar">{(order.customer_name || "?").slice(0, 1)}</div><div><strong>{order.customer_name || "—"}</strong><p>{order.phone || "ফোন দেওয়া হয়নি"}</p><p>{order.delivery_address || "ঠিকানা দেওয়া হয়নি"}</p></div></div>
+                {order.shopping_schedule && (
+                  <div style={{ margin: "10px 0", padding: 12, borderRadius: 10, border: "1px solid #d8eadc", background: "#f0f8f2", color: "#31543d", fontSize: 13 }}>
+                    <strong>🗓️ কাস্টমারের বাজারের সময়সূচি</strong>
+                    <p style={{ margin: "5px 0 0" }}>
+                      {order.shopping_schedule.period === "weekly"
+                        ? `সপ্তাহে ${Number(order.shopping_schedule.frequency).toLocaleString("bn-BD")} দিন · ${(order.shopping_schedule.days || []).map((day) => ({saturday:"শনিবার",sunday:"রবিবার",monday:"সোমবার",tuesday:"মঙ্গলবার",wednesday:"বুধবার",thursday:"বৃহস্পতিবার",friday:"শুক্রবার"}[day] || day)).join(" ও ")}`
+                        : `মাসে ${Number(order.shopping_schedule.frequency).toLocaleString("bn-BD")} বার · ${(order.shopping_schedule.dates || []).map((date) => Number(date).toLocaleString("bn-BD") + " তারিখ").join(", ")}`}
+                    </p>
+                  </div>
+                )}
                 <div className="order-items">{itemsForOrder.map((item) => <div className="order-line" key={item.id}><span>{item.product_name || "পণ্য"} × {item.quantity} {item.product_id ? (products.find((product) => product.id === item.product_id)?.unit || "টি") : "টি"}{item.product_id == null && <small style={{ display: "block", color: "#9a6700" }}>কাস্টম পণ্য</small>}</span><span>{item.product_id == null && order.custom_items_status === "pending" ? "দাম নির্ধারণ বাকি" : money(item.line_total ?? Number(item.unit_price) * Number(item.quantity))}</span></div>)}<div className="order-line order-fee"><span>সার্ভিস + ডেলিভারি</span><span>{money(Number(order.service_charge || 0) + Number(order.delivery_fee || 0))}</span></div></div>
                 {order.custom_items_status === "pending" && (
                   <div style={{ marginTop: 12, padding: 14, borderRadius: 12, border: "1px solid #ead9ad", background: "#fffaf0" }}>
