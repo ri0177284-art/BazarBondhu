@@ -10,8 +10,8 @@ const FAMILY_PACKAGES = [
 ];
 
 const FAMILY_PACKAGE_MINIMUMS = {
-  "weekly-family": 1000,
-  "family-monthly": 2000,
+  "weekly-family": 500,
+  "family-monthly": 500,
 };
 const BUDGET_SMART_MINIMUM = 500;
 
@@ -1424,7 +1424,7 @@ if (
     alert(`Budget Smart থেকে অর্ডার করতে পণ্যের মূল্য কমপক্ষে ৳${budgetSmartMinimum.toLocaleString("en-IN")} হতে হবে। ডেলিভারি ও সার্ভিস চার্জ বাদে আরও ৳${remaining.toLocaleString("en-IN", { maximumFractionDigits: 2 })} টাকার পণ্য যোগ করুন।`);
     return;
   }
-  if (pendingCustomItems.length === 0 && packageMinimum > 0 && cartTotal < packageMinimum) {
+  if (packageMinimum > 0 && cartTotal < packageMinimum) {
     const remaining = packageMinimum - cartTotal;
     const packageLabel = FAMILY_PACKAGES.find((item) => item.id === cartPackageId)?.label || "প্যাকেজ";
     alert(
@@ -2446,7 +2446,7 @@ const withSidebar = (content) => (
           }}>
             🧾 অর্ডারের হিসাব
           </h3>
-          {pendingCustomItems.length === 0 && getFamilyPackageMinimum(cartPackageId) > 0 && (
+          {getFamilyPackageMinimum(cartPackageId) > 0 && (
             <p role="status" style={{
               color: cartTotal >= getFamilyPackageMinimum(cartPackageId) ? "#087f45" : "#9a5b00",
               background: cartTotal >= getFamilyPackageMinimum(cartPackageId) ? "#e8f5ed" : "#fff6e5",
