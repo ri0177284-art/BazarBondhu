@@ -123,6 +123,7 @@ export default function FreshVegetableMarket({ user, onPrepareOrder }) {
       setSaving(false);
       return;
     }
+    await supabase.from("fresh_market_reminders").update({ status: "skipped" }).eq("plan_id", plan.id).eq("status", "pending").gte("market_date", today);
     const { error: clearError } = await supabase.from("fresh_market_plan_items").delete().eq("plan_id", plan.id);
     if (clearError) {
       setMessage("আগের তালিকা আপডেট করা যায়নি: " + clearError.message);
