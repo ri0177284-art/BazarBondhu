@@ -1711,6 +1711,7 @@ const menuItems = [
   { id: "cart", label: "Cart", icon: "🛒" },
   { id: "orders", label: "My Orders", icon: "📋" },
   { id: "family-assistant", label: "Family Shared Shopping", icon: "👨‍👩‍👧‍👦" },
+  { id: "market-report", label: "বাজারের হিসাব", icon: "📊" },
   { id: "rewards", label: "Rewards", icon: "🎁" },
   { id: "profile", label: "Profile", icon: "👤" }
 ];
@@ -1720,7 +1721,8 @@ function handleMenuClick(menuId) {
   const isCurrentScreenOpen =
     (menuId === "profile" && showProfile) ||
     (menuId === "rewards" && showRewards) ||
-    (menuId === "orders" && showMyOrders);
+    (menuId === "orders" && showMyOrders) ||
+    (menuId === "market-report" && activeMenu === "market-report");
 
   if (isCurrentScreenOpen) {
     setShowProfile(false);
@@ -1763,7 +1765,7 @@ function handleMenuClick(menuId) {
     setShowCheckout(false);
   }
 
-  if (menuId === "categories" || menuId === "family-assistant") {
+  if (menuId === "categories" || menuId === "family-assistant" || menuId === "market-report") {
     setShowMyOrders(false);
     setShowProfile(false);
     setShowCheckout(false);
@@ -1843,6 +1845,8 @@ const activeNow = showRewards
   ? "cart"
   : activeMenu === "family-assistant"
   ? "family-assistant"
+  : activeMenu === "market-report"
+  ? "market-report"
   : activeMenu === "categories" || activeMenu === "cart"
   ? activeMenu
   : "home";
@@ -2919,6 +2923,37 @@ const productPickerPageNumbers = Array.from(
     );
   }
 
+  if (activeMenu === "market-report") {
+    return withSidebar(
+      <main className="bb-storefront-content bb-market-report-page">
+              <section className="bb-monthly-report-card" aria-labelledby="bb-monthly-report-title">
+        <div className="bb-monthly-report-heading">
+          <span aria-hidden="true">▮</span>
+          <h2 id="bb-monthly-report-title">{packageReportPeriodLabel} বাজারের হিসাব</h2>
+        </div>
+        <div className="bb-monthly-report-grid">
+          <div className="bb-monthly-report-stat">
+            <span className="bb-report-icon" aria-hidden="true">🛒</span>
+            <div><span>পণ্যের খরচ</span><strong>৳ {monthlySpend.toLocaleString("bn-BD", { maximumFractionDigits: 0 })}</strong></div>
+          </div>
+          <div className="bb-monthly-report-stat">
+            <span className="bb-report-icon" aria-hidden="true">📦</span>
+            <div><span>মোট পণ্য</span><strong>{monthlyProductCount.toLocaleString("bn-BD")} টি</strong></div>
+          </div>
+          <div className="bb-monthly-report-stat">
+            <span className="bb-report-icon bb-report-check" aria-hidden="true">✓</span>
+            <div><span>ডেলিভারি সম্পন্ন</span><strong>{deliveredOrdersCount.toLocaleString("bn-BD")} টি অর্ডার</strong></div>
+          </div>
+          <div className={`bb-monthly-report-stat ${monthlySpendComparison !== null && monthlySpendComparison < 0 ? "is-down" : "is-up"}`}>
+            <span className="bb-report-icon" aria-hidden="true">↗</span>
+            <div><span>{previousPeriodLabel}</span><strong>{monthlySpendComparisonLabel}</strong></div>
+          </div>
+        </div>
+      </section>
+      </main>
+    );
+  }
+
   return withSidebar(
     <div className={`bb-storefront-content${showFamilyShopping ? " bb-my-market-page" : ""}`}>
       <div ref={searchBarRef} className={"bb-store-search" + (!showSearchBar ? " bb-store-search-hidden-mobile" : "")}>
@@ -3257,30 +3292,7 @@ const productPickerPageNumbers = Array.from(
       />
 
 
-      <section className="bb-monthly-report-card" aria-labelledby="bb-monthly-report-title">
-        <div className="bb-monthly-report-heading">
-          <span aria-hidden="true">▮</span>
-          <h2 id="bb-monthly-report-title">{packageReportPeriodLabel} বাজারের হিসাব</h2>
-        </div>
-        <div className="bb-monthly-report-grid">
-          <div className="bb-monthly-report-stat">
-            <span className="bb-report-icon" aria-hidden="true">🛒</span>
-            <div><span>পণ্যের খরচ</span><strong>৳ {monthlySpend.toLocaleString("bn-BD", { maximumFractionDigits: 0 })}</strong></div>
-          </div>
-          <div className="bb-monthly-report-stat">
-            <span className="bb-report-icon" aria-hidden="true">📦</span>
-            <div><span>মোট পণ্য</span><strong>{monthlyProductCount.toLocaleString("bn-BD")} টি</strong></div>
-          </div>
-          <div className="bb-monthly-report-stat">
-            <span className="bb-report-icon bb-report-check" aria-hidden="true">✓</span>
-            <div><span>ডেলিভারি সম্পন্ন</span><strong>{deliveredOrdersCount.toLocaleString("bn-BD")} টি অর্ডার</strong></div>
-          </div>
-          <div className={`bb-monthly-report-stat ${monthlySpendComparison !== null && monthlySpendComparison < 0 ? "is-down" : "is-up"}`}>
-            <span className="bb-report-icon" aria-hidden="true">↗</span>
-            <div><span>{previousPeriodLabel}</span><strong>{monthlySpendComparisonLabel}</strong></div>
-          </div>
-        </div>
-      </section>
+
 
       <section id="bb-category-section" className="bb-category-section" aria-labelledby="bb-category-title">
         <div className="bb-category-heading">
