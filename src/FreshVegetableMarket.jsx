@@ -277,10 +277,6 @@ export default function FreshVegetableMarket({ user, onPrepareOrder }) {
             </>
           )}
 
-          <div className="bb-fresh-summary">
-            <div><span>আনুমানিক পণ্যমূল্য</span><strong>{money(estimatedTotal)}</strong></div>
-            <small>Checkout করতে পণ্যের মূল্য কমপক্ষে ৳৫০০ হতে হবে। চূড়ান্ত অর্ডারের আগে বর্তমান দাম ও স্টক আবার যাচাই হবে।</small>
-          </div>
           {scheduleEnabled ? (
             <button type="button" className="bb-fresh-save" onClick={() => void savePlan()} disabled={saving || !catalog.length}>{saving ? "সেভ হচ্ছে…" : planId ? "নিয়মিত বাজারের তালিকা সেভ করুন" : "নিয়মিত বাজারের শিডিউল সেভ করুন"}</button>
           ) : (
