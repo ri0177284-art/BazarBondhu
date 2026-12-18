@@ -11,7 +11,7 @@ const VEGETABLES = [
   { name: "বেগুন", kcal: 25, note: "ফাইবার" },
   { name: "শসা", kcal: 12, note: "পানি ও অল্প ফাইবার" },
   { name: "মিষ্টি কুমড়া", kcal: 26, note: "বিটা-ক্যারোটিন" },
-  { name: "গাজর", kcal: 41, note: "বিটা-ক্যারোটিন" },
+  { name: "ব্রকলি", kcal: 34, note: "ভিটামিন C ও K" },
   { name: "আলু", kcal: 77, note: "কার্বোহাইড্রেট ও পটাশিয়াম" },
   { name: "সবুজ শিম", kcal: 31, note: "ফাইবার ও ভিটামিন C" },
   { name: "পেঁয়াজ", kcal: 40, note: "ফাইবার ও উদ্ভিজ্জ উপাদান" },
@@ -208,18 +208,18 @@ export default function NutritionGuide({ user }) {
         <div className="bb-nutrition-veg-grid">
           {VEGETABLES.map((vegetable, index) => (
             <article className="bb-nutrition-veg-card" key={vegetable.name + index}>
-              <span className="bb-nutrition-veg-icon">{["🥬","🍅","🥕","🥬","🥦","🍆","🥒","🎃","🥕","🥔","🫛","🧅"][index]}</span>
+              <span className="bb-nutrition-veg-icon">{["🥬","🍅","🥕","🥬","🥦","🍆","🥒","🎃","🥦","🥔","🫛","🧅"][index]}</span>
               <div><strong>{vegetable.name}</strong><small>{vegetable.note}</small></div>
               <b>{formatNumber(vegetable.kcal)} <small>kcal</small></b>
             </article>
           ))}
         </div>
-        <p className="bb-nutrition-source">ক্যালরির মান USDA-এর সাধারণ পুষ্টি-তথ্য থেকে নেওয়া আনুমানিক রেফারেন্স; স্থানীয় জাত ও রান্নায় পার্থক্য হতে পারে।</p>
+        <p className="bb-nutrition-source">ক্যালরির মান USDA-এর সাধারণ পুষ্টি-তথ্য থেকে নেওয়া আনুমানিক রেফারেন্স; স্থানীয় জাত ও রান্নায় পার্থক্য হতে পারে। দৈনিক ক্যালরি হিসাবের সূত্র: Health Canada / Dietary Reference Intakes (IOM)।</p>
       </section>
 
       <section className="bb-nutrition-guidance">
         <span>🌿</span>
-        <div><strong>প্রতিদিনের সবজি খাওয়ার সাধারণ নির্দেশনা</strong><p>বাংলাদেশের জাতীয় খাদ্য নির্দেশিকায় দৈনিক অন্তত ১০০ গ্রাম শাক ও ২০০ গ্রাম অন্যান্য সবজির কথা বলা হয়েছে। এটি সাধারণ নির্দেশনা; শিশুদের পরিমাণ বয়স, ক্ষুধা ও বৃদ্ধির ওপর নির্ভর করে।</p></div>
+        <div><strong>প্রতিদিনের সবজি খাওয়ার সাধারণ নির্দেশনা</strong><p>বাংলাদেশের জাতীয় খাদ্য নির্দেশিকায় দৈনিক অন্তত ১০০ গ্রাম শাক, ২০০ গ্রাম অন্যান্য সবজি এবং ২টি মৌসুমি ফল (প্রতিটি প্রায় ৫০ গ্রাম) খাওয়ার কথা বলা হয়েছে। এটি সাধারণ নির্দেশনা; শিশুদের পরিমাণ বয়স, ক্ষুধা ও বৃদ্ধির ওপর নির্ভর করে।</p></div>
       </section>
 
       <p className="bb-nutrition-disclaimer">গুরুত্বপূর্ণ: ক্যালরি ও পুষ্টির হিসাবগুলো সাধারণ অনুমান, চিকিৎসা-পরামর্শ নয়। গর্ভাবস্থা, ডায়াবেটিস, কিডনি/হৃদরোগ, খাবারে অ্যালার্জি, শিশুর বৃদ্ধি বা বিশেষ খাদ্যচাহিদা থাকলে নিবন্ধিত পুষ্টিবিদ/চিকিৎসকের পরামর্শ নিন। এই গাইড শিশুদের জন্য নির্দিষ্ট চিকিৎসাগত খাদ্যতালিকা তৈরি করে না।</p>
