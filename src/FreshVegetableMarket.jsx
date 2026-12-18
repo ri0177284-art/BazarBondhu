@@ -269,6 +269,7 @@ export default function FreshVegetableMarket({ user, onPrepareOrder, additionalP
         <>
           <div className="bb-fresh-section-heading"><div><h3>১. আপনার পছন্দের সবজি বেছে নিন</h3><p>প্রতি পেজে ১০টি করে সবজি দেখাবে।</p></div><span>{selectedProducts.length}টি নির্বাচিত</span></div>
           {catalog.length ? (
+            <>
             <div className="bb-fresh-products">
               {visibleCatalog.map((product) => {
                 const quantity = Number(quantities[product.id]) || 0;
@@ -294,6 +295,7 @@ export default function FreshVegetableMarket({ user, onPrepareOrder, additionalP
                 <button type="button" onClick={() => setProductPage((page) => Math.min(totalProductPages, page + 1))} disabled={productPage === totalProductPages}>পরের পৃষ্ঠা →</button>
               </nav>
             )}
+            </>
           ) : <p className="bb-fresh-empty">অ্যাডমিন এখনো সবজির তালিকা তৈরি করেননি।</p>}
 
           <section className="bb-fresh-extras" aria-labelledby="bb-fresh-extras-title">
