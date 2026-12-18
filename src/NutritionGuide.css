@@ -1,0 +1,63 @@
+.bb-nutrition-page{max-width:100%;padding-top:22px}
+.bb-nutrition-wrap{max-width:900px;margin:0 auto;padding:0 0 34px;color:#203528}
+.bb-nutrition-hero{display:flex;align-items:center;gap:16px;padding:23px;border:1px solid #e0ece2;border-radius:20px;background:linear-gradient(125deg,#f1faf2,#fff 72%);margin-bottom:18px}
+.bb-nutrition-hero-icon{display:grid;place-items:center;width:58px;height:58px;flex:0 0 58px;border-radius:17px;background:#e2f4e5;font-size:30px}
+.bb-nutrition-hero p{margin:0 0 5px;color:#168048;font-size:10px;font-weight:900;letter-spacing:1.1px}
+.bb-nutrition-hero h1{margin:0 0 6px;font-size:22px;line-height:1.3;color:#183c27}
+.bb-nutrition-hero span{font-size:13px;color:#718077}
+.bb-nutrition-section{padding:19px;margin-bottom:16px;border:1px solid #e5ece6;border-radius:18px;background:#fff;box-shadow:0 5px 20px rgba(28,66,39,.035)}
+.bb-nutrition-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+.bb-nutrition-section-head h2{margin:0 0 4px;font-size:17px;color:#24412e}
+.bb-nutrition-section-head p{margin:0;font-size:12px;color:#78867c}
+.bb-nutrition-count{padding:6px 10px;border-radius:20px;background:#edf8ef;color:#167944;font-size:12px;font-weight:800;white-space:nowrap}
+.bb-nutrition-empty{display:grid;justify-items:center;padding:26px 12px;text-align:center;background:#f8fbf8;border:1px dashed #dce9df;border-radius:14px}
+.bb-nutrition-empty span{font-size:34px;margin-bottom:7px}
+.bb-nutrition-empty strong{font-size:14px}
+.bb-nutrition-empty p{margin:5px 0 0;font-size:12px;color:#78867c}
+.bb-nutrition-member-list{display:grid;gap:10px}
+.bb-nutrition-member{display:flex;align-items:flex-start;gap:12px;padding:13px;border:1px solid #e9efe9;border-radius:14px;background:#fff}
+.bb-nutrition-avatar{display:grid;place-items:center;width:43px;height:43px;flex:0 0 43px;border-radius:13px;background:#f0f7f0;font-size:23px}
+.bb-nutrition-member-main{min-width:0;flex:1}
+.bb-nutrition-member-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bb-nutrition-member-title strong{font-size:14px}
+.bb-nutrition-member-title span{padding:3px 7px;border-radius:12px;background:#f1f6f2;color:#6c7d70;font-size:10px}
+.bb-nutrition-member-main>p{margin:5px 0 8px;color:#78867c;font-size:11px}
+.bb-nutrition-calorie{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;color:#117744}
+.bb-nutrition-calorie strong{font-size:14px}
+.bb-nutrition-calorie small{font-size:10px;color:#849087}
+.bb-nutrition-child-note{padding:8px 10px;border-radius:9px;background:#fff8e9;color:#896522;font-size:11px;line-height:1.5}
+.bb-nutrition-remove{border:0;background:transparent;color:#a0aaa2;font-size:23px;line-height:1;cursor:pointer}
+.bb-nutrition-remove:hover{color:#c34a4a}
+.bb-nutrition-add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:13px;padding:13px;border:1px dashed #91c7a0;border-radius:12px;background:#f6fbf7;color:#177b43;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.bb-nutrition-add span{font-size:20px}
+.bb-nutrition-form{display:grid;gap:12px;margin-top:14px;padding:15px;border-radius:14px;background:#f7faf7;border:1px solid #e4eee5}
+.bb-nutrition-form-title{display:flex;justify-content:space-between;align-items:center}
+.bb-nutrition-form-title strong{font-size:14px}
+.bb-nutrition-form-title button{border:0;background:none;color:#738078;font:inherit;font-size:12px;cursor:pointer}
+.bb-nutrition-form label{display:grid;gap:6px;color:#526257;font-size:12px;font-weight:700}
+.bb-nutrition-form input,.bb-nutrition-form select{width:100%;min-height:43px;padding:10px 11px;border:1px solid #dce7de;border-radius:9px;background:#fff;color:#26392c;font:inherit;font-size:13px;box-sizing:border-box}
+.bb-nutrition-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.bb-nutrition-form-hint{margin:0;color:#7b877e;font-size:11px;line-height:1.5}
+.bb-nutrition-save{min-height:45px;border:0;border-radius:10px;background:#168048;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.bb-nutrition-save:disabled{opacity:.6;cursor:wait}
+.bb-nutrition-message{margin:12px 0 0;color:#167b45;font-size:12px}
+.bb-nutrition-family-total{margin-bottom:16px;padding:17px 19px;border-radius:16px;background:linear-gradient(120deg,#087c42,#1b9958);color:#fff}
+.bb-nutrition-family-total div{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bb-nutrition-family-total span{font-size:13px;font-weight:700}
+.bb-nutrition-family-total strong{font-size:23px}
+.bb-nutrition-family-total p{margin:6px 0 0;color:#e3f5e9;font-size:10px;line-height:1.5}
+.bb-nutrition-veg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.bb-nutrition-veg-card{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid #edf1ed;border-radius:12px}
+.bb-nutrition-veg-icon{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:10px;background:#f1f7f1;font-size:22px}
+.bb-nutrition-veg-card>div{display:grid;gap:3px;min-width:0;flex:1}
+.bb-nutrition-veg-card>div strong{font-size:12px}
+.bb-nutrition-veg-card>div small{font-size:9px;color:#849087;line-height:1.3}
+.bb-nutrition-veg-card>b{white-space:nowrap;color:#168048;font-size:12px}
+.bb-nutrition-veg-card>b small{font-size:9px;font-weight:600}
+.bb-nutrition-source{margin:12px 0 0;color:#88938b;font-size:10px;line-height:1.5}
+.bb-nutrition-guidance{display:flex;gap:12px;padding:16px;border:1px solid #e1eee2;border-radius:15px;background:#f5fbf5;margin-bottom:14px}
+.bb-nutrition-guidance>span{font-size:26px}
+.bb-nutrition-guidance strong{font-size:13px}
+.bb-nutrition-guidance p{margin:5px 0 0;color:#66766b;font-size:11px;line-height:1.6}
+.bb-nutrition-disclaimer{margin:0;padding:12px 14px;border-radius:11px;background:#fff9ed;color:#816c45;font-size:10px;line-height:1.65}
+@media(max-width:640px){.bb-nutrition-page{padding:14px 10px 28px}.bb-nutrition-hero{padding:17px;gap:12px}.bb-nutrition-hero-icon{width:48px;height:48px;flex-basis:48px;font-size:25px}.bb-nutrition-hero h1{font-size:18px}.bb-nutrition-hero span{font-size:11px}.bb-nutrition-section{padding:14px}.bb-nutrition-section-head h2{font-size:15px}.bb-nutrition-veg-grid{grid-template-columns:1fr}.bb-nutrition-form-grid{gap:9px}.bb-nutrition-family-total strong{font-size:20px}}
