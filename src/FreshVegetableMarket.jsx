@@ -33,6 +33,7 @@ function nextMarketDates(weekdays, count = 21) {
 export default function FreshVegetableMarket({ user, onPrepareOrder }) {
   const [catalog, setCatalog] = useState([]);
   const [selectedDays, setSelectedDays] = useState([]);
+  const [scheduleEnabled, setScheduleEnabled] = useState(false);
   const [quantities, setQuantities] = useState({});
   const [reminders, setReminders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -59,10 +60,12 @@ export default function FreshVegetableMarket({ user, onPrepareOrder }) {
     if (plan) {
       setPlanId(plan.id);
       setSelectedDays(plan.weekdays || []);
+      const activeSchedule = plan.is_active === true && (plan.weekdays || []).length > 0;
+      setScheduleEnabled(activeSchedule);
       const { data: savedItems, error: itemsError } = await supabase.from("fresh_market_plan_items").select("product_id,quantity").eq("plan_id", plan.id);
       if (itemsError) setMessage("আগের পণ্যের তালিকা লোড হয়নি: " + itemsError.message);
       setQuantities(Object.fromEntries((savedItems || []).map((item) => [item.product_id, Number(item.quantity)])));
-      const upcoming = nextMarketDates(plan.weekdays || []);
+      const upcoming = activeSchedule ? nextMarketDates(plan.weekdays || []) : [];
       if (upcoming.length) {
         const rows = upcoming.map((marketDate) => {
           const date = new Date(marketDate + "T12:00:00");
@@ -72,12 +75,17 @@ export default function FreshVegetableMarket({ user, onPrepareOrder }) {
         const { error: reminderError } = await supabase.from("fresh_market_reminders").upsert(rows, { onConflict: "plan_id,market_date", ignoreDuplicates: true });
         if (reminderError) setMessage("রিমাইন্ডার তৈরি হয়নি: " + reminderError.message);
       }
-      const { data: reminderRows, error: reminderLoadError } = await supabase.from("fresh_market_reminders").select("id,market_date,remind_on,status,order_id").eq("plan_id", plan.id).gte("market_date", today).order("market_date").limit(14);
-      if (reminderLoadError) setMessage("রিমাইন্ডার লোড হয়নি: " + reminderLoadError.message);
-      setReminders(reminderRows || []);
+      if (activeSchedule) {
+        const { data: reminderRows, error: reminderLoadError } = await supabase.from("fresh_market_reminders").select("id,market_date,remind_on,status,order_id").eq("plan_id", plan.id).eq("status", "pending").gte("market_date", today).order("market_date").limit(14);
+        if (reminderLoadError) setMessage("রিমাইন্ডার লোড হয়নি: " + reminderLoadError.message);
+        setReminders(reminderRows || []);
+      } else {
+        setReminders([]);
+      }
     } else {
       setPlanId(null);
       setSelectedDays([]);
+      setScheduleEnabled(false);
       setQuantities({});
       setReminders([]);
     }
@@ -143,6 +151,44 @@ export default function FreshVegetableMarket({ user, onPrepareOrder }) {
     await loadData();
   }
 
+  async function disableSchedule() {
+    setScheduleEnabled(false);
+    setMessage("");
+    if (!planId) {
+      setReminders([]);
+      return;
+    }
+    const { error } = await supabase.from("fresh_market_plans").update({ is_active: false, updated_at: new Date().toISOString() }).eq("id", planId);
+    if (error) {
+      setScheduleEnabled(true);
+      setMessage("নিয়মিত বাজার বন্ধ করা যায়নি: " + error.message);
+      return;
+    }
+    const { error: reminderError } = await supabase.from("fresh_market_reminders").update({ status: "skipped" }).eq("plan_id", planId).eq("status", "pending").gte("market_date", today);
+    if (reminderError) setMessage("শিডিউল বন্ধ হয়েছে, তবে কিছু রিমাইন্ডার আপডেট হয়নি: " + reminderError.message);
+    setReminders([]);
+    setMessage("নিয়মিত বাজারের শিডিউল বন্ধ করা হয়েছে। চাইলে শুধু আজকের বাজার করতে পারবেন।");
+  }
+
+  async function placeTodayMarket() {
+    if (!user?.id) { setMessage("বাজার করতে আগে লগইন করুন।"); return; }
+    if (!selectedProducts.length) { setMessage("অন্তত একটি সবজি নির্বাচন করুন।"); return; }
+    if (estimatedTotal < 500) { setMessage("Checkout করতে পণ্যমূল্য কমপক্ষে ৳৫০০ হতে হবে। আরও " + money(500 - estimatedTotal) + " টাকার পণ্য যোগ করুন।"); return; }
+    const ids = selectedProducts.map((product) => product.id);
+    const { data: latestProducts, error } = await supabase.from("products").select("id,name,price,unit,stock,image_url,is_active").in("id", ids);
+    if (error) { setMessage("আজকের বাজারদর আনা যায়নি: " + error.message); return; }
+    const latestById = new Map((latestProducts || []).map((product) => [product.id, product]));
+    const items = selectedProducts.map((savedProduct) => {
+      const product = latestById.get(savedProduct.id);
+      return product ? { ...product, quantity: Number(quantities[product.id]) } : null;
+    }).filter(Boolean);
+    const unavailable = items.find((item) => item.is_active === false || Number(item.stock) < Number(item.quantity));
+    if (unavailable) { setMessage(unavailable.name + " পর্যাপ্ত স্টকে নেই। পরিমাণ পরিবর্তন করুন।"); return; }
+    const currentTotal = items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0);
+    if (currentTotal < 500) { setMessage("বর্তমান দামে Checkout করতে পণ্যমূল্য কমপক্ষে ৳৫০০ হতে হবে। আরও " + money(500 - currentTotal) + " টাকার পণ্য যোগ করুন।"); return; }
+    onPrepareOrder?.(items, null, true);
+  }
+
   async function confirmMarket(reminder) {
     const ids = selectedProducts.map((product) => product.id);
     if (!ids.length) { setMessage("আপনার বাজারের তালিকায় কোনো পণ্য নেই।"); return; }
@@ -159,7 +205,9 @@ export default function FreshVegetableMarket({ user, onPrepareOrder }) {
       return;
     }
     if (!items.length) { setMessage("আপনার নির্বাচিত সবজি এখন পাওয়া যাচ্ছে না।"); return; }
-    onPrepareOrder?.(items, reminder.id);
+    const currentTotal = items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0);
+    if (currentTotal < 500) { setMessage("বর্তমান দামে Checkout করতে পণ্যমূল্য কমপক্ষে ৳৫০০ হতে হবে। আরও " + money(500 - currentTotal) + " টাকার পণ্য যোগ করে তালিকা আপডেট করুন।"); return; }
+    onPrepareOrder?.(items, reminder.id, true);
   }
 
   async function skipReminder(reminder) {
@@ -173,7 +221,7 @@ export default function FreshVegetableMarket({ user, onPrepareOrder }) {
       <header className="bb-fresh-market-hero">
         <span>🥬 BAZARBONDHU FRESH</span>
         <h2 id="bb-fresh-market-title">আপনার টাটকা সবজির বাজার সাজিয়ে নিন</h2>
-        <p>একবার পণ্য ও পরিমাণ বেছে নিন। সপ্তাহের নির্বাচিত দিনগুলোতে একই তালিকা ব্যবহার করুন। প্রতিবার অর্ডার নিশ্চিত করার আগে সেদিনের দাম দেখানো হবে।</p>
+        <p>২০টি পণ্যের তালিকা থেকে নিজের পছন্দমতো সবজি বেছে নিন। আজকের বাজার করুন অথবা চাইলে নিয়মিত বাজারের দিন ঠিক করে রাখুন।</p>
       </header>
 
       {dueReminders.length > 0 && (
@@ -213,21 +261,38 @@ export default function FreshVegetableMarket({ user, onPrepareOrder }) {
             </div>
           ) : <p className="bb-fresh-empty">অ্যাডমিন এখনো সবজির তালিকা তৈরি করেননি।</p>}
 
-          <div className="bb-fresh-section-heading"><div><h3>২. সপ্তাহে কোন দিন বাজার করবেন?</h3><p>একাধিক দিন বেছে নিতে পারবেন। প্রতিদিন একই পণ্য ও পরিমাণ থাকবে।</p></div></div>
-          <div className="bb-fresh-days">
-            {WEEKDAYS.map((day) => <button type="button" key={day.value} aria-pressed={selectedDays.includes(day.value)} className={selectedDays.includes(day.value) ? "is-selected" : ""} onClick={() => toggleDay(day.value)}>{day.label}</button>)}
+          <div className="bb-fresh-mode">
+            <div><strong>বাজার করার পদ্ধতি</strong><small>শুধু আজকের বাজার করুন, অথবা নিয়মিত বাজারের শিডিউল চালু করুন।</small></div>
+            <button type="button" aria-pressed={scheduleEnabled} className={scheduleEnabled ? "is-enabled" : ""} onClick={() => scheduleEnabled ? void disableSchedule() : setScheduleEnabled(true)}>
+              {scheduleEnabled ? "নিয়মিত বাজার চালু আছে" : "নিয়মিত বাজারের শিডিউল চালু করুন"}
+            </button>
           </div>
 
+          {scheduleEnabled && (
+            <>
+              <div className="bb-fresh-section-heading"><div><h3>২. সপ্তাহে কোন দিন বাজার করবেন?</h3><p>এটি ঐচ্ছিক। এক বা একাধিক দিন বেছে নিন।</p></div></div>
+              <div className="bb-fresh-days">
+                {WEEKDAYS.map((day) => <button type="button" key={day.value} aria-pressed={selectedDays.includes(day.value)} className={selectedDays.includes(day.value) ? "is-selected" : ""} onClick={() => toggleDay(day.value)}>{day.label}</button>)}
+              </div>
+            </>
+          )}
+
           <div className="bb-fresh-summary">
-            <div><span>প্রতি বাজারে আনুমানিক পণ্যমূল্য</span><strong>{money(estimatedTotal)}</strong></div>
-            <small>এটি বর্তমান দামের আনুমানিক হিসাব। প্রতিটি বাজারের দিন অর্ডার নিশ্চিত করার সময় নতুন দাম অনুযায়ী মোট বিল হিসাব হবে।</small>
+            <div><span>আনুমানিক পণ্যমূল্য</span><strong>{money(estimatedTotal)}</strong></div>
+            <small>Checkout করতে পণ্যের মূল্য কমপক্ষে ৳৫০০ হতে হবে। চূড়ান্ত অর্ডারের আগে বর্তমান দাম ও স্টক আবার যাচাই হবে।</small>
           </div>
-          <button type="button" className="bb-fresh-save" onClick={() => void savePlan()} disabled={saving || !catalog.length}>{saving ? "সেভ হচ্ছে…" : planId ? "বাজারের তালিকা আপডেট করুন" : "আমার সাপ্তাহিক বাজার সেভ করুন"}</button>
-          {planId && (
+          {scheduleEnabled ? (
+            <button type="button" className="bb-fresh-save" onClick={() => void savePlan()} disabled={saving || !catalog.length}>{saving ? "সেভ হচ্ছে…" : planId ? "নিয়মিত বাজারের তালিকা সেভ করুন" : "নিয়মিত বাজারের শিডিউল সেভ করুন"}</button>
+          ) : (
+            <button type="button" className="bb-fresh-save bb-fresh-today-order" onClick={() => void placeTodayMarket()} disabled={!catalog.length || !selectedProducts.length || estimatedTotal < 500}>
+              আজকের বাজার অর্ডার করুন → {estimatedTotal >= 500 ? "" : "(কমপক্ষে ৳৫০০)"}
+            </button>
+          )}
+          {scheduleEnabled && planId && (
             <div className="bb-fresh-schedule">
-              <strong>আপনার বাজারের দিন</strong>
+              <strong>আপনার নিয়মিত বাজারের দিন</strong>
               <p>{selectedDays.map((day) => WEEKDAYS.find((item) => item.value === day)?.label).filter(Boolean).join(" · ") || "দিন নির্বাচন করা হয়নি"}</p>
-              <small>বাজারের আগের দিন অ্যাপে ঢুকলে রিমাইন্ডার দেখাবে। প্রতিবার নিশ্চিত করার সময় সেদিনের বর্তমান দাম ব্যবহার হবে।</small>
+              <small>বাজারের আগের দিন অ্যাপে রিমাইন্ডার দেখাবে। অর্ডার করার সময় সেদিনের বর্তমান দাম ব্যবহার হবে।</small>
             </div>
           )}
         </>

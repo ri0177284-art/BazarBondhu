@@ -534,6 +534,7 @@ function Customer() {
   const [showCheckout, setShowCheckout] = useState(false);
 const [familyCheckoutFamilyId, setFamilyCheckoutFamilyId] = useState(null);
 const [pendingFreshMarketReminderId, setPendingFreshMarketReminderId] = useState(null);
+const [isFreshMarketOrder, setIsFreshMarketOrder] = useState(false);
 const [deliveryAddress, setDeliveryAddress] = useState("");
 const [buildingName, setBuildingName] = useState("");
 const [flatNumber, setFlatNumber] = useState("");
@@ -1428,6 +1429,10 @@ async function placeOrder() {
     alert("আপনার কার্ট বা নিজের পণ্যের তালিকা খালি!");
     return;
   }
+  if (isFreshMarketOrder && cartTotal < 500) {
+    alert("টাটকা সবজির বাজার থেকে অর্ডার করতে পণ্যমূল্য কমপক্ষে ৳৫০০ হতে হবে। আরও ৳" + (500 - cartTotal).toLocaleString("bn-BD", { maximumFractionDigits: 2 }) + " টাকার পণ্য যোগ করুন।");
+    return;
+  }
 if (
     pendingCustomItems.length === 0 &&
     (paymentMethod === "bkash" || paymentMethod === "nagad") &&
@@ -1518,17 +1523,25 @@ if (
       };
       latestCartItems.push(refreshedItem);
       if (
-        pendingFreshMarketReminderId &&
+        isFreshMarketOrder &&
         (Number(refreshedItem.price) !== Number(item.price) || refreshedItem.name !== item.name)
       ) {
         freshMarketDetailsChanged = true;
       }
     }
 
-    if (pendingFreshMarketReminderId && freshMarketDetailsChanged) {
-      setCart(latestCartItems);
-      alert("আজকের সবজির দাম বা পণ্যের নাম পরিবর্তিত হয়েছে। নতুন হিসাব দেখে আবার অর্ডার নিশ্চিত করুন।");
-      return;
+    if (isFreshMarketOrder) {
+      const latestFreshMarketTotal = latestCartItems.reduce((sum, item) => sum + Number(item.price || 0) * (Number(item.quantity) || 1), 0);
+      if (latestFreshMarketTotal < 500) {
+        setCart(latestCartItems);
+        alert("বর্তমান দামে টাটকা সবজির বাজারের পণ্যমূল্য ৳৫০০-এর কম হয়েছে। নতুন হিসাব দেখে আরও পণ্য যোগ করুন।");
+        return;
+      }
+      if (freshMarketDetailsChanged) {
+        setCart(latestCartItems);
+        alert("আজকের সবজির দাম বা পণ্যের নাম পরিবর্তিত হয়েছে। নতুন হিসাব দেখে আবার অর্ডার নিশ্চিত করুন।");
+        return;
+      }
     }
 
     const orderRpcName = pendingCustomItems.length ? "create_custom_package_order" : "create_order_with_payment_atomic";
@@ -1599,6 +1612,7 @@ if (
     setCart([]);
     setCartPackageId(null);
     setPendingFreshMarketReminderId(null);
+    setIsFreshMarketOrder(false);
     setShowCheckout(false);
     setCustomerName("");
     setCustomerPhone("");
@@ -3215,10 +3229,11 @@ const productPickerPageNumbers = Array.from(
 
       <FreshVegetableMarket
         user={user}
-        onPrepareOrder={(items, reminderId) => {
+        onPrepareOrder={(items, reminderId, freshMarketOrder) => {
           setCart(items);
           setCartPackageId(null);
           setPendingFreshMarketReminderId(reminderId);
+          setIsFreshMarketOrder(Boolean(freshMarketOrder));
           setIsBazarBondhuVegetablePackage(false);
           setPendingCustomItems([]);
           setFamilyCheckoutFamilyId(null);
