@@ -1429,8 +1429,9 @@ async function placeOrder() {
     alert("আপনার কার্ট বা নিজের পণ্যের তালিকা খালি!");
     return;
   }
-  if (isFreshMarketOrder && cartTotal < 500) {
-    alert("টাটকা সবজির বাজার থেকে অর্ডার করতে পণ্যমূল্য কমপক্ষে ৳৫০০ হতে হবে। আরও ৳" + (500 - cartTotal).toLocaleString("bn-BD", { maximumFractionDigits: 2 }) + " টাকার পণ্য যোগ করুন।");
+  if (isFreshMarketOrder && cart.filter((item) => item._freshMarketVegetable !== false).reduce((sum, item) => sum + Number(item.price || 0) * (Number(item.quantity) || 1), 0) < 500) {
+    const vegetableTotal = cart.filter((item) => item._freshMarketVegetable !== false).reduce((sum, item) => sum + Number(item.price || 0) * (Number(item.quantity) || 1), 0);
+    alert("টাটকা সবজির বাজার থেকে অর্ডার করতে সবজির মূল্য কমপক্ষে ৳৫০০ হতে হবে। আরও ৳" + (500 - vegetableTotal).toLocaleString("bn-BD", { maximumFractionDigits: 2 }) + " টাকার সবজি যোগ করুন।");
     return;
   }
 if (
@@ -1531,10 +1532,10 @@ if (
     }
 
     if (isFreshMarketOrder) {
-      const latestFreshMarketTotal = latestCartItems.reduce((sum, item) => sum + Number(item.price || 0) * (Number(item.quantity) || 1), 0);
+      const latestFreshMarketTotal = latestCartItems.filter((item) => item._freshMarketVegetable !== false).reduce((sum, item) => sum + Number(item.price || 0) * (Number(item.quantity) || 1), 0);
       if (latestFreshMarketTotal < 500) {
         setCart(latestCartItems);
-        alert("বর্তমান দামে টাটকা সবজির বাজারের পণ্যমূল্য ৳৫০০-এর কম হয়েছে। নতুন হিসাব দেখে আরও পণ্য যোগ করুন।");
+        alert("বর্তমান দামে টাটকা সবজির মূল্য ৳৫০০-এর কম হয়েছে। নতুন হিসাব দেখে আরও সবজি যোগ করুন।");
         return;
       }
       if (freshMarketDetailsChanged) {
@@ -3229,6 +3230,13 @@ const productPickerPageNumbers = Array.from(
 
       <FreshVegetableMarket
         user={user}
+        additionalProducts={products
+          .filter((product) => product.is_active !== false && getProductCategory(product.name) !== "vegetables")
+          .map((product) => ({
+            ...product,
+            marketCategory: getProductCategory(product.name),
+            marketCategoryLabel: CATEGORY_GROUPS.find((category) => category.id === getProductCategory(product.name))?.name || "অন্যান্য পণ্য",
+          }))}
         onPrepareOrder={(items, reminderId, freshMarketOrder) => {
           setCart(items);
           setCartPackageId(null);
