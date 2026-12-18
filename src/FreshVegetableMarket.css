@@ -89,3 +89,9 @@
 .bb-fresh-total span{color:#596a5e;font-size:13px;font-weight:700}
 .bb-fresh-total strong{color:#117540;font-size:22px;font-weight:900}
 @media(max-width:700px){.bb-fresh-extra-products{grid-template-columns:1fr}.bb-fresh-extra-product{padding:8px}.bb-fresh-total{margin-top:14px}.bb-fresh-extras-count{font-size:10px}}
+
+.bb-fresh-pagination{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 2px;padding:10px;border:1px solid #e7eee8;border-radius:12px;background:#fbfdfb}
+.bb-fresh-pagination button{min-height:35px;padding:0 12px;border:1px solid #dce8de;border-radius:9px;background:#fff;color:#167342;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.bb-fresh-pagination button:disabled{opacity:.4;cursor:not-allowed}
+.bb-fresh-pagination span{color:#647469;font-size:11px;font-weight:700;white-space:nowrap}
+@media(max-width:420px){.bb-fresh-pagination{gap:7px}.bb-fresh-pagination button{padding:0 8px;font-size:10px}.bb-fresh-pagination span{font-size:10px}}
