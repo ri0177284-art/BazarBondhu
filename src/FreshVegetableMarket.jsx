@@ -192,7 +192,7 @@ export default function FreshVegetableMarket({ user, onPrepareOrder, additionalP
   async function placeTodayMarket() {
     if (!user?.id) { setMessage("বাজার করতে আগে লগইন করুন।"); return; }
     if (!selectedProducts.length) { setMessage("অন্তত একটি সবজি নির্বাচন করুন।"); return; }
-    if (estimatedTotal < 500) { setMessage("Checkout করতে পণ্যমূল্য কমপক্ষে ৳৫০০ হতে হবে। আরও " + money(500 - estimatedTotal) + " টাকার পণ্য যোগ করুন।"); return; }
+    if (vegetableSubtotal < 500) { setMessage("সবজির বাজার কমপক্ষে ৳৫০০ হতে হবে। আরও " + money(500 - vegetableSubtotal) + " টাকার সবজি যোগ করুন।"); return; }
     const allSelected = [...selectedProducts.map((product) => ({ ...product, quantity: Number(quantities[product.id]), _freshMarketVegetable: true })), ...selectedExtras.map((product) => ({ ...product, quantity: Number(extraQuantities[product.id]), _freshMarketVegetable: false }))];
     const ids = allSelected.map((product) => product.id);
     const { data: latestProducts, error } = await supabase.from("products").select("id,name,price,unit,stock,image_url,is_active").in("id", ids);
@@ -335,8 +335,8 @@ export default function FreshVegetableMarket({ user, onPrepareOrder, additionalP
           {scheduleEnabled ? (
             <button type="button" className="bb-fresh-save" onClick={() => void savePlan()} disabled={saving || !catalog.length}>{saving ? "সেভ হচ্ছে…" : planId ? "নিয়মিত বাজারের তালিকা সেভ করুন" : "নিয়মিত বাজারের শিডিউল সেভ করুন"}</button>
           ) : (
-            <button type="button" className="bb-fresh-save bb-fresh-today-order" onClick={() => void placeTodayMarket()} disabled={!catalog.length || !selectedProducts.length || estimatedTotal < 500}>
-              আজকের বাজার অর্ডার করুন → {estimatedTotal >= 500 ? "" : "(কমপক্ষে ৳৫০০)"}
+            <button type="button" className="bb-fresh-save bb-fresh-today-order" onClick={() => void placeTodayMarket()} disabled={!catalog.length || !selectedProducts.length || vegetableSubtotal < 500}>
+              আজকের বাজার অর্ডার করুন → {vegetableSubtotal >= 500 ? "" : "(সবজিতে কমপক্ষে ৳৫০০)"}
             </button>
           )}
           {scheduleEnabled && planId && (
