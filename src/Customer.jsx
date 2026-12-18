@@ -1488,11 +1488,13 @@ if (
 
     const baseServiceCharge = Number(settings.service_charge || 0);
     const baseDeliveryFee = Number(settings.delivery_fee || 0);
-    // Check latest product stock before placing order
+    // Recheck live stock and price before placing the order.
+    const latestCartItems = [];
+    let freshMarketDetailsChanged = false;
     for (const item of cart) {
       const { data: latestProduct, error: stockError } = await supabase
         .from("products")
-        .select("id, stock")
+        .select("id, name, price, stock, is_active")
         .eq("id", item.id)
         .single();
 
@@ -1501,13 +1503,32 @@ if (
       const availableStock = Number(latestProduct.stock) || 0;
       const requestedQuantity = Number(item.quantity) || 1;
 
-      if (availableStock < requestedQuantity) {
+      if (latestProduct.is_active === false || availableStock < requestedQuantity) {
         alert(
           item.name + " এর পর্যাপ্ত স্টক নেই। বর্তমানে স্টক: " +
           availableStock + " " + getProductUnit(item)
         );
         return;
       }
+
+      const refreshedItem = {
+        ...item,
+        name: latestProduct.name || item.name,
+        price: Number(latestProduct.price) || 0,
+      };
+      latestCartItems.push(refreshedItem);
+      if (
+        pendingFreshMarketReminderId &&
+        (Number(refreshedItem.price) !== Number(item.price) || refreshedItem.name !== item.name)
+      ) {
+        freshMarketDetailsChanged = true;
+      }
+    }
+
+    if (pendingFreshMarketReminderId && freshMarketDetailsChanged) {
+      setCart(latestCartItems);
+      alert("আজকের সবজির দাম বা পণ্যের নাম পরিবর্তিত হয়েছে। নতুন হিসাব দেখে আবার অর্ডার নিশ্চিত করুন।");
+      return;
     }
 
     const orderRpcName = pendingCustomItems.length ? "create_custom_package_order" : "create_order_with_payment_atomic";
