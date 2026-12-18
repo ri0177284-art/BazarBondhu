@@ -244,7 +244,7 @@ export function FreshVegetableAdmin() {
   const [newPrice, setNewPrice] = useState("");
   const [newMarketPrice, setNewMarketPrice] = useState("");
   const [newUnit, setNewUnit] = useState("কেজি");
-  const [newStock, setNewStock] = useState("100");
+  const [newStock, setNewStock] = useState("");
   const [editing, setEditing] = useState({});
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -295,7 +295,7 @@ export function FreshVegetableAdmin() {
     const { error: catalogError } = await supabase.from("fresh_market_catalog").insert({ product_id: product.id, sort_order: items.length });
     setSaving(false);
     if (catalogError) { setMessage("পণ্য তৈরি হয়েছে, কিন্তু সবজির তালিকায় যোগ হয়নি: " + catalogError.message); return; }
-    setNewName(""); setNewPrice(""); setNewMarketPrice(""); setNewStock("100");
+    setNewName(""); setNewPrice(""); setNewMarketPrice(""); setNewStock("");
     setMessage("নতুন সবজি যোগ হয়েছে।");
     await load();
   }
