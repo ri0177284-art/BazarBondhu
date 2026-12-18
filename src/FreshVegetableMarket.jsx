@@ -30,11 +30,14 @@ function nextMarketDates(weekdays, count = 21) {
   return dates;
 }
 
-export default function FreshVegetableMarket({ user, onPrepareOrder }) {
+export default function FreshVegetableMarket({ user, onPrepareOrder, additionalProducts = [] }) {
   const [catalog, setCatalog] = useState([]);
   const [selectedDays, setSelectedDays] = useState([]);
   const [scheduleEnabled, setScheduleEnabled] = useState(false);
   const [quantities, setQuantities] = useState({});
+  const [extraQuantities, setExtraQuantities] = useState({});
+  const [showAdditionalProducts, setShowAdditionalProducts] = useState(false);
+  const [additionalCategory, setAdditionalCategory] = useState("সব");
   const [reminders, setReminders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -95,7 +98,11 @@ export default function FreshVegetableMarket({ user, onPrepareOrder }) {
   useEffect(() => { void loadData(); }, [loadData]);
 
   const selectedProducts = useMemo(() => catalog.filter((product) => Number(quantities[product.id]) > 0), [catalog, quantities]);
-  const estimatedTotal = selectedProducts.reduce((sum, product) => sum + (Number(product.price) || 0) * Number(quantities[product.id] || 0), 0);
+  const vegetableSubtotal = selectedProducts.reduce((sum, product) => sum + (Number(product.price) || 0) * Number(quantities[product.id] || 0), 0);
+  const selectedExtras = additionalProducts.filter((product) => Number(extraQuantities[product.id]) > 0);
+  const estimatedTotal = vegetableSubtotal + selectedExtras.reduce((sum, product) => sum + (Number(product.price) || 0) * Number(extraQuantities[product.id] || 0), 0);
+  const extraCategories = ["সব", ...Array.from(new Set(additionalProducts.map((product) => product.marketCategoryLabel).filter(Boolean)))];
+  const visibleExtraProducts = additionalCategory === "সব" ? additionalProducts : additionalProducts.filter((product) => product.marketCategoryLabel === additionalCategory);
   const dueReminders = reminders.filter((reminder) => reminder.status === "pending" && reminder.remind_on <= today);
 
   function toggleDay(day) {
@@ -170,43 +177,56 @@ export default function FreshVegetableMarket({ user, onPrepareOrder }) {
     setMessage("নিয়মিত বাজারের শিডিউল বন্ধ করা হয়েছে। চাইলে শুধু আজকের বাজার করতে পারবেন।");
   }
 
+  function changeExtraQuantity(product, direction) {
+    const unit = String(product.unit || "").toLowerCase();
+    const step = unit === "kg" || unit === "কেজি" ? 0.5 : 1;
+    setExtraQuantities((current) => {
+      const next = Math.max(0, Math.round(((Number(current[product.id]) || 0) + direction * step) * 100) / 100);
+      const updated = { ...current };
+      if (next <= 0) delete updated[product.id];
+      else updated[product.id] = next;
+      return updated;
+    });
+  }
+
   async function placeTodayMarket() {
     if (!user?.id) { setMessage("বাজার করতে আগে লগইন করুন।"); return; }
     if (!selectedProducts.length) { setMessage("অন্তত একটি সবজি নির্বাচন করুন।"); return; }
     if (estimatedTotal < 500) { setMessage("Checkout করতে পণ্যমূল্য কমপক্ষে ৳৫০০ হতে হবে। আরও " + money(500 - estimatedTotal) + " টাকার পণ্য যোগ করুন।"); return; }
-    const ids = selectedProducts.map((product) => product.id);
+    const allSelected = [...selectedProducts.map((product) => ({ ...product, quantity: Number(quantities[product.id]), _freshMarketVegetable: true })), ...selectedExtras.map((product) => ({ ...product, quantity: Number(extraQuantities[product.id]), _freshMarketVegetable: false }))];
+    const ids = allSelected.map((product) => product.id);
     const { data: latestProducts, error } = await supabase.from("products").select("id,name,price,unit,stock,image_url,is_active").in("id", ids);
     if (error) { setMessage("আজকের বাজারদর আনা যায়নি: " + error.message); return; }
     const latestById = new Map((latestProducts || []).map((product) => [product.id, product]));
-    const items = selectedProducts.map((savedProduct) => {
+    const items = allSelected.map((savedProduct) => {
       const product = latestById.get(savedProduct.id);
-      return product ? { ...product, quantity: Number(quantities[product.id]) } : null;
+      return product ? { ...product, quantity: savedProduct.quantity, _freshMarketVegetable: savedProduct._freshMarketVegetable } : null;
     }).filter(Boolean);
     const unavailable = items.find((item) => item.is_active === false || Number(item.stock) < Number(item.quantity));
     if (unavailable) { setMessage(unavailable.name + " পর্যাপ্ত স্টকে নেই। পরিমাণ পরিবর্তন করুন।"); return; }
-    const currentTotal = items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0);
-    if (currentTotal < 500) { setMessage("বর্তমান দামে Checkout করতে পণ্যমূল্য কমপক্ষে ৳৫০০ হতে হবে। আরও " + money(500 - currentTotal) + " টাকার পণ্য যোগ করুন।"); return; }
+    const currentVegetableSubtotal = items.filter((item) => item._freshMarketVegetable).reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0);
+    if (currentVegetableSubtotal < 500) { setMessage("বর্তমান দামে সবজির মূল্য কমপক্ষে ৳৫০০ হতে হবে। আরও " + money(500 - currentVegetableSubtotal) + " টাকার সবজি যোগ করুন।"); return; }
     onPrepareOrder?.(items, null, true);
   }
 
   async function confirmMarket(reminder) {
-    const ids = selectedProducts.map((product) => product.id);
-    if (!ids.length) { setMessage("আপনার বাজারের তালিকায় কোনো পণ্য নেই।"); return; }
+    const allSelected = [...selectedProducts.map((product) => ({ ...product, quantity: Number(quantities[product.id]), _freshMarketVegetable: true })), ...selectedExtras.map((product) => ({ ...product, quantity: Number(extraQuantities[product.id]), _freshMarketVegetable: false }))];
+    if (!allSelected.length) { setMessage("আপনার বাজারের তালিকায় কোনো পণ্য নেই।"); return; }
+    const ids = allSelected.map((product) => product.id);
     const { data: latestProducts, error } = await supabase.from("products").select("id,name,price,unit,stock,image_url,is_active").in("id", ids);
     if (error) { setMessage("আজকের বাজারদর আনা যায়নি: " + error.message); return; }
     const latestById = new Map((latestProducts || []).map((product) => [product.id, product]));
-    const items = selectedProducts.map((savedProduct) => {
+    const items = allSelected.map((savedProduct) => {
       const product = latestById.get(savedProduct.id);
-      return product ? { ...product, quantity: Number(quantities[product.id]) } : null;
+      return product ? { ...product, quantity: savedProduct.quantity, _freshMarketVegetable: savedProduct._freshMarketVegetable } : null;
     }).filter(Boolean);
     const unavailable = items.find((item) => item.is_active === false || Number(item.stock) < Number(item.quantity));
     if (unavailable) {
       setMessage(unavailable.name + " পর্যাপ্ত স্টকে নেই। আপনার বাজারের তালিকা আপডেট করুন।");
       return;
     }
-    if (!items.length) { setMessage("আপনার নির্বাচিত সবজি এখন পাওয়া যাচ্ছে না।"); return; }
-    const currentTotal = items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0);
-    if (currentTotal < 500) { setMessage("বর্তমান দামে Checkout করতে পণ্যমূল্য কমপক্ষে ৳৫০০ হতে হবে। আরও " + money(500 - currentTotal) + " টাকার পণ্য যোগ করে তালিকা আপডেট করুন।"); return; }
+    const currentVegetableSubtotal = items.filter((item) => item._freshMarketVegetable).reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0);
+    if (currentVegetableSubtotal < 500) { setMessage("বর্তমান দামে সবজির মূল্য কমপক্ষে ৳৫০০ হতে হবে। আরও " + money(500 - currentVegetableSubtotal) + " টাকার সবজি যোগ করে তালিকা আপডেট করুন।"); return; }
     onPrepareOrder?.(items, reminder.id, true);
   }
 
@@ -261,6 +281,36 @@ export default function FreshVegetableMarket({ user, onPrepareOrder }) {
             </div>
           ) : <p className="bb-fresh-empty">অ্যাডমিন এখনো সবজির তালিকা তৈরি করেননি।</p>}
 
+          <section className="bb-fresh-extras" aria-labelledby="bb-fresh-extras-title">
+            <button type="button" className="bb-fresh-extras-toggle" aria-expanded={showAdditionalProducts} onClick={() => setShowAdditionalProducts((value) => !value)}>
+              <span className="bb-fresh-extras-icon" aria-hidden="true">＋</span>
+              <span className="bb-fresh-extras-copy"><strong id="bb-fresh-extras-title">সাথে আরও পণ্য যোগ করুন</strong><small>ডিম, দুধ, মাছ, মাংস ও অন্যান্য প্রয়োজনীয় পণ্য</small></span>
+              <span className="bb-fresh-extras-count">{selectedExtras.length ? `${selectedExtras.length.toLocaleString("bn-BD")}টি যোগ করা` : "পণ্য বাছুন"} <b>{showAdditionalProducts ? "−" : "+"}</b></span>
+            </button>
+            {showAdditionalProducts && (
+              <div className="bb-fresh-extras-panel">
+                {extraCategories.length > 1 && <div className="bb-fresh-extra-categories" aria-label="পণ্যের ক্যাটাগরি">
+                  {extraCategories.map((category) => <button type="button" key={category} className={additionalCategory === category ? "is-active" : ""} onClick={() => setAdditionalCategory(category)}>{category}</button>)}
+                </div>}
+                <div className="bb-fresh-extra-products">
+                  {visibleExtraProducts.map((product) => {
+                    const quantity = Number(extraQuantities[product.id]) || 0;
+                    return <article className={quantity > 0 ? "bb-fresh-extra-product is-selected" : "bb-fresh-extra-product"} key={product.id}>
+                      {product.image_url ? <img src={product.image_url} alt="" /> : <span className="bb-fresh-extra-placeholder">🛒</span>}
+                      <div className="bb-fresh-extra-info"><strong>{product.name}</strong><span>{money(product.price)} / {product.unit || "টি"}</span></div>
+                      <div className="bb-fresh-quantity">
+                        <button type="button" aria-label={product.name + " কমান"} disabled={quantity <= 0} onClick={() => changeExtraQuantity(product, -1)}>−</button>
+                        <span>{quantity > 0 ? new Intl.NumberFormat("bn-BD", { maximumFractionDigits: 2 }).format(quantity) : "যোগ করুন"}</span>
+                        <button type="button" aria-label={product.name + " বাড়ান"} disabled={quantity >= Number(product.stock || 0)} onClick={() => changeExtraQuantity(product, 1)}>+</button>
+                      </div>
+                    </article>;
+                  })}
+                  {!visibleExtraProducts.length && <p className="bb-fresh-empty">এই ক্যাটাগরিতে এখন কোনো পণ্য পাওয়া যাচ্ছে না।</p>}
+                </div>
+              </div>
+            )}
+          </section>
+
           <div className="bb-fresh-mode">
             <div><strong>বাজার করার পদ্ধতি</strong><small>শুধু আজকের বাজার করুন, অথবা নিয়মিত বাজারের শিডিউল চালু করুন।</small></div>
             <button type="button" aria-pressed={scheduleEnabled} className={scheduleEnabled ? "is-enabled" : ""} onClick={() => scheduleEnabled ? void disableSchedule() : setScheduleEnabled(true)}>
@@ -276,6 +326,11 @@ export default function FreshVegetableMarket({ user, onPrepareOrder }) {
               </div>
             </>
           )}
+
+          <div className="bb-fresh-total">
+            <span>আপনার মোট বাজার</span>
+            <strong>{money(estimatedTotal)}</strong>
+          </div>
 
           {scheduleEnabled ? (
             <button type="button" className="bb-fresh-save" onClick={() => void savePlan()} disabled={saving || !catalog.length}>{saving ? "সেভ হচ্ছে…" : planId ? "নিয়মিত বাজারের তালিকা সেভ করুন" : "নিয়মিত বাজারের শিডিউল সেভ করুন"}</button>
