@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "./supabase";
 import "./App.css";
+import { FreshVegetableAdmin } from "./FreshVegetableMarket";
 
 const Customer = lazy(() => import("./Customer"));
 const DashboardChart = lazy(() => import("./DashboardChart"));
@@ -10,6 +11,7 @@ const navigation = [
   { id: "Dashboard", label: "ড্যাশবোর্ড", icon: "⌂" },
   { id: "Products", label: "পণ্য", icon: "▦" },
   { id: "Vegetable Packages", label: "সবজির প্যাকেজ", icon: "🥬" },
+  { id: "Fresh Market", label: "টাটকা সবজির বাজার", icon: "🥬" },
   { id: "Market Prices", label: "বাজারদর", icon: "৳" },
   { id: "Orders", label: "অর্ডার", icon: "▤" },
   { id: "Customers", label: "গ্রাহক", icon: "♙" },
@@ -611,6 +613,8 @@ function App() {
             </div>
           </section>
         )}
+
+        {active === "Fresh Market" && <FreshVegetableAdmin />}
 
         {active === "Market Prices" && (
           <section className="admin-content"><div className="page-intro"><div><h2>বাজারদর</h2><p>বর্তমান বাজারদর ও আপনার বিক্রয়মূল্য তুলনা করুন।</p></div><span className="page-total">{searchFilteredProducts.length}টি পণ্য</span></div><label className="search-box search-box-wide"><span>⌕</span><input value={productQuery} onChange={(event) => setProductQuery(event.target.value)} placeholder="পণ্যের নাম খুঁজুন" /></label>

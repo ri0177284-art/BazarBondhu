@@ -3,6 +3,7 @@ import { supabase } from "./supabase";
 import Sidebar from "./Sidebar";
 import "./Customer.css";
 import FamilyAssistantDashboard from "./FamilyAssistant";
+import FreshVegetableMarket from "./FreshVegetableMarket";
 
 const FAMILY_PACKAGES = [
   { id: "family-monthly", label: "মাসিক পরিবার", detail: "মাসের বাজার একসাথে" },
@@ -532,6 +533,7 @@ function Customer() {
   const [authLoading, setAuthLoading] = useState(false);
   const [showCheckout, setShowCheckout] = useState(false);
 const [familyCheckoutFamilyId, setFamilyCheckoutFamilyId] = useState(null);
+const [pendingFreshMarketReminderId, setPendingFreshMarketReminderId] = useState(null);
 const [deliveryAddress, setDeliveryAddress] = useState("");
 const [buildingName, setBuildingName] = useState("");
 const [flatNumber, setFlatNumber] = useState("");
@@ -1486,11 +1488,13 @@ if (
 
     const baseServiceCharge = Number(settings.service_charge || 0);
     const baseDeliveryFee = Number(settings.delivery_fee || 0);
-    // Check latest product stock before placing order
+    // Recheck live stock and price before placing the order.
+    const latestCartItems = [];
+    let freshMarketDetailsChanged = false;
     for (const item of cart) {
       const { data: latestProduct, error: stockError } = await supabase
         .from("products")
-        .select("id, stock")
+        .select("id, name, price, stock, is_active")
         .eq("id", item.id)
         .single();
 
@@ -1499,13 +1503,32 @@ if (
       const availableStock = Number(latestProduct.stock) || 0;
       const requestedQuantity = Number(item.quantity) || 1;
 
-      if (availableStock < requestedQuantity) {
+      if (latestProduct.is_active === false || availableStock < requestedQuantity) {
         alert(
           item.name + " এর পর্যাপ্ত স্টক নেই। বর্তমানে স্টক: " +
           availableStock + " " + getProductUnit(item)
         );
         return;
       }
+
+      const refreshedItem = {
+        ...item,
+        name: latestProduct.name || item.name,
+        price: Number(latestProduct.price) || 0,
+      };
+      latestCartItems.push(refreshedItem);
+      if (
+        pendingFreshMarketReminderId &&
+        (Number(refreshedItem.price) !== Number(item.price) || refreshedItem.name !== item.name)
+      ) {
+        freshMarketDetailsChanged = true;
+      }
+    }
+
+    if (pendingFreshMarketReminderId && freshMarketDetailsChanged) {
+      setCart(latestCartItems);
+      alert("আজকের সবজির দাম বা পণ্যের নাম পরিবর্তিত হয়েছে। নতুন হিসাব দেখে আবার অর্ডার নিশ্চিত করুন।");
+      return;
     }
 
     const orderRpcName = pendingCustomItems.length ? "create_custom_package_order" : "create_order_with_payment_atomic";
@@ -1542,6 +1565,15 @@ if (
     const { data: createdOrderId, error: orderError } = await supabase.rpc(orderRpcName, orderRpcArgs);
     if (orderError) throw orderError;
 
+    if (pendingFreshMarketReminderId && createdOrderId) {
+      const { error: reminderError } = await supabase
+        .from("fresh_market_reminders")
+        .update({ status: "confirmed", order_id: createdOrderId })
+        .eq("id", pendingFreshMarketReminderId);
+      if (reminderError) console.error("Fresh market reminder update failed:", reminderError.message);
+      setPendingFreshMarketReminderId(null);
+    }
+
     if (isScheduledFamilyPackage && createdOrderId) {
       const shoppingSchedule = cartPackageId === "weekly-family"
         ? { period: "weekly", frequency: packageScheduleCount, days: packageScheduleDays }
@@ -1566,6 +1598,7 @@ if (
     setFamilyCheckoutFamilyId(null);
     setCart([]);
     setCartPackageId(null);
+    setPendingFreshMarketReminderId(null);
     setShowCheckout(false);
     setCustomerName("");
     setCustomerPhone("");
@@ -3180,509 +3213,25 @@ const productPickerPageNumbers = Array.from(
         </section>
       )}
 
-      <section className="bb-family-card bb-family-card-featured" id="bb-family-package" aria-labelledby="bb-family-title">
-        <div className="bb-family-card-heading">
-          <span className="bb-family-icon" aria-hidden="true">⌂</span>
-          <div className="bb-family-heading-copy">
-            <h2 id="bb-family-title">মাসিক ফ্যামিলি প্যাকেজ</h2>
-            <span>পরিবারের পুরো মাসের বাজার পরিকল্পনা</span>
-          </div>
-          <span className="bb-family-primary-badge">★ মূল ফিচার</span>
-          {!editingFamilyPreferences && (
-            <button
-              type="button"
-              className="bb-my-market-button"
-              aria-expanded={showFamilyShopping}
-              aria-controls="bb-family-shopping"
-              onClick={() => setShowFamilyShopping((visible) => !visible)}
-            >
-              <span aria-hidden="true">🛒</span>
-              {showFamilyShopping ? "← ফিরে যান" : "আমার বাজার"}
-            </button>
-          )}
-        </div>
-
-        {!editingFamilyPreferences ? (
-          <>
-          <div className="bb-family-summary">
-            <div><span>পরিবারের সদস্য</span><strong>{familyPreferences.familyMembers} জন</strong></div>
-            <i aria-hidden="true" />
-            <div><span>{packagePeriodLabel} বাজেট</span><strong>৳{familyPreferences.monthlyBudget.toLocaleString("en-IN")}</strong></div>
-            <p>আপনার {packagePeriodLabel} বাজারের পরিকল্পনা এখানে রাখুন।</p>
-          </div>
-          {showFamilyShopping && (
-            <div className="bb-family-actions">
-              <button
-                type="button"
-                className="bb-family-edit-button"
-                onClick={() => {
-                  setFamilyPreferencesDraft(familyPreferences);
-                  setFamilyPreferencesMessage("");
-                  setEditingFamilyPreferences(true);
-                }}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4.5-1 10.8-10.8a2.1 2.1 0 0 0-3-3L5.5 16 4 20Z" /></svg>
-                প্যাকেজ ও বাজেট পরিবর্তন
-              </button>
-            </div>
-          )}
-          </>
-        ) : (
-          <div className="bb-family-editor">
-            <div className="bb-family-fields">
-              <label className="bb-family-field">
-                <span>পরিবারের সদস্য</span>
-                <span className="bb-stepper">
-                  <button type="button" aria-label="সদস্য সংখ্যা কমান" onClick={() => setFamilyPreferencesDraft((value) => ({ ...value, familyMembers: Math.max(1, value.familyMembers - 1) }))}>−</button>
-                  <input
-                    type="number"
-                    min="1"
-                    max="30"
-                    inputMode="numeric"
-                    value={familyPreferencesDraft.familyMembers}
-                    onChange={(event) => setFamilyPreferencesDraft((value) => ({ ...value, familyMembers: Math.min(30, Math.max(1, Number(event.target.value) || 1)) }))}
-                  />
-                  <button type="button" aria-label="সদস্য সংখ্যা বাড়ান" onClick={() => setFamilyPreferencesDraft((value) => ({ ...value, familyMembers: Math.min(30, value.familyMembers + 1) }))}>+</button>
-                </span>
-              </label>
-              <label className="bb-family-field">
-                <span>{familyPreferencesDraft.packageId === "weekly-family" ? "সাপ্তাহিক" : "মাসিক"} বাজেট</span>
-                <span className="bb-budget-input">
-                  <b>৳</b>
-                  <input
-                    type="number"
-                    min="0"
-                    step="500"
-                    inputMode="decimal"
-                    value={familyPreferencesDraft.monthlyBudget}
-                    onChange={(event) => setFamilyPreferencesDraft((value) => ({ ...value, monthlyBudget: event.target.value }))}
-                    placeholder="৫,০০০"
-                  />
-                </span>
-              </label>
-            </div>
-            <fieldset className="bb-package-options">
-              <legend>আপনার বাজারের প্যাকেজ বেছে নিন</legend>
-              <div className="bb-package-grid">
-                {FAMILY_PACKAGES.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-pressed={familyPreferencesDraft.packageId === item.id}
-                    className={familyPreferencesDraft.packageId === item.id ? "bb-package-option is-selected" : "bb-package-option"}
-                    onClick={() => {
-                      if (familyPreferencesDraft.packageId !== item.id) {
-                        setPackageScheduleCount(1);
-                        setPackageScheduleDays(["saturday"]);
-                        setPackageScheduleDates([5]);
-                      }
-                      setFamilyPreferencesDraft((value) => ({ ...value, packageId: item.id }));
-                    }}
-                  >
-                    <strong>{item.label}</strong>
-                    <small>{item.detail}</small>
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            <div className="bb-family-editor-footer">
-              <span role="status" aria-live="polite">{familyPreferencesMessage}</span>
-              <div>
-                <button type="button" className="bb-family-cancel" onClick={() => { setFamilyPreferencesDraft(familyPreferences); setFamilyPreferencesMessage(""); setEditingFamilyPreferences(false); }}>বাতিল</button>
-                <button type="button" className="bb-family-save" disabled={savingFamilyPreferences} onClick={saveFamilyPreferences}>
-                  {savingFamilyPreferences ? "সেভ হচ্ছে…" : "পছন্দ সেভ করুন"}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {showFamilyShopping && !editingFamilyPreferences && (
-          <div className="bb-grocery-showcase" aria-label="পরিবারের বাজারের পণ্যের ছবি">
-            <div className="bb-grocery-showcase-heading">
-              <span aria-hidden="true">🧺</span>
-              <strong>এক ঝুড়িতেই পরিবারের বাজার</strong>
-            </div>
-            <div className="bb-grocery-showcase-viewport">
-              <div className="bb-grocery-showcase-track">
-                {[0, 1].map((copy) => (
-                  <div className="bb-grocery-showcase-group" key={copy} aria-hidden={copy === 1}>
-                    {products
-                      .filter((product) => product.is_active !== false && product.image_url)
-                      .slice(0, 10)
-                      .map((product) => (
-                        <div className="bb-grocery-showcase-item" key={`${copy}-${product.id}`}>
-                          <img src={product.image_url} alt={copy === 0 ? product.name : ""} loading="lazy" />
-                          <span>{product.name}</span>
-                        </div>
-                      ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {showFamilyShopping && !editingFamilyPreferences && (
-        <div className="bb-shopping-planner" id="bb-family-shopping">
-          <div className="bb-planner-heading">
-            <div>
-              <h3 className="bb-shopping-planner-title">আপনার {packagePeriodLabel} বাজারের তালিকা</h3>
-              <p>সহজে পণ্য যোগ বা বাদ দিন, পরিমাণ ঠিক করুন—মোট খরচ নিজে থেকেই হিসাব হবে।</p>
-            </div>
-            <button
-              type="button"
-              className="bb-add-product-toggle"
-              aria-expanded={showProductPicker}
-              onClick={() => { setShowProductPicker((visible) => !visible); setShoppingListMessage(""); }}
-            >
-              <span aria-hidden="true">{showProductPicker ? "−" : "+"}</span>
-              {showProductPicker ? "পণ্য বাছাই বন্ধ" : `পণ্য বাছুন${shoppingList.length ? ` · ${shoppingList.length}টি যোগ` : ""}`}
-            </button>
-          </div>
-
-          <button
-            type="button"
-            className="bb-repeat-list-button"
-            onClick={loadPreviousPackageShoppingList}
-            disabled={loadingPreviousPackageList}
-          >
-            {loadingPreviousPackageList ? "আগের তালিকা আনা হচ্ছে..." : "↻ আগের প্যাকেজ অর্ডারের তালিকা আনুন"}
-          </button>
-
-          {familyPreferences.packageId === "budget-smart" && (
-            <div style={{ background: "#f0f8f2", border: "1px solid #d7eadb", borderRadius: 14, padding: 14, marginBottom: 16 }}>
-              <strong style={{ display: "block", color: "#245b37", marginBottom: 6 }}>✨ আপনার বাজেটে স্মার্ট বাজার সাজান</strong>
-              <p style={{ color: "#52665a", fontSize: 13, lineHeight: 1.6, margin: "0 0 12px" }}>
-                পরিবারের সদস্য, সময়, পণ্যের বর্তমান দাম ও স্টক বিবেচনা করে প্রয়োজনীয় পণ্যের একটি প্রাথমিক তালিকা তৈরি হবে। আপনার সেট করা মাসিক বাজেটকে ৩০ দিনের ভিত্তিতে নির্বাচিত সময় অনুযায়ী হিসাব করা হবে। আপনি পরে সব পণ্য ও পরিমাণ বদলাতে পারবেন।
-              </p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-                {[7, 15, 30].map((days) => (
-                  <button
-                    key={days}
-                    type="button"
-                    onClick={() => changeSmartBudgetDays(days)}
-                    aria-pressed={smartBudgetDays === days}
-                    style={{ border: smartBudgetDays === days ? "1px solid #287a45" : "1px solid #d5ded7", borderRadius: 20, padding: "7px 12px", background: smartBudgetDays === days ? "#287a45" : "#fff", color: smartBudgetDays === days ? "#fff" : "#365342", fontWeight: 600 }}
-                  >
-                    {days === 7 ? "৭ দিন" : days === 15 ? "১৫ দিন" : "৩০ দিন"}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={generateSmartBudgetSuggestion}
-                style={{ width: "100%", border: 0, borderRadius: 10, padding: "11px 14px", background: "#287a45", color: "#fff", fontWeight: 700, cursor: "pointer" }}
-              >
-                ✨ আমার বাজেটে বাজার সাজিয়ে দিন
-              </button>
-            </div>
-          )}
-
-          <div className="bb-budget-overview">
-            <div><span>তালিকার মোট</span><strong>৳{shoppingListTotal.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</strong></div>
-            <div><span>{isBudgetSmartPackage ? `${smartBudgetDays} দিনের বাজেট` : `${packagePeriodLabel} বাজেট`}</span><strong>৳{shoppingBudgetLimit.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</strong></div>
-            <div className={shoppingBudgetRemaining < 0 ? "bb-budget-left is-over" : "bb-budget-left"}>
-              <span>{shoppingBudgetRemaining < 0 ? "বাজেটের বেশি" : "বাকি আছে"}</span>
-              <strong>৳{Math.abs(shoppingBudgetRemaining).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</strong>
-            </div>
-          </div>
-          <div className="bb-budget-progress" role="progressbar" aria-label={`${isBudgetSmartPackage ? `${smartBudgetDays} দিনের` : packagePeriodLabel} বাজেটের ব্যবহার`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={shoppingBudgetProgress}>
-            <span className={shoppingBudgetRemaining < 0 ? "is-over" : ""} style={{ width: `${shoppingBudgetProgress}%` }} />
-          </div>
-          <div className="bb-budget-caption">
-            <span>{shoppingBudgetProgress}% বাজেট ব্যবহার</span>
-            <span>সদস্য: {familyPreferences.familyMembers} জন</span>
-          </div>
-          {getFamilyPackageMinimum(familyPreferences.packageId) > 0 && (
-            <p style={{ color: "#52665a", fontSize: 12, margin: "10px 0 0", lineHeight: 1.6 }}>
-              {FAMILY_PACKAGES.find((item) => item.id === familyPreferences.packageId)?.label} অর্ডারের ন্যূনতম পণ্যমূল্য ৳{getFamilyPackageMinimum(familyPreferences.packageId).toLocaleString("en-IN")}।
-            </p>
-          )}
-
-          {selectedShoppingProducts.length > 0 ? (
-            <div className="bb-shopping-items">
-              {selectedShoppingProducts.map(({ product, item }) => (
-                <article className="bb-shopping-item" key={product.id}>
-                  <div className="bb-shopping-item-name">
-                    <strong>{product.name}</strong>
-                    {(product.brand || product.variant) && <small className="bb-shopping-item-variant">{[product.brand, product.variant].filter(Boolean).join(" · ")}</small>}
-                    <span>৳{Number(product.price || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })} / {getProductUnit(product)}</span>
-                  </div>
-                  <div className="bb-shopping-quantity" aria-label={`${product.name} এর পরিমাণ`}>
-                    <button type="button" aria-label={`${product.name} এক কমান`} onClick={() => changeShoppingQuantity(product, -1)}>−</button>
-                    <strong><span>{item.quantity}</span><small>{getProductUnit(product)}</small></strong>
-                    <button type="button" aria-label={`${product.name} এক বাড়ান`} disabled={Number(item.quantity) >= Number(product.stock)} onClick={() => changeShoppingQuantity(product, 1)}>+</button>
-                  </div>
-                  <strong className="bb-shopping-subtotal">৳{(Number(product.price || 0) * Number(item.quantity)).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</strong>
-                  <button type="button" className="bb-remove-shopping-item" aria-label={`${product.name} তালিকা থেকে সরান`} onClick={() => setShoppingList((items) => items.filter((entry) => entry.productId !== product.id))}>×</button>
-                </article>
-              ))}
-            </div>
-          ) : customShoppingItems.length === 0 ? (
-            <div className="bb-shopping-empty">
-              <span aria-hidden="true">🧺</span>
-              <div><strong>আপনার বাজারের তালিকা এখনো খালি</strong><p>পণ্য যোগ করে দাম ও মোট খরচ একসাথে দেখুন।</p></div>
-            </div>
-          ) : null}
-
-          {showProductPicker && (            <div className="bb-product-picker">
-              <label className="bb-product-search">
-                <span aria-hidden="true">⌕</span>
-                <input
-                  type="search"
-                  value={productSearch}
-                  onChange={(event) => setProductSearch(event.target.value)}
-                  placeholder="পণ্যের নাম লিখে খুঁজুন"
-                  aria-label="পণ্য খুঁজুন"
-                />
-              </label>
-              {productPickerItems.length > 0 ? (
-                <>
-                <div className="bb-product-picker-grid">
-                  {paginatedProductPickerGroups.map(({ name: productName, variants }) => {
-                    const selectedProductId = productPickerSelectionIds[productName] || variants.find((item) => item.brand)?.id || variants[0].id;
-                    const selectedProduct = variants.find((item) => item.id === selectedProductId) || variants[0];
-                    const brandOptions = Array.from(new Set(variants.map((item) => item.brand).filter(Boolean)));
-                    const availableVariants = variants.filter((item) => (item.brand || "") === (selectedProduct.brand || ""));
-                    const alreadyAdded = shoppingList.some((item) => item.productId === selectedProduct.id);
-                    return (
-                      <article className="bb-picker-product" key={productName}>
-                        <div className="bb-picker-product-image">
-                          {selectedProduct.image_url
-                            ? <img src={selectedProduct.image_url} alt={selectedProduct.name} loading="lazy" />
-                            : <span aria-hidden="true">🛒</span>}
-                        </div>
-                        <div className="bb-picker-product-details">
-                          <strong>{productName}</strong>
-                          <label className="bb-picker-choice">
-                            <span>পছন্দের ব্র্যান্ড নির্বাচন করুন</span>
-                            {brandOptions.length > 0 ? (
-                              <BrandDropdown
-                                value={selectedProduct.brand || ""}
-                                ariaLabel={productName + " পছন্দের ব্র্যান্ড"}
-                                options={brandOptions.map((brandName) => ({ value: brandName, label: brandName }))}
-                                onChange={(brandName) => {
-                                  const nextBrandProduct = variants.find((item) => item.brand === brandName);
-                                  if (nextBrandProduct) setProductPickerSelectionIds((current) => ({ ...current, [productName]: nextBrandProduct.id }));
-                                }}
-                              />
-                            ) : (
-                              <select disabled aria-label={productName + " ব্র্যান্ড এখনো যোগ করা হয়নি"}>
-                                <option>ব্র্যান্ড পরে যোগ করা হবে</option>
-                              </select>
-                            )}
-                          </label>
-                          <label className="bb-picker-choice">
-                            <span>সাইজ / ভ্যারিয়েন্ট নির্বাচন</span>
-                            {availableVariants.length > 1 ? (
-                              <BrandDropdown
-                                value={selectedProduct.id}
-                                ariaLabel={productName + " সাইজ / ভ্যারিয়েন্ট"}
-                                options={availableVariants.map((item) => ({ value: item.id, label: item.variant || item.unit || "সাধারণ" }))}
-                                onChange={(variantId) => setProductPickerSelectionIds((current) => ({ ...current, [productName]: variantId }))}
-                              />
-                            ) : (
-                              <select disabled aria-label={productName + " ভ্যারিয়েন্ট এখনো যোগ করা হয়নি"}>
-                                <option>{selectedProduct.variant || selectedProduct.unit || "সাধারণ"}</option>
-                              </select>
-                            )}
-                          </label>
-                          {(selectedProduct.brand || selectedProduct.variant) && <span className="bb-picker-selected-variant">{[selectedProduct.brand, selectedProduct.variant].filter(Boolean).join(" · ")}</span>}
-                          <span>৳{Number(selectedProduct.price || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })} / {getProductUnit(selectedProduct)}</span>
-                        </div>
-                        {(() => {
-                          const config = getWeightConfig(selectedProduct);
-                          const minimum = config?.min || 1;
-                          const step = config?.step || 1;
-                          const defaultQuantity = productName === "চাল" ? 25 : minimum;
-                          const quantity = Number(shoppingPickerQuantities[selectedProduct.id] ?? defaultQuantity);
-                          const maxStock = Number(selectedProduct.stock) || 0;
-                          const canIncrease = quantity + step <= maxStock + 0.000001;
-                          return (
-                            <div className="bb-picker-choice" style={{ marginTop: 10 }}>
-                              <span>{config ? "কতটুকু " + productName + " নিবেন?" : "কতটি " + getProductUnit(selectedProduct) + " নিবেন?"}</span>
-                              <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 6 }}>
-                                <button type="button" aria-label={productName + " কমান"} disabled={quantity <= minimum} onClick={() => setShoppingPickerQuantities((current) => ({ ...current, [selectedProduct.id]: Math.max(minimum, Math.round((quantity - step) * 1000) / 1000) }))}>−</button>
-                                <strong style={{ minWidth: 76, textAlign: "center" }}>{formatProductQuantity(selectedProduct, quantity)}</strong>
-                                <button type="button" aria-label={productName + " বাড়ান"} disabled={!canIncrease} onClick={() => setShoppingPickerQuantities((current) => ({ ...current, [selectedProduct.id]: Math.min(maxStock, Math.round((quantity + step) * 1000) / 1000) }))}>+</button>
-                              </div>
-                              <small style={{ display: "block", marginTop: 5 }}>মোট দাম: ৳{(Number(selectedProduct.price || 0) * quantity).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</small>
-                              {maxStock < minimum && <small className="bb-weight-stock-note">এই পণ্যের পর্যাপ্ত স্টক নেই</small>}
-                            </div>
-                          );
-                        })()}
-                        <button type="button" className={alreadyAdded ? "is-selected" : ""} onClick={() => addProductToShoppingList(selectedProduct, Number(shoppingPickerQuantities[selectedProduct.id] ?? (productName === "চাল" ? 25 : (getWeightConfig(selectedProduct)?.min || 1))))}>
-                          {alreadyAdded ? "✓ যোগ হয়েছে · বাদ দিন" : "+ তালিকায় যোগ"}
-                        </button>
-                      </article>
-                    );
-                  })}
-                </div>
-                {totalProductPickerPages > 1 && (
-                  <nav className="bb-product-pagination" aria-label="প্যাকেজের পণ্যের পৃষ্ঠা নির্বাচন">
-                    <button
-                      type="button"
-                      className="bb-pagination-arrow"
-                      onClick={() => setProductPickerPage((page) => Math.max(1, page - 1))}
-                      disabled={safeProductPickerPage === 1}
-                    >
-                      ← আগের
-                    </button>
-                    <div className="bb-pagination-pages">
-                      {productPickerPageNumbers.map((page) => (
-                        <button
-                          type="button"
-                          key={page}
-                          className={`bb-pagination-page ${safeProductPickerPage === page ? "is-active" : ""}`}
-                          onClick={() => setProductPickerPage(page)}
-                          aria-current={safeProductPickerPage === page ? "page" : undefined}
-                          aria-label={`পৃষ্ঠা ${page}`}
-                        >
-                          {page.toLocaleString("bn-BD")}
-                        </button>
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      className="bb-pagination-arrow"
-                      onClick={() => setProductPickerPage((page) => Math.min(totalProductPickerPages, page + 1))}
-                      disabled={safeProductPickerPage === totalProductPickerPages}
-                    >
-                      পরের →
-                    </button>
-                    <span className="bb-pagination-summary">
-                      পৃষ্ঠা {safeProductPickerPage.toLocaleString("bn-BD")} / {totalProductPickerPages.toLocaleString("bn-BD")} · মোট {productPickerGroups.length.toLocaleString("bn-BD")}টি পণ্য
-                    </span>
-                  </nav>
-                )}
-                </>
-              ) : (
-                <p className="bb-no-products">মিল থাকা স্টকে পণ্য পাওয়া যায়নি।</p>
-              )}
-            </div>
-          )}
-
-          {showProductPicker && (
-          <div className="bb-custom-product-box" style={{ margin: "16px 0", padding: 14, border: "1px solid #cce8d5", borderRadius: 12, background: "#f7fcf8" }}>
-            <strong style={{ display: "block", color: "#14532D", marginBottom: 8 }}>＋ নিজের পছন্দের পণ্য লিখুন</strong>
-            <p style={{ margin: "0 0 10px", color: "#52665a", fontSize: 12, lineHeight: 1.6 }}>ক্যাটালগে না থাকা পণ্যের নাম ও পরিমাণ লিখুন। Admin দাম ও প্রাপ্যতা নিশ্চিত করে আপনাকে চূড়ান্ত মূল্য পাঠাবেন।</p>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <input value={customProductName} onChange={(event) => setCustomProductName(event.target.value)} maxLength={100} placeholder="পণ্যের নাম লিখুন" aria-label="নিজের পণ্যের নাম" style={{ flex: "1 1 170px", minWidth: 0, padding: "10px 12px", border: "1px solid #cbd8cf", borderRadius: 9, fontSize: 14 }} />
-              <input type="number" min="1" max="1000" step="1" value={customProductQuantity} onChange={(event) => setCustomProductQuantity(event.target.value)} aria-label="পণ্যের পরিমাণ" style={{ width: 78, padding: "10px 8px", border: "1px solid #cbd8cf", borderRadius: 9, fontSize: 14 }} />
-              <button type="button" onClick={addCustomShoppingItem} style={{ border: 0, borderRadius: 9, padding: "10px 14px", background: "#087F45", color: "#fff", fontWeight: 700 }}>তালিকায় যোগ</button>
-            </div>
-            {customShoppingItems.length > 0 && <div style={{ marginTop: 12, display: "grid", gap: 8 }}>
-              {customShoppingItems.map((item) => <div key={item.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "9px 10px", background: "#fff", border: "1px solid #e0ece3", borderRadius: 9 }}>
-                <div style={{ minWidth: 0 }}><strong style={{ color: "#234b33" }}>{item.name}</strong><small style={{ display: "block", color: "#758278" }}>দাম Admin নিশ্চিত করবেন</small></div>
-                <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                  <button type="button" onClick={() => changeCustomShoppingQuantity(item.id, -1)} aria-label="পরিমাণ কমান">−</button><strong>{item.quantity}</strong><button type="button" onClick={() => changeCustomShoppingQuantity(item.id, 1)} aria-label="পরিমাণ বাড়ান">+</button>
-                  <button type="button" onClick={() => setCustomShoppingItems((items) => items.filter((entry) => entry.id !== item.id))} aria-label="পণ্য সরান" style={{ color: "#b42318" }}>×</button>
-                </div>
-              </div>)}
-            </div>}
-          </div>
-          )}
-          {(familyPreferences.packageId === "weekly-family" || familyPreferences.packageId === "family-monthly") && (
-            <section style={{ margin: "16px 0", padding: 14, border: "1px solid #dcebe0", borderRadius: 14, background: "linear-gradient(145deg,#f5fbf6,#ffffff)" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 5 }}>
-                <span aria-hidden="true">🗓️</span>
-                <strong style={{ color: "#176b40", fontSize: 15 }}>আমার বাজারের সময়সূচি</strong>
-              </div>
-              <p style={{ margin: "0 0 12px", color: "#718076", fontSize: 12 }}>
-                {familyPreferences.packageId === "weekly-family" ? "সপ্তাহে কয়দিন বাজার করতে চান?" : "মাসে কয়বার বাজার করতে চান?"}
-              </p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>
-                {(familyPreferences.packageId === "weekly-family" ? [1,2,3,4,5,6,7] : [1,2,4,6]).map((count) => (
-                  <button key={count} type="button" aria-pressed={packageScheduleCount === count}
-                    onClick={() => {
-                      setPackageScheduleCount(count);
-                      if (familyPreferences.packageId === "weekly-family") setPackageScheduleDays((current) => current.slice(0, count));
-                      else setPackageScheduleDates((current) => current.slice(0, count));
-                    }}
-                    style={{ minWidth: 43, padding: "8px 10px", borderRadius: 9, border: packageScheduleCount === count ? "1px solid #16834a" : "1px solid #dce5df", background: packageScheduleCount === count ? "#e8f5ed" : "#fff", color: packageScheduleCount === count ? "#087f45" : "#52665a", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
-                    {count.toLocaleString("bn-BD")} {familyPreferences.packageId === "weekly-family" ? "দিন" : "বার"}
-                  </button>
-                ))}
-              </div>
-              <div style={{ height: 1, background: "#e5eee7", margin: "14px 0" }} />
-              <strong style={{ display: "block", color: "#31543d", fontSize: 13, marginBottom: 4 }}>
-                {familyPreferences.packageId === "weekly-family" ? "কোন কোন দিন বাজার চান?" : "কোন কোন তারিখে বাজার চান?"}
-              </strong>
-              <small style={{ display: "block", color: "#718076", marginBottom: 10 }}>
-                {familyPreferences.packageId === "weekly-family"
-                  ? `মোট ${packageScheduleCount.toLocaleString("bn-BD")}টি দিন নির্বাচন করুন`
-                  : `মোট ${packageScheduleCount.toLocaleString("bn-BD")}টি তারিখ নির্বাচন করুন`}
-              </small>
-              {familyPreferences.packageId === "weekly-family" ? (
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", gap: 7 }}>
-                  {[
-                    ["saturday","শনিবার"],["sunday","রবিবার"],["monday","সোমবার"],["tuesday","মঙ্গলবার"],
-                    ["wednesday","বুধবার"],["thursday","বৃহস্পতিবার"],["friday","শুক্রবার"]
-                  ].map(([value,label]) => {
-                    const selected = packageScheduleDays.includes(value);
-                    return <button key={value} type="button" aria-pressed={selected}
-                      onClick={() => setPackageScheduleDays((current) => selected ? current.filter((day) => day !== value) : current.length < packageScheduleCount ? [...current,value] : current)}
-                      style={{ padding: "9px 5px", borderRadius: 9, border: selected ? "1px solid #16834a" : "1px solid #e0e9e2", background: selected ? "#e8f5ed" : "#fff", color: selected ? "#087f45" : "#52665a", fontSize: 12, fontWeight: selected ? 700 : 500, cursor: "pointer" }}>
-                      {label}{selected ? " ✓" : ""}
-                    </button>;
-                  })}
-                </div>
-              ) : (
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(7,minmax(0,1fr))", gap: 5 }}>
-                  {Array.from({ length: 31 }, (_, index) => index + 1).map((date) => {
-                    const selected = packageScheduleDates.includes(date);
-                    return <button key={date} type="button" aria-pressed={selected}
-                      onClick={() => setPackageScheduleDates((current) => selected ? current.filter((day) => day !== date) : current.length < packageScheduleCount ? [...current,date].sort((a,b) => a-b) : current)}
-                      style={{ minWidth: 0, padding: "8px 2px", borderRadius: 8, border: selected ? "1px solid #16834a" : "1px solid #e0e9e2", background: selected ? "#e8f5ed" : "#fff", color: selected ? "#087f45" : "#52665a", fontSize: 12, fontWeight: selected ? 700 : 500, cursor: "pointer" }}>
-                      {date.toLocaleString("bn-BD")}{selected ? "✓" : ""}
-                    </button>;
-                  })}
-                </div>
-              )}
-              <p style={{ margin: "10px 0 0", color: (familyPreferences.packageId === "weekly-family" ? packageScheduleDays.length : packageScheduleDates.length) === packageScheduleCount ? "#16834a" : "#a15b12", fontSize: 12 }}>
-                {(familyPreferences.packageId === "weekly-family" ? packageScheduleDays.length : packageScheduleDates.length) === packageScheduleCount
-                  ? "✓ আপনার বাজারের সময়সূচি নির্বাচন সম্পন্ন"
-                  : `আর ${(packageScheduleCount - (familyPreferences.packageId === "weekly-family" ? packageScheduleDays.length : packageScheduleDates.length)).toLocaleString("bn-BD")}টি নির্বাচন বাকি`}
-              </p>
-            </section>
-          )}
-
-          <div className="bb-planner-actions">
-            <button type="button" className="bb-save-list-button" disabled={savingShoppingList} onClick={saveShoppingList}>
-              {savingShoppingList ? "সেভ হচ্ছে…" : "তালিকা সেভ করুন"}
-            </button>
-            {familyPreferences.packageId === "budget-smart" && (
-              <button type="button" className="bb-cart-list-button" disabled={!selectedShoppingProducts.length} onClick={() => addShoppingListToCart(selectedShoppingProducts)}>
-                🛒 কার্টে যোগ করুন
-              </button>
-            )}
-            <button
-              type="button"
-              className="bb-cart-list-button"
-              disabled={!selectedShoppingProducts.length && !customShoppingItems.length}
-              onClick={() => checkoutFamilyShoppingList(selectedShoppingProducts, shoppingListTotal, customShoppingItems)}
-              style={{ background: "#176b40", color: "#fff", borderColor: "#176b40" }}
-            >
-              ✓ সকল পণ্য নিয়ে Checkout করুন
-            </button>
-          </div>
-          <p style={{
-            color: shoppingListTotal >= (familyPreferences.packageId === "budget-smart" ? BUDGET_SMART_MINIMUM : getFamilyPackageMinimum(familyPreferences.packageId)) ? "#287a45" : "#8a5a12",
-            fontSize: 12,
-            margin: "8px 0 0",
-            lineHeight: 1.6
-          }}>
-            {customShoppingItems.length
-              ? "নিজের লেখা পণ্যের দাম Admin নিশ্চিত করবেন। চূড়ান্ত মূল্য দেখে সম্মতি দেওয়ার পর অর্ডার কনফার্ম হবে।"
-              : shoppingListTotal >= (familyPreferences.packageId === "budget-smart" ? BUDGET_SMART_MINIMUM : getFamilyPackageMinimum(familyPreferences.packageId))
-                ? "ন্যূনতম বাজারের শর্ত পূরণ হয়েছে। এখন সরাসরি Checkout করতে পারবেন।"
-                : (FAMILY_PACKAGES.find((item) => item.id === familyPreferences.packageId)?.label || "এই প্যাকেজ") + " Checkout-এর জন্য পণ্যের মোট মূল্য কমপক্ষে ৳" + (familyPreferences.packageId === "budget-smart" ? BUDGET_SMART_MINIMUM : getFamilyPackageMinimum(familyPreferences.packageId)).toLocaleString("en-IN") + " হতে হবে। আরও ৳" + ((familyPreferences.packageId === "budget-smart" ? BUDGET_SMART_MINIMUM : getFamilyPackageMinimum(familyPreferences.packageId)) - shoppingListTotal).toLocaleString("en-IN", { maximumFractionDigits: 2 }) + " টাকার পণ্য যোগ করুন।"}
-          </p>
-          <p className="bb-planner-message" role="status" aria-live="polite">{shoppingListMessage}</p>
-        </div>
-        )}
-      </section>
+      <FreshVegetableMarket
+        user={user}
+        onPrepareOrder={(items, reminderId) => {
+          setCart(items);
+          setCartPackageId(null);
+          setPendingFreshMarketReminderId(reminderId);
+          setIsBazarBondhuVegetablePackage(false);
+          setPendingCustomItems([]);
+          setFamilyCheckoutFamilyId(null);
+          setShowFamilyShopping(false);
+          setShowMyOrders(false);
+          setShowProfile(false);
+          setShowRewards(false);
+          setShowSearchBar(false);
+          setActiveMenu("cart");
+          setShowCheckout(true);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+      />
 
 
       <section className="bb-monthly-report-card" aria-labelledby="bb-monthly-report-title">
