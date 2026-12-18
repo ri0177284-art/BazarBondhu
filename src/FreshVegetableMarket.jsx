@@ -16,6 +16,7 @@ const money = (value) => "৳" + new Intl.NumberFormat("bn-BD", { maximumFractio
 const localDateKey = (date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
 const dateLabel = (value) => new Date(value + "T12:00:00").toLocaleDateString("bn-BD", { day: "numeric", month: "long", weekday: "long" });
 const dayStep = (product) => ["kg", "কেজি"].includes(String(product.unit || "").toLowerCase()) ? 0.5 : 1;
+const PRODUCTS_PER_PAGE = 10;
 
 function nextMarketDates(weekdays, count = 21) {
   const dates = [];
@@ -32,6 +33,7 @@ function nextMarketDates(weekdays, count = 21) {
 
 export default function FreshVegetableMarket({ user, onPrepareOrder, additionalProducts = [] }) {
   const [catalog, setCatalog] = useState([]);
+  const [productPage, setProductPage] = useState(1);
   const [selectedDays, setSelectedDays] = useState([]);
   const [scheduleEnabled, setScheduleEnabled] = useState(false);
   const [quantities, setQuantities] = useState({});
@@ -97,7 +99,13 @@ export default function FreshVegetableMarket({ user, onPrepareOrder, additionalP
 
   useEffect(() => { void loadData(); }, [loadData]);
 
+  useEffect(() => {
+    setProductPage((current) => Math.min(current, Math.max(1, Math.ceil(catalog.length / PRODUCTS_PER_PAGE))));
+  }, [catalog.length]);
+
   const selectedProducts = useMemo(() => catalog.filter((product) => Number(quantities[product.id]) > 0), [catalog, quantities]);
+  const totalProductPages = Math.max(1, Math.ceil(catalog.length / PRODUCTS_PER_PAGE));
+  const visibleCatalog = catalog.slice((productPage - 1) * PRODUCTS_PER_PAGE, productPage * PRODUCTS_PER_PAGE);
   const vegetableSubtotal = selectedProducts.reduce((sum, product) => sum + (Number(product.price) || 0) * Number(quantities[product.id] || 0), 0);
   const selectedExtras = additionalProducts.filter((product) => Number(extraQuantities[product.id]) > 0);
   const estimatedTotal = vegetableSubtotal + selectedExtras.reduce((sum, product) => sum + (Number(product.price) || 0) * Number(extraQuantities[product.id] || 0), 0);
@@ -259,10 +267,10 @@ export default function FreshVegetableMarket({ user, onPrepareOrder, additionalP
 
       {loading ? <p className="bb-fresh-message">সবজির তালিকা আনা হচ্ছে…</p> : (
         <>
-          <div className="bb-fresh-section-heading"><div><h3>১. আপনার পছন্দের সবজি বেছে নিন</h3><p>অ্যাডমিনের যোগ করা সর্বোচ্চ ২০টি সবজি এখানে দেখাবে।</p></div><span>{selectedProducts.length}টি নির্বাচিত</span></div>
+          <div className="bb-fresh-section-heading"><div><h3>১. আপনার পছন্দের সবজি বেছে নিন</h3><p>প্রতি পেজে ১০টি করে সবজি দেখাবে।</p></div><span>{selectedProducts.length}টি নির্বাচিত</span></div>
           {catalog.length ? (
             <div className="bb-fresh-products">
-              {catalog.map((product) => {
+              {visibleCatalog.map((product) => {
                 const quantity = Number(quantities[product.id]) || 0;
                 return (
                   <article className={quantity > 0 ? "bb-fresh-product is-selected" : "bb-fresh-product"} key={product.id}>
@@ -279,6 +287,13 @@ export default function FreshVegetableMarket({ user, onPrepareOrder, additionalP
                 );
               })}
             </div>
+            {catalog.length > PRODUCTS_PER_PAGE && (
+              <nav className="bb-fresh-pagination" aria-label="সবজির পৃষ্ঠা পরিবর্তন">
+                <button type="button" onClick={() => setProductPage((page) => Math.max(1, page - 1))} disabled={productPage === 1}>← আগের পৃষ্ঠা</button>
+                <span>{productPage.toLocaleString("bn-BD")} / {totalProductPages.toLocaleString("bn-BD")} পৃষ্ঠা</span>
+                <button type="button" onClick={() => setProductPage((page) => Math.min(totalProductPages, page + 1))} disabled={productPage === totalProductPages}>পরের পৃষ্ঠা →</button>
+              </nav>
+            )}
           ) : <p className="bb-fresh-empty">অ্যাডমিন এখনো সবজির তালিকা তৈরি করেননি।</p>}
 
           <section className="bb-fresh-extras" aria-labelledby="bb-fresh-extras-title">
