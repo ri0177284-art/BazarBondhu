@@ -564,6 +564,7 @@ const [familyPreferencesMessage, setFamilyPreferencesMessage] = useState("");
 const [monthlySpend, setMonthlySpend] = useState(0);
 const [monthlyProductCount, setMonthlyProductCount] = useState(0);
 const [deliveredOrdersCount, setDeliveredOrdersCount] = useState(0);
+const [monthlyOrderCount, setMonthlyOrderCount] = useState(0);
 const [previousMonthSpend, setPreviousMonthSpend] = useState(0);
 const [latestConfirmedAt, setLatestConfirmedAt] = useState(null);
 
@@ -774,12 +775,13 @@ const [showMonthlyInsight, setShowMonthlyInsight] = useState(false);
       setMonthlySpend(0);
       setMonthlyProductCount(0);
       setDeliveredOrdersCount(0);
+      setMonthlyOrderCount(0);
       setPreviousMonthSpend(0);
       setLatestConfirmedAt(null);
       return;
     }
     loadMonthlySpend();
-  }, [user?.id, familyPreferences.packageId, smartBudgetDays]);
+  }, [user?.id]);
 
   async function loadMonthlySpend() {
     if (!user) return;
@@ -790,38 +792,21 @@ const [showMonthlyInsight, setShowMonthlyInsight] = useState(false);
     let previousPeriodStart;
     let previousPeriodEnd;
 
-    if (familyPreferences.packageId === "weekly-family") {
-      currentPeriodStart = new Date(now);
-      currentPeriodStart.setHours(0, 0, 0, 0);
-      currentPeriodStart.setDate(currentPeriodStart.getDate() - ((currentPeriodStart.getDay() + 6) % 7));
-      currentPeriodEnd = new Date(currentPeriodStart);
-      currentPeriodEnd.setDate(currentPeriodEnd.getDate() + 7);
-      previousPeriodEnd = new Date(currentPeriodStart);
-      previousPeriodStart = new Date(previousPeriodEnd);
-      previousPeriodStart.setDate(previousPeriodStart.getDate() - 7);
-    } else if (familyPreferences.packageId === "budget-smart") {
-      const periodDays = [7, 15, 30].includes(Number(smartBudgetDays)) ? Number(smartBudgetDays) : 7;
-      currentPeriodEnd = new Date(now);
-      currentPeriodStart = new Date(currentPeriodEnd.getTime() - periodDays * 86400000);
-      previousPeriodEnd = new Date(currentPeriodStart);
-      previousPeriodStart = new Date(previousPeriodEnd.getTime() - periodDays * 86400000);
-    } else {
-      currentPeriodStart = new Date(now.getFullYear(), now.getMonth(), 1);
-      currentPeriodEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-      previousPeriodStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-      previousPeriodEnd = new Date(now.getFullYear(), now.getMonth(), 1);
-    }
+    // The customer report always uses calendar-month periods and includes every order type.
+    currentPeriodStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    currentPeriodEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    previousPeriodStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    previousPeriodEnd = new Date(now.getFullYear(), now.getMonth(), 1);
 
     const { data, error } = await supabase
       .from("orders")
-      .select("subtotal, order_status, payment_status, created_at, order_items(quantity)")
+      .select("total, subtotal, order_status, payment_status, created_at, order_items(quantity)")
       .eq("user_id", user.id)
-      .eq("package_id", familyPreferences.packageId)
       .gte("created_at", previousPeriodStart.toISOString())
       .lt("created_at", currentPeriodEnd.toISOString());
 
     if (error) {
-      console.warn("Package spend could not be loaded:", error.message);
+      console.warn("Monthly customer market report could not be loaded:", error.message);
       return;
     }
 
@@ -839,12 +824,13 @@ const [showMonthlyInsight, setShowMonthlyInsight] = useState(false);
       const createdAt = new Date(order.created_at);
       return createdAt >= previousPeriodStart && createdAt < previousPeriodEnd && isCountableOrder(order);
     });
-    const sumProductSubtotals = (orders) => orders.reduce((sum, order) => sum + Math.max(0, Number(order.subtotal) || 0), 0);
+    const sumOrderTotals = (orders) => orders.reduce((sum, order) => sum + Math.max(0, Number(order.total ?? order.subtotal) || 0), 0);
 
-    setMonthlySpend(sumProductSubtotals(currentOrders));
+    setMonthlySpend(sumOrderTotals(currentOrders));
     setMonthlyProductCount(currentOrders.reduce((sum, order) => sum + (order.order_items || []).reduce((quantity, item) => quantity + Math.max(0, Number(item.quantity) || 0), 0), 0));
+    setMonthlyOrderCount(currentOrders.length);
     setDeliveredOrdersCount(currentOrders.filter((order) => order.order_status === "delivered").length);
-    setPreviousMonthSpend(sumProductSubtotals(previousOrders));
+    setPreviousMonthSpend(sumOrderTotals(previousOrders));
 
     const { data: latestPackageOrder, error: confirmationError } = await supabase
       .from("orders")
@@ -2874,12 +2860,8 @@ const daysUntilCycleEnds = packageCycleEndDate
 const nextMonthName = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1)
   .toLocaleDateString("bn-BD", { month: "long" });
 const nextPackagePeriodName = isWeeklyPackage ? "পরের সপ্তাহের" : isBudgetSmartPackage ? "পরবর্তী বাজেট পরিকল্পনার" : `${nextMonthName} মাসের`;
-const packageReportPeriodLabel = isWeeklyPackage
-  ? "এই সপ্তাহের"
-  : isBudgetSmartPackage
-    ? `গত ${smartBudgetDays.toLocaleString("bn-BD")} দিনের`
-    : "এই মাসের";
-const previousPeriodLabel = isWeeklyPackage ? "আগের সপ্তাহের তুলনায়" : isBudgetSmartPackage ? "আগের একই সময়ের তুলনায়" : "গত মাসের তুলনায়";
+const packageReportPeriodLabel = "এই মাসের";
+const previousPeriodLabel = "গত মাসের তুলনায়";
 const selectedFamilyCategoryIds = new Set(selectedShoppingProducts.map(({ product }) => getProductCategory(product.name)));
 const familyAssistantSuggestions = products
   .filter((product) => product.is_active !== false && Number(product.stock) > 0)
@@ -2929,20 +2911,20 @@ const productPickerPageNumbers = Array.from(
               <section className="bb-monthly-report-card" aria-labelledby="bb-monthly-report-title">
         <div className="bb-monthly-report-heading">
           <span aria-hidden="true">▮</span>
-          <h2 id="bb-monthly-report-title">{packageReportPeriodLabel} বাজারের হিসাব</h2>
+          <h2 id="bb-monthly-report-title">মাসিক বাজারের হিসাব</h2>
         </div>
         <div className="bb-monthly-report-grid">
           <div className="bb-monthly-report-stat">
             <span className="bb-report-icon" aria-hidden="true">🛒</span>
-            <div><span>পণ্যের খরচ</span><strong>৳ {monthlySpend.toLocaleString("bn-BD", { maximumFractionDigits: 0 })}</strong></div>
+            <div><span>এই মাসে মোট খরচ</span><strong>৳ {monthlySpend.toLocaleString("bn-BD", { maximumFractionDigits: 0 })}</strong></div>
           </div>
           <div className="bb-monthly-report-stat">
             <span className="bb-report-icon" aria-hidden="true">📦</span>
-            <div><span>মোট পণ্য</span><strong>{monthlyProductCount.toLocaleString("bn-BD")} টি</strong></div>
+            <div><span>মোট পণ্যের পরিমাণ</span><strong>{monthlyProductCount.toLocaleString("bn-BD")}</strong></div>
           </div>
           <div className="bb-monthly-report-stat">
             <span className="bb-report-icon bb-report-check" aria-hidden="true">✓</span>
-            <div><span>ডেলিভারি সম্পন্ন</span><strong>{deliveredOrdersCount.toLocaleString("bn-BD")} টি অর্ডার</strong></div>
+            <div><span>মোট অর্ডার</span><strong>{monthlyOrderCount.toLocaleString("bn-BD")} টি</strong></div>
           </div>
           <div className={`bb-monthly-report-stat ${monthlySpendComparison !== null && monthlySpendComparison < 0 ? "is-down" : "is-up"}`}>
             <span className="bb-report-icon" aria-hidden="true">↗</span>
