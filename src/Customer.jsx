@@ -4,6 +4,7 @@ import Sidebar from "./Sidebar";
 import "./Customer.css";
 import FamilyAssistantDashboard from "./FamilyAssistant";
 import FreshVegetableMarket from "./FreshVegetableMarket";
+import NutritionGuide from "./NutritionGuide";
 
 const FAMILY_PACKAGES = [
   { id: "family-monthly", label: "মাসিক পরিবার", detail: "মাসের বাজার একসাথে" },
@@ -1698,6 +1699,7 @@ const menuItems = [
   { id: "orders", label: "My Orders", icon: "📋" },
   { id: "family-assistant", label: "Family Shared Shopping", icon: "👨‍👩‍👧‍👦" },
   { id: "market-report", label: "বাজারের হিসাব", icon: "📊" },
+  { id: "nutrition-guide", label: "পরিবারের পুষ্টি গাইড", icon: "🥗" },
   { id: "rewards", label: "Rewards", icon: "🎁" },
   { id: "profile", label: "Profile", icon: "👤" }
 ];
@@ -1708,7 +1710,8 @@ function handleMenuClick(menuId) {
     (menuId === "profile" && showProfile) ||
     (menuId === "rewards" && showRewards) ||
     (menuId === "orders" && showMyOrders) ||
-    (menuId === "market-report" && activeMenu === "market-report");
+    (menuId === "market-report" && activeMenu === "market-report") ||
+    (menuId === "nutrition-guide" && activeMenu === "nutrition-guide");
 
   if (isCurrentScreenOpen) {
     setShowProfile(false);
@@ -1751,7 +1754,7 @@ function handleMenuClick(menuId) {
     setShowCheckout(false);
   }
 
-  if (menuId === "categories" || menuId === "family-assistant" || menuId === "market-report") {
+  if (menuId === "categories" || menuId === "family-assistant" || menuId === "market-report" || menuId === "nutrition-guide") {
     setShowMyOrders(false);
     setShowProfile(false);
     setShowCheckout(false);
@@ -1833,6 +1836,8 @@ const activeNow = showRewards
   ? "family-assistant"
   : activeMenu === "market-report"
   ? "market-report"
+  : activeMenu === "nutrition-guide"
+  ? "nutrition-guide"
   : activeMenu === "categories" || activeMenu === "cart"
   ? activeMenu
   : "home";
@@ -2901,6 +2906,14 @@ const productPickerPageNumbers = Array.from(
     return withSidebar(
       <main className="bb-fa-page">
         <FamilyAssistantDashboard user={user} products={products} onCheckout={checkoutFromFamilyAssistant} />
+      </main>
+    );
+  }
+
+  if (activeMenu === "nutrition-guide") {
+    return withSidebar(
+      <main className="bb-storefront-content bb-nutrition-page">
+        <NutritionGuide user={user} />
       </main>
     );
   }
