@@ -61,36 +61,43 @@ export default function NutritionGuide({ user }) {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const saved = user?.user_metadata?.nutrition_family_members;
-    if (Array.isArray(saved)) setMembers(saved);
+    let active = true;
+    async function loadMembers() {
+      if (!user?.id) {
+        setMembers([]);
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
+      const { data, error } = await supabase
+        .from("family_nutrition_members")
+        .select("id, name, age, sex, weight_kg, height_cm, activity_level, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: true });
+      if (!active) return;
+      if (error) {
+        setMessage("পরিবারের তথ্য লোড করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।");
+      } else {
+        setMembers((data || []).map((member) => ({
+          ...member,
+          weight: member.weight_kg,
+          height: member.height_cm,
+          activity: member.activity_level,
+        })));
+      }
+      setLoading(false);
+    }
+    void loadMembers();
+    return () => { active = false; };
   }, [user?.id]);
 
   const familyCalories = useMemo(
     () => members.reduce((sum, member) => sum + (estimateCalories(member) || 0), 0),
     [members]
   );
-
-  async function persistMembers(nextMembers) {
-    if (!user?.id) {
-      setMessage("পরিবারের তথ্য সংরক্ষণ করতে আগে লগইন করুন।");
-      return false;
-    }
-    setSaving(true);
-    setMessage("");
-    const { error } = await supabase.auth.updateUser({
-      data: { nutrition_family_members: nextMembers },
-    });
-    setSaving(false);
-    if (error) {
-      setMessage("তথ্য সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।");
-      return false;
-    }
-    setMembers(nextMembers);
-    setMessage("পরিবারের তথ্য নিরাপদে সংরক্ষণ হয়েছে।");
-    return true;
-  }
 
   async function addMember(event) {
     event.preventDefault();
@@ -105,15 +112,52 @@ export default function NutritionGuide({ user }) {
       setMessage("একটি পরিবারে সর্বোচ্চ ১০ জন সদস্য যোগ করা যাবে।");
       return;
     }
-    const next = [...members, { ...form, id: `${Date.now()}-${members.length}`, age, weight, height }];
-    if (await persistMembers(next)) {
-      setForm({ name: "", age: "", sex: "female", weight: "", height: "", activity: "sedentary" });
-      setShowForm(false);
+    setSaving(true);
+    setMessage("");
+    const { data, error } = await supabase
+      .from("family_nutrition_members")
+      .insert({
+        user_id: user.id,
+        name: form.name.trim(),
+        age,
+        sex: form.sex,
+        weight_kg: weight,
+        height_cm: height,
+        activity_level: form.activity,
+      })
+      .select("id, name, age, sex, weight_kg, height_cm, activity_level, created_at")
+      .single();
+    setSaving(false);
+    if (error) {
+      setMessage("তথ্য সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।");
+      return;
     }
+    setMembers((current) => [...current, {
+      ...data,
+      weight: data.weight_kg,
+      height: data.height_cm,
+      activity: data.activity_level,
+    }]);
+    setMessage("পরিবারের সদস্যের তথ্য সংরক্ষণ হয়েছে।");
+    setForm({ name: "", age: "", sex: "female", weight: "", height: "", activity: "sedentary" });
+    setShowForm(false);
   }
 
   async function removeMember(id) {
-    await persistMembers(members.filter((member) => member.id !== id));
+    if (!user?.id) return;
+    setSaving(true);
+    const { error } = await supabase
+      .from("family_nutrition_members")
+      .delete()
+      .eq("id", id)
+      .eq("user_id", user.id);
+    setSaving(false);
+    if (error) {
+      setMessage("সদস্যের তথ্য মুছে ফেলা যায়নি। আবার চেষ্টা করুন।");
+      return;
+    }
+    setMembers((current) => current.filter((member) => member.id !== id));
+    setMessage("সদস্যের তথ্য মুছে ফেলা হয়েছে।");
   }
 
   return (
@@ -133,7 +177,9 @@ export default function NutritionGuide({ user }) {
           <span className="bb-nutrition-count">{formatNumber(members.length)} জন</span>
         </div>
 
-        {members.length === 0 ? (
+        {loading ? (
+          <div className="bb-nutrition-empty"><strong>পরিবারের তথ্য লোড হচ্ছে…</strong></div>
+        ) : members.length === 0 ? (
           <div className="bb-nutrition-empty">
             <span>👨‍👩‍👧‍👦</span>
             <strong>এখনো পরিবারের কেউ যোগ করা হয়নি</strong>
@@ -167,7 +213,7 @@ export default function NutritionGuide({ user }) {
         )}
 
         {!showForm && (
-          <button type="button" className="bb-nutrition-add" onClick={() => { setMessage(""); setShowForm(true); }} disabled={members.length >= 10}>
+          <button type="button" className="bb-nutrition-add" onClick={() => { setMessage(""); setShowForm(true); }} disabled={members.length >= 10 || loading}>
             <span>＋</span> পরিবারের সদস্য যোগ করুন
           </button>
         )}
