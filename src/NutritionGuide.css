@@ -61,3 +61,54 @@
 .bb-nutrition-guidance p{margin:5px 0 0;color:#66766b;font-size:11px;line-height:1.6}
 .bb-nutrition-disclaimer{margin:0;padding:12px 14px;border-radius:11px;background:#fff9ed;color:#816c45;font-size:10px;line-height:1.65}
 @media(max-width:640px){.bb-nutrition-page{padding:14px 10px 28px}.bb-nutrition-hero{padding:17px;gap:12px}.bb-nutrition-hero-icon{width:48px;height:48px;flex-basis:48px;font-size:25px}.bb-nutrition-hero h1{font-size:18px}.bb-nutrition-hero span{font-size:11px}.bb-nutrition-section{padding:14px}.bb-nutrition-section-head h2{font-size:15px}.bb-nutrition-veg-grid{grid-template-columns:1fr}.bb-nutrition-form-grid{gap:9px}.bb-nutrition-family-total strong{font-size:20px}}
+
+/* Daily vegetable tracker */
+.bb-nutrition-member-picker{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 10px}
+.bb-nutrition-member-picker button{display:grid;justify-items:center;gap:3px;min-width:88px;padding:10px 12px;border:1px solid #e2ebe3;border-radius:13px;background:#fff;color:#34503c;cursor:pointer}
+.bb-nutrition-member-picker button.is-active{border-color:#168048;background:#eff8f0;box-shadow:0 0 0 2px #d9efdf}
+.bb-nutrition-member-picker button span{font-size:22px}
+.bb-nutrition-member-picker button strong{font-size:12px}
+.bb-nutrition-member-picker button small{font-size:10px;color:#819087}
+.bb-nutrition-member-detail{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:11px 12px;border-radius:11px;background:#f7faf7}
+.bb-nutrition-member-detail>div{display:grid;gap:2px;flex:1}
+.bb-nutrition-member-detail strong{font-size:13px}
+.bb-nutrition-member-detail span,.bb-nutrition-member-detail>small{font-size:10px;color:#78867c}
+.bb-nutrition-member-detail .bb-nutrition-remove{font-size:11px;color:#a14c4c}
+.bb-nutrition-daily-card{margin-bottom:16px;padding:18px;border:1px solid #dcecdf;border-radius:17px;background:linear-gradient(135deg,#f1faf2,#fff)}
+.bb-nutrition-daily-head,.bb-nutrition-progress-row,.bb-nutrition-progress-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bb-nutrition-daily-head>div{display:grid;gap:3px}
+.bb-nutrition-daily-head>div span{font-size:12px;color:#67806e}
+.bb-nutrition-daily-head>div strong{font-size:17px;color:#1d492d}
+.bb-nutrition-daily-head label,.bb-nutrition-add-log label{display:grid;gap:5px;font-size:11px;color:#68796d;font-weight:700}
+.bb-nutrition-daily-head input{padding:7px;border:1px solid #dce8de;border-radius:8px;background:white;color:#36513d;font:inherit}
+.bb-nutrition-progress-row{margin-top:20px;color:#197b45}
+.bb-nutrition-progress-row>strong{font-size:25px}
+.bb-nutrition-progress-row>strong small{font-size:12px;font-weight:600}
+.bb-nutrition-progress-row>span{font-size:12px;color:#718078}
+.bb-nutrition-progress{height:11px;margin:8px 0;border-radius:20px;background:#e5eee6;overflow:hidden}
+.bb-nutrition-progress>span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#15934f,#63bd78);transition:width .2s}
+.bb-nutrition-progress-foot strong{font-size:12px;color:#267445}
+.bb-nutrition-progress-foot span{font-size:11px;color:#758279}
+.bb-nutrition-small-note{margin:8px 0 0;font-size:10px;color:#89938b}
+.bb-nutrition-log-list{display:grid;gap:7px;margin-bottom:13px}
+.bb-nutrition-log-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #edf1ed;border-radius:11px}
+.bb-nutrition-log-row>span{font-size:23px}
+.bb-nutrition-log-row>div{display:grid;gap:2px;flex:1}
+.bb-nutrition-log-row strong{font-size:12px}
+.bb-nutrition-log-row small{font-size:10px;color:#7b887e}
+.bb-nutrition-log-row button{border:0;background:transparent;color:#b55b5b;font-size:21px;cursor:pointer}
+.bb-nutrition-add-log{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,.65fr);gap:10px;padding:12px;border-radius:12px;background:#f7faf7}
+.bb-nutrition-add-log select,.bb-nutrition-add-log input{width:100%;min-height:41px;padding:9px;border:1px solid #dce7de;border-radius:9px;background:white;color:#26392c;font:inherit;font-size:12px;box-sizing:border-box}
+.bb-nutrition-add-log button{grid-column:1/-1;min-height:43px;border:0;border-radius:9px;background:#168048;color:white;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.bb-nutrition-suggestion-list{display:grid;gap:8px}
+.bb-nutrition-suggestion{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #edf1ed;border-radius:11px}
+.bb-nutrition-suggestion>span{font-size:23px}
+.bb-nutrition-suggestion>div{display:grid;gap:3px;flex:1}
+.bb-nutrition-suggestion strong{font-size:12px}
+.bb-nutrition-suggestion small{font-size:10px;color:#78867c}
+.bb-nutrition-suggestion>b{white-space:nowrap;color:#168048;font-size:11px}
+.bb-nutrition-suggestion>b small{font-size:9px}
+.bb-nutrition-tip{margin-top:12px;padding:13px;border-radius:11px;background:#f1f8f1;color:#345a3d}
+.bb-nutrition-tip strong{font-size:12px}
+.bb-nutrition-tip p{margin:4px 0 0;font-size:11px;line-height:1.6;color:#6c7c70}
+@media(max-width:640px){.bb-nutrition-daily-card{padding:14px}.bb-nutrition-daily-head>div strong{font-size:15px}.bb-nutrition-progress-row>strong{font-size:22px}.bb-nutrition-add-log{grid-template-columns:minmax(0,1fr) minmax(80px,.6fr);gap:8px}}
